@@ -25,7 +25,7 @@ import me.fallenbreath.tweakermore.impl.mc_tweaks.fixHoverTextScale.ScaleableHov
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
 import me.fallenbreath.tweakermore.util.render.context.RenderContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -57,7 +57,7 @@ public abstract class ChatScreenMixin extends Screen {
             at = @At(
                     value = "INVOKE",
                     //#if MC >= 12000
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;renderComponentHoverEffect(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V"
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderComponentHoverEffect(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V"
                     //#elseif MC >= 11600
                     //$$ target = "Lnet/minecraft/client/gui/screen/ChatScreen;renderTextHoverEffect(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/text/Style;II)V"
                     //#else
@@ -67,7 +67,7 @@ public abstract class ChatScreenMixin extends Screen {
     )
     private void fixHoverTextScale_doScale(
             //#if MC >= 12000
-            GuiGraphics matrixStackOrDrawContext,
+            GuiGraphicsExtractor matrixStackOrDrawContext,
             //#elseif MC >= 11600
             //$$ MatrixStack matrixStackOrDrawContext,
             //#endif
@@ -100,7 +100,7 @@ public abstract class ChatScreenMixin extends Screen {
             at = @At(
                     value = "INVOKE",
                     //#if MC >= 12000
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;renderComponentHoverEffect(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderComponentHoverEffect(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V",
                     //#elseif MC >= 11600
                     //$$ target = "Lnet/minecraft/client/gui/screen/ChatScreen;renderTextHoverEffect(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/text/Style;II)V",
                     //#else
@@ -111,7 +111,7 @@ public abstract class ChatScreenMixin extends Screen {
     )
     private void fixHoverTextScale_restoreScale(
             //#if MC >= 12000
-            GuiGraphics matrixStackOrDrawContext,
+            GuiGraphicsExtractor matrixStackOrDrawContext,
             //#elseif MC >= 11600
             //$$ MatrixStack matrixStackOrDrawContext,
             //#endif

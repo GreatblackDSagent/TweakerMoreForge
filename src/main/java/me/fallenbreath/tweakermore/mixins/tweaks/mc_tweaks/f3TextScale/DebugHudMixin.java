@@ -27,7 +27,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
 import me.fallenbreath.tweakermore.util.render.context.RenderContext;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -57,7 +57,7 @@ public abstract class DebugHudMixin {
     private void f3TextScale_renderLeftRightText_scalingApply(
             CallbackInfo ci,
             //#if MC >= 12000
-            @Local(argsOnly = true) GuiGraphics matrixStackOrDrawContext,
+            @Local(argsOnly = true) GuiGraphicsExtractor matrixStackOrDrawContext,
             //#elseif MC >= 11600
             //$$ @Local(argsOnly = true) MatrixStack matrixStackOrDrawContext,
             //#endif
@@ -84,7 +84,7 @@ public abstract class DebugHudMixin {
                     //#if MC >= 12000
                     //$$ target = "Lnet/minecraft/client/gui/DrawContext;getScaledWindowWidth()I"
                     //#else
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;guiWidth()I"
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiWidth()I"
                     //#endif
             )
     )

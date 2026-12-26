@@ -28,7 +28,7 @@ import me.fallenbreath.tweakermore.util.render.context.RenderContext;
 import me.fallenbreath.tweakermore.util.render.context.RenderGlobals;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
@@ -47,7 +47,7 @@ public class ShulkerBoxItemContentHintRenderer {
             PoseStack poseStack,
             //#endif
             //#if MC >= 12000
-            GuiGraphics drawContext,
+            GuiGraphicsExtractor drawContext,
             //#else
             //$$ ItemRenderer itemRenderer,
             //#endif
@@ -132,7 +132,7 @@ public class ShulkerBoxItemContentHintRenderer {
     private static void renderMiniItem(
             RenderContext renderContext,
             //#if MC >= 12000
-            GuiGraphics drawContext,
+            GuiGraphicsExtractor drawContext,
             //#else
             //$$ ItemRenderer itemRenderer,
             //#endif

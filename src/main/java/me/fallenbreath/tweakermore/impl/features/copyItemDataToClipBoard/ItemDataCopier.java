@@ -22,7 +22,7 @@ package me.fallenbreath.tweakermore.impl.features.copyItemDataToClipBoard;
 
 import fi.dy.masa.malilib.util.InfoUtils;
 import me.fallenbreath.tweakermore.mixins.tweaks.features.copyItemData.ContainerScreenAccessor;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;

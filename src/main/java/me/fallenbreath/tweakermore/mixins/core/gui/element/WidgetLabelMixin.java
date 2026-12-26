@@ -24,7 +24,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetLabel;
 import me.fallenbreath.tweakermore.gui.TweakerMoreOptionLabel;
 import me.fallenbreath.tweakermore.util.render.context.RenderContext;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -112,7 +112,7 @@ public abstract class WidgetLabelMixin extends WidgetBase {
     private void translatedOptionLabelRenderTranslation(
             int mouseX, int mouseY, boolean selected,
             //#if MC >= 12000
-            GuiGraphics matrixStackOrDrawContext,
+            GuiGraphicsExtractor matrixStackOrDrawContext,
             //#elseif MC >= 11600
             //$$ MatrixStack matrixStackOrDrawContext,
             //#endif

@@ -33,7 +33,7 @@ import me.fallenbreath.tweakermore.impl.mod_tweaks.serverDataSyncer.AreaSelectio
 import me.fallenbreath.tweakermore.impl.mod_tweaks.serverDataSyncer.ServerDataSyncer;
 import me.fallenbreath.tweakermore.impl.mod_tweaks.serverDataSyncer.TargetPair;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;

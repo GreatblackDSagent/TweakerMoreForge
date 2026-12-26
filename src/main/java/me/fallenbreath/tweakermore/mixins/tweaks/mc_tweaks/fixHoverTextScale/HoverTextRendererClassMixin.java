@@ -21,7 +21,7 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.fixHoverTextScale;
 
 import me.fallenbreath.tweakermore.impl.mc_tweaks.fixHoverTextScale.ScaleableHoverTextRenderer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -47,7 +47,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
         //#if MC >= 12000
         //$$ DrawContext.class
         //#else
-        GuiGraphics.class
+        GuiGraphicsExtractor.class
         //#endif
 )
 public abstract class HoverTextRendererClassMixin implements ScaleableHoverTextRenderer {

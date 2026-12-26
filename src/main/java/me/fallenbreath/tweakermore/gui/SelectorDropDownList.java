@@ -24,7 +24,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetDropDownList;
 import fi.dy.masa.malilib.interfaces.IStringValue;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -120,7 +120,7 @@ public class SelectorDropDownList<T extends IStringValue> extends WidgetDropDown
     public void postRenderHovered(
             int mouseX, int mouseY, boolean selected
             //#if MC >= 12000
-            , GuiGraphics matrixStackOrDrawContext
+            , GuiGraphicsExtractor matrixStackOrDrawContext
             //#elseif MC >= 11600
             //$$ , MatrixStack matrixStackOrDrawContext
             //#endif

@@ -22,7 +22,7 @@ package me.fallenbreath.tweakermore.mixins.tweaks.features.villagerOfferUsesDisp
 
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.Messenger;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationSupplier;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
@@ -104,7 +104,7 @@ public abstract class MerchantScreenWidgetButtonPageMixin extends Button {
     )
     private void renderMaxUsesAmount(
             //#if MC >= 12000
-            GuiGraphics context,
+            GuiGraphicsExtractor context,
             //#elseif MC >= 11600
             //$$ MatrixStack matrices,
             //#endif

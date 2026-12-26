@@ -21,7 +21,7 @@
 package me.fallenbreath.tweakermore.util.render.context;
 
 import me.fallenbreath.tweakermore.util.render.matrix.JomlMatrixStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import javax.annotation.Nullable;
 //#endif
@@ -35,7 +35,7 @@ import javax.annotation.Nullable;
 public class WorldRenderContextImpl extends RenderContextImpl {
     WorldRenderContextImpl(
             //#if MC >= 12000
-            @Nullable GuiGraphics drawContext,
+            @Nullable GuiGraphicsExtractor drawContext,
             //#endif
 
             //#if MC >= 12006

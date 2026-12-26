@@ -28,7 +28,7 @@ import me.fallenbreath.tweakermore.util.ModIds;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
@@ -60,7 +60,7 @@ public abstract class InGameHudMixin {
     private float tkrDisableNauseaEffectPorting_makeSureNetherPortalOverlayIsNotAffected(
             float value,
             //#if MC >= 11600
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             //#endif
             DeltaTracker tickDelta
     ) {

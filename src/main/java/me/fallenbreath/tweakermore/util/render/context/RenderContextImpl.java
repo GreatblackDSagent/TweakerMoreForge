@@ -21,7 +21,7 @@
 package me.fallenbreath.tweakermore.util.render.context;
 
 import me.fallenbreath.tweakermore.util.render.matrix.IMatrixStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
@@ -47,7 +47,7 @@ import javax.annotation.Nullable;
 public class RenderContextImpl implements RenderContext {
     //#if MC >= 12000
     @Nullable
-    private final GuiGraphics drawContext;
+    private final GuiGraphicsExtractor drawContext;
     //#endif
 
     @NotNull
@@ -55,7 +55,7 @@ public class RenderContextImpl implements RenderContext {
 
     RenderContextImpl(
             //#if MC >= 12000
-            @Nullable GuiGraphics drawContext,
+            @Nullable GuiGraphicsExtractor drawContext,
             //#endif
             @NotNull IMatrixStack matrixStack
     ) {
@@ -76,7 +76,7 @@ public class RenderContextImpl implements RenderContext {
     //$$ @NotNull
     //#endif
     @Override
-    public GuiGraphics getGuiDrawer() {
+    public GuiGraphicsExtractor getGuiDrawer() {
         //#if MC >= 12000
         return this.drawContext;
         //#else

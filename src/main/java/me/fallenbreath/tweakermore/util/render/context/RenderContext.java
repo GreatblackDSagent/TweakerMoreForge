@@ -24,7 +24,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import me.fallenbreath.tweakermore.util.render.matrix.IMatrixStack;
 import me.fallenbreath.tweakermore.util.render.matrix.JomlMatrixStack;
 import me.fallenbreath.tweakermore.util.render.matrix.McMatrixStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -75,7 +75,7 @@ public interface RenderContext {
     }
 
     //#if MC >= 12000
-    static RenderContext of(@NotNull GuiGraphics drawContext) {
+    static RenderContext of(@NotNull GuiGraphicsExtractor drawContext) {
         return new RenderContextImpl(drawContext, new McMatrixStack(drawContext.pose()));
     }
     //#endif
@@ -88,7 +88,7 @@ public interface RenderContext {
 
     // ============================= Getters =============================
 
-    GuiGraphics getGuiDrawer();
+    GuiGraphicsExtractor getGuiDrawer();
 
     @NotNull
     IMatrixStack getMatrixStack();

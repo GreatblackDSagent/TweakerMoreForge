@@ -23,7 +23,7 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.bossBarScale;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
 import me.fallenbreath.tweakermore.util.render.context.RenderContext;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -59,7 +59,7 @@ public abstract class BossBarHudMixin {
     private int tweakerMore_bossBarScale_push(
             int windowsWidth
             //#if MC >= 12000
-            , GuiGraphics matrixStackOrDrawContext
+            , GuiGraphicsExtractor matrixStackOrDrawContext
             //#elseif MC >= 11600
             //$$ , MatrixStack matrixStackOrDrawContext
             //#endif

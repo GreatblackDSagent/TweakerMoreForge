@@ -21,14 +21,14 @@
 package me.fallenbreath.tweakermore.mixins.util.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix4fStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 // used in mc1.20+
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public interface DrawContextAccessor {
     @Mutable
     @Accessor("pose")

@@ -23,7 +23,7 @@ package me.fallenbreath.tweakermore.mixins.tweaks.features.serverMsptMetricsStat
 
 import me.fallenbreath.tweakermore.impl.features.serverMsptMetricsStatistic.MetricsDataWithRichStatistic;
 import me.fallenbreath.tweakermore.impl.features.serverMsptMetricsStatistic.RichStatisticManager;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.debugchart.TpsDebugChart;
 import net.minecraft.util.debugchart.LocalSampleLogger;
@@ -88,7 +88,7 @@ public abstract class DebugHudMixin {
             //#endif
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/components/debugchart/TpsDebugChart;drawChart(Lnet/minecraft/client/gui/GuiGraphics;II)V"
+                    target = "Lnet/minecraft/client/gui/components/debugchart/TpsDebugChart;drawChart(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"
             )
     )
     private void serverMsptMetricsStatistic_modify(Args args) {
@@ -119,11 +119,11 @@ public abstract class DebugHudMixin {
             //#endif
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/components/debugchart/TpsDebugChart;drawChart(Lnet/minecraft/client/gui/GuiGraphics;II)V",
+                    target = "Lnet/minecraft/client/gui/components/debugchart/TpsDebugChart;drawChart(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V",
                     shift = At.Shift.AFTER
             )
     )
-    private void serverMsptMetricsStatistic_renderExtra(GuiGraphics drawContext, CallbackInfo ci) {
+    private void serverMsptMetricsStatistic_renderExtra(GuiGraphicsExtractor drawContext, CallbackInfo ci) {
         if (this.originMetricsData$TKM != null) {
             RichStatisticManager manager = ((MetricsDataWithRichStatistic) this.originMetricsData$TKM).getRichStatisticManager$TKM();
             if (manager != null) {

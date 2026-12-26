@@ -54,7 +54,7 @@ public abstract class BossBarHudMixin {
             at = @At(
                     value = "INVOKE",
                     //#if MC >= 12001
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;guiHeight()I"
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiHeight()I"
                     //#else
                     //$$ target = "Lnet/minecraft/client/util/Window;getScaledHeight()I"
                     //#endif

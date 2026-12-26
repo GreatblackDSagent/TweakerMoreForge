@@ -24,12 +24,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import me.fallenbreath.tweakermore.mixins.util.render.DrawContextAccessor;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 class RenderContextUtils {
     // impl in mc1.20 (subproject 1.20.1)
-    public static GuiGraphics createDrawContext(PoseStack matrixStack) {
-        var drawContext = new GuiGraphics(Minecraft.getInstance(), RenderUtils.getVertexConsumer());
+    public static GuiGraphicsExtractor createDrawContext(PoseStack matrixStack) {
+        var drawContext = new GuiGraphicsExtractor(Minecraft.getInstance(), RenderUtils.getVertexConsumer());
         ((DrawContextAccessor) drawContext).setPose(matrixStack);
         return drawContext;
     }

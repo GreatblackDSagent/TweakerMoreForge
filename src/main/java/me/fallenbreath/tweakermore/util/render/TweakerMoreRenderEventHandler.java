@@ -27,7 +27,7 @@ import fi.dy.masa.malilib.interfaces.IRenderer;
 import me.fallenbreath.tweakermore.util.render.context.RenderContext;
 import me.fallenbreath.tweakermore.util.render.context.WorldRenderContextImpl;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.joml.Matrix4fStack;
@@ -77,7 +77,7 @@ public abstract class TweakerMoreRenderEventHandler {
         @Override
         public void onRenderGameOverlayPost(
                 //#if MC >= 12000
-                GuiGraphics matrixStackOrDrawContext
+                GuiGraphicsExtractor matrixStackOrDrawContext
                 //#elseif MC >= 11700
                 //$$ MatrixStack matrixStackOrDrawContext
                 //#elseif MC >= 11600

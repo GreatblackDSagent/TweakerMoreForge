@@ -43,7 +43,7 @@ import me.fallenbreath.tweakermore.mixins.core.gui.access.WidgetSearchBarAccesso
 import me.fallenbreath.tweakermore.util.PlatformUtils;
 import me.fallenbreath.tweakermore.util.JsonSaveAble;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -279,7 +279,7 @@ public class TweakerMoreConfigGui extends GuiConfigsBase {
 
     public void renderDropDownList(
             //#if MC >= 12000
-            GuiGraphics matrixStackOrDrawContext,
+            GuiGraphicsExtractor matrixStackOrDrawContext,
             //#elseif MC >= 11600
             //$$ MatrixStack matrixStackOrDrawContext,
             //#endif

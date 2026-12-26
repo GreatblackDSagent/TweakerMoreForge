@@ -22,7 +22,7 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.disableInventoryScre
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -47,7 +47,7 @@ public abstract class InventoryScreenMixin {
             at = @At(
                     value = "INVOKE",
                     //#if MC >= 12002
-                    target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"
+                    target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"
                     //#elseif MC >= 12000
                     //$$ target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/DrawContext;IIIFFLnet/minecraft/entity/LivingEntity;)V"
                     //#elseif MC >= 11904
@@ -59,7 +59,7 @@ public abstract class InventoryScreenMixin {
     )
     private static boolean disableInventoryScreenPlayerModelRendering_cancel(
             //#if MC >= 12000
-            GuiGraphics context,
+            GuiGraphicsExtractor context,
             //#elseif MC >= 11904
             //$$ MatrixStack matrixStack,
             //#endif

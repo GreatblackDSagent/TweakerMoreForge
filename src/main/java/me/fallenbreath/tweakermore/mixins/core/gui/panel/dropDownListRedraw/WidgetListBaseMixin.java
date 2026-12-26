@@ -26,7 +26,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetListConfigOptions;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import me.fallenbreath.tweakermore.gui.TweakerMoreConfigGui;
 import me.fallenbreath.tweakermore.mixins.core.gui.access.WidgetListConfigOptionsAccessor;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -56,7 +56,7 @@ public abstract class WidgetListBaseMixin<TYPE, WIDGET extends WidgetListEntryBa
     //$$    at = @At(
     //$$            value = "INVOKE",
     //$$            //#if MC >= 11600
-    //$$            target = "Lfi/dy/masa/malilib/gui/widgets/WidgetListEntryBase;render(IIZLnet/minecraft/client/gui/GuiGraphics;)V",
+    //$$            target = "Lfi/dy/masa/malilib/gui/widgets/WidgetListEntryBase;render(IIZLnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
     //$$            remap = true
     //$$            //#else
     //$$            //$$ target = "Lfi/dy/masa/malilib/gui/widgets/WidgetBase;postRenderHovered(IIZ)V",
@@ -67,7 +67,7 @@ public abstract class WidgetListBaseMixin<TYPE, WIDGET extends WidgetListEntryBa
     //$$ )
     //$$ private void drawTweakerMoreConfigGuiDropDownListAgainBeforeHover(
     //$$    //#if MC >= 11600
-    //$$    GuiGraphics matrixStack,
+    //$$    GuiGraphicsExtractor matrixStack,
     //$$    //#endif
     //$$    int mouseX, int mouseY, float partialTicks, CallbackInfo ci
     //$$ ) {
@@ -83,7 +83,7 @@ public abstract class WidgetListBaseMixin<TYPE, WIDGET extends WidgetListEntryBa
     @Inject(method = "drawContents", at = @At("TAIL"), remap = false)
     private void drawTweakerMoreConfigGuiDropDownListAgainAfterHover(
             //#if MC >= 12000
-            GuiGraphics matrixStackOrDrawContext,
+            GuiGraphicsExtractor matrixStackOrDrawContext,
             //#elseif MC >= 11600
             //$$ MatrixStack matrixStackOrDrawContext,
             //#endif
@@ -110,7 +110,7 @@ public abstract class WidgetListBaseMixin<TYPE, WIDGET extends WidgetListEntryBa
     @Unique
     private void drawTweakerMoreConfigGuiDropDownListAgain(
             //#if MC >= 12000
-            GuiGraphics matrixStackOrDrawContext,
+            GuiGraphicsExtractor matrixStackOrDrawContext,
             //#elseif MC >= 11600
             //$$ MatrixStack matrixStackOrDrawContext,
             //#endif

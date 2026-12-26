@@ -28,7 +28,7 @@ import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.network.chat.Component;
@@ -177,13 +177,13 @@ public abstract class SignEditScreenMixin extends Screen {
             method = "renderSignText",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I",
                     ordinal = 0
             ),
             locals = LocalCapture.CAPTURE_FAILHARD
     )
     private void drawLineOverflowHint(
-            GuiGraphics context, CallbackInfo ci,
+            GuiGraphicsExtractor context, CallbackInfo ci,
             @Local(ordinal = 5) int lineIdx,
             @Local(ordinal = 6) int xStart
     ) {

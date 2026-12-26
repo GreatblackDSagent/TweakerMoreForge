@@ -89,7 +89,7 @@ public abstract class ChatHudMixin {
             at = @At(
                     value = "INVOKE",
                     //#if MC >= 12000
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"
                     //#elseif MC >= 11600
                     //$$ target = "Lnet/minecraft/client/gui/hud/ChatHud;fill(Lnet/minecraft/client/util/math/MatrixStack;IIIII)V"
                     //#else

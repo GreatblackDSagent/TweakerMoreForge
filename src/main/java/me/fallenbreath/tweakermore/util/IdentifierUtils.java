@@ -20,45 +20,53 @@
 
 package me.fallenbreath.tweakermore.util;
 
-import net.minecraft.ResourceLocationException;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.IdentifierException;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class IdentifierUtils {
-    /**
-     * @throws ResourceLocationException if the identifier string is invalid
-     */
-    public static ResourceLocation of(String id) {
-        //#if MC >= 12100
-        return ResourceLocation.parse(id);
-        //#else
-        //$$ return ResourceLocation.parse(id);
-        //#endif
-    }
+public class IdentifierUtils
+{
+	/**
+	 * @throws IdentifierException if the identifier string is invalid
+	 */
+	public static Identifier of(String id)
+	{
+		//#if MC >= 12100
+		return Identifier.parse(id);
+		//#else
+		//$$ return new ResourceLocation(id);
+		//#endif
+	}
 
-    /**
-     * @throws ResourceLocationException if the identifier string is invalid
-     */
-    public static ResourceLocation of(String namespace, String path) {
-        //#if MC >= 12100
-        //$$ return Identifier.of(namespace, path);
-        //#else
-        return ResourceLocation.fromNamespaceAndPath(namespace, path);
-        //#endif
-    }
+	/**
+	 * @throws IdentifierException if the identifier string is invalid
+	 */
+	public static Identifier of(String namespace, String path)
+	{
+		//#if MC >= 12100
+		return Identifier.fromNamespaceAndPath(namespace, path);
+		//#else
+		//$$ return new ResourceLocation(namespace, path);
+		//#endif
+	}
 
-    public static Optional<ResourceLocation> tryParse(String id) {
-        try {
-            return Optional.of(of(id));
-        } catch (ResourceLocationException e) {
-            return Optional.empty();
-        }
-    }
+	public static Optional<Identifier> tryParse(String id)
+	{
+		try
+		{
+			return Optional.of(of(id));
+		}
+		catch (IdentifierException e)
+		{
+			return Optional.empty();
+		}
+	}
 
-    @Nullable
-    public static ResourceLocation tryParseOrNull(String id) {
-        return tryParse(id).orElse(null);
-    }
+	@Nullable
+	public static Identifier tryParseOrNull(String id)
+	{
+		return tryParse(id).orElse(null);
+	}
 }

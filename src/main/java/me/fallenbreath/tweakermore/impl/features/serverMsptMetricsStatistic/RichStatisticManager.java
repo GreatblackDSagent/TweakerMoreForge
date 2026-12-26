@@ -26,7 +26,7 @@ import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.config.options.listentries.ServerMsptMetricsStatisticType;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.debugchart.LocalSampleLogger;
 //#endif
 
@@ -96,7 +96,7 @@ public class RichStatisticManager {
 
     public void renderExtraOnDebugHud(
             //#if MC >= 12000
-            GuiGraphics drawContext,
+            GuiGraphicsExtractor drawContext,
             //#elseif MC >= 11600
             //$$ MatrixStack matrices,
             //#endif

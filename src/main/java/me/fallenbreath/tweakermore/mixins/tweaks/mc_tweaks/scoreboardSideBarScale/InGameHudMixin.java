@@ -25,7 +25,7 @@ import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
 import me.fallenbreath.tweakermore.util.render.context.RenderContext;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -81,7 +81,7 @@ public abstract class InGameHudMixin {
     private int tweakerMore_scoreboardSideBarScale_push(
             int centerY
             //#if MC >= 12000
-            , @Local(argsOnly = true) GuiGraphics matrixStackOrDrawContext
+            , @Local(argsOnly = true) GuiGraphicsExtractor matrixStackOrDrawContext
             //#elseif MC >= 11600
             //$$ , @Local(argsOnly = true) MatrixStack matrixStackOrDrawContext
             //#endif
