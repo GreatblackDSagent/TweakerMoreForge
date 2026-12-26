@@ -259,7 +259,7 @@ public class DocumentPrinter {
                 writer.write(buffer.toString());
             }
         } catch (IOException e) {
-            TweakerMoreMod.LOGGER.error(e);
+            TweakerMoreMod.LOGGER.error("Failed to write document", e);
         }
     }
 }

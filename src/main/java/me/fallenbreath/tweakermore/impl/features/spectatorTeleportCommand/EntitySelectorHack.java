@@ -55,8 +55,8 @@ public class EntitySelectorHack {
 
         if (selector.getPlayerName() != null) {
             for (PlayerInfo entry : networkHandler.getOnlinePlayers()) {
-                if (entry.getProfile().getName().equalsIgnoreCase(selector.getPlayerName())) {
-                    return entry.getProfile().getId();
+                if (entry.getProfile().name().equalsIgnoreCase(selector.getPlayerName())) {
+                    return entry.getProfile().id();
                 }
             }
             throw EntityArgument.NO_PLAYERS_FOUND.create();
