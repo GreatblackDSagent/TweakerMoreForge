@@ -19,7 +19,7 @@ jobs:
           M2="$HOME/.m2/repository/maven/modrinth"
           mkdir -p "$M2/mafglib/0.6.4+mc26.4.1"
           curl -fsSL -o "$M2/mafglib/0.6.4+mc26.4.1/mafglib-0.6.4+mc26.4.1.jar" "https://github.com/GreatblackDSagent/malilib-neoforge/releases/download/v0.6.4-mc26.4.1/mafglib-0.6.4-mc26.4.1.jar"
-          curl -fsSL "https://github.com/GreatblackDSagent/malilib-neoforge/releases/download/v0.6.4-mc26.4.1/mafglib-0.6.4-mc26.4.1.pom" | sed 's#<groupId>team.cagayakegirls.mafglib</groupId>#<groupId>maven.modrinth</groupId>#' > "$M2/mafglib/0.6.4+mc26.4.1/mafglib-0.6.4+mc26.4.1.pom"
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<project xmlns="http://maven.apache.org/POM/4.0.0">' '  <modelVersion>4.0.0</modelVersion>' '  <groupId>maven.modrinth</groupId>' '  <artifactId>mafglib</artifactId>' '  <version>0.6.4+mc26.4.1</version>' '</project>' > "$M2/mafglib/0.6.4+mc26.4.1/mafglib-0.6.4+mc26.4.1.pom"
           mkdir -p "$M2/forgematica/0.6.0+mc26.4.1"
           curl -fsSL -o "$M2/forgematica/0.6.0+mc26.4.1/forgematica-0.6.0+mc26.4.1.jar" "https://github.com/GreatblackDSagent/litematica-neoforge/releases/download/v0.6.0-mc26.4.1/forgematica-0.6.0-mc26.4.1.jar"
           curl -fsSL -o "$M2/forgematica/0.6.0+mc26.4.1/forgematica-0.6.0+mc26.4.1.pom" "https://github.com/GreatblackDSagent/litematica-neoforge/releases/download/v0.6.0-mc26.4.1/forgematica-0.6.0-mc26.4.1.pom"
