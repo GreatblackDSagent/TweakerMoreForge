@@ -22,7 +22,7 @@ package me.fallenbreath.tweakermore.util.mixin.testers;
 
 import me.fallenbreath.conditionalmixin.api.mixin.ConditionTester;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.fabricmc.loader.api.FabricLoader;
+import me.fallenbreath.tweakermore.util.PlatformUtils;
 
 public class ECraftItemScrollerCompactModTester implements ConditionTester
 {
@@ -30,8 +30,8 @@ public class ECraftItemScrollerCompactModTester implements ConditionTester
 	@Override
 	public boolean isSatisfied(String mixinClassName)
 	{
-		boolean c1 = FabricLoader.getInstance().isModLoaded(ModIds.itemscroller);
-		boolean c2 = FabricLoader.getInstance().isModLoaded(ModIds.easier_crafting) || FabricLoader.getInstance().isModLoaded(ModIds.easier_crafting_updated);
+		boolean c1 = PlatformUtils.isModLoaded(ModIds.itemscroller);
+		boolean c2 = PlatformUtils.isModLoaded(ModIds.easier_crafting) || PlatformUtils.isModLoaded(ModIds.easier_crafting_updated);
 		return c1 && c2;
 	}
 }

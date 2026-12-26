@@ -22,7 +22,7 @@ package me.fallenbreath.tweakermore.util;
 
 import me.fallenbreath.conditionalmixin.api.util.VersionChecker;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModInfo;
 
@@ -40,7 +40,7 @@ public class PlatformUtils {
     }
 
     public static boolean isDevelopmentEnvironment() {
-        return !FMLLoader.isProduction();
+        return !FMLEnvironment.isProduction();
     }
 
     public static boolean doesModFitsAnyPredicate(String modId, Collection<String> versionPredicates) {
