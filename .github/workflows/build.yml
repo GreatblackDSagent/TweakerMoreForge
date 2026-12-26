@@ -33,7 +33,7 @@ jobs:
           curl -fsSL -o "$M2/bocchud/0.6.0+mc26.4.1/bocchud-0.6.0+mc26.4.1.jar" "https://github.com/GreatblackDSagent/minihud-neoforge/releases/download/v0.6.0-mc26.4.1/bocchud-0.6.0-mc26.4.1.jar"
           curl -fsSL -o "$M2/bocchud/0.6.0+mc26.4.1/bocchud-0.6.0+mc26.4.1.pom" "https://github.com/GreatblackDSagent/minihud-neoforge/releases/download/v0.6.0-mc26.4.1/bocchud-0.6.0-mc26.4.1.pom"
       - name: Build
-        run: ./gradlew build --console=plain
+        run: chmod +x gradlew && ./gradlew build --console=plain
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
