@@ -5,7 +5,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.80'
+    id 'net.neoforged.moddev' version '2.0.150'
     id "com.hypherionmc.modutils.modpublisher" version "2.+"
 }
 
@@ -30,16 +30,12 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
 
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
     accessTransformers {
         file('src/main/resources/META-INF/accesstransformer.cfg')
     }
@@ -112,8 +108,8 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
 dependencies {
-    jarJar("com.github.Fallen-Breath.conditional-mixin:conditional-mixin-neoforge:0.6.4")
-    implementation("com.github.Fallen-Breath.conditional-mixin:conditional-mixin-neoforge:0.6.4")
+    jarJar("com.github.Fallen-Breath.conditional-mixin:conditional-mixin-neoforge:0.6.5")
+    implementation("com.github.Fallen-Breath.conditional-mixin:conditional-mixin-neoforge:0.6.5")
     //implementation("org.embeddedt:embeddium-${embeddium_version}")
     implementation("maven.modrinth:forgematica:${forgematica_version}")
     implementation("maven.modrinth:tweakerge:${tweakerge_version}")
@@ -134,7 +130,7 @@ publisher {
     setVersionType("beta")
     setVersion("${project.version}")
     setDisplayName("${project.mod_name} ${project.version}")
-    setGameVersions("1.21.4")
+    setGameVersions("26.4.1")
     setLoaders(ModLoader.NEOFORGE)
     setCurseEnvironment(CurseEnvironment.CLIENT)
     setArtifact(jar)
