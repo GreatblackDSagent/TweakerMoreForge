@@ -84,8 +84,8 @@ public abstract class LocalPlayerMixin extends Player
 			CallbackInfoReturnable<HitResult> cir,
 			@Local(argsOnly = true) float partialTicks,
 			@Local(argsOnly = true) Entity cameraEntity,
-			@Local AttackRange itemAttackRange,
-			@Local double blockInteractionRange
+			@Local(index = 4) AttackRange itemAttackRange,
+			@Local(index = 5) double blockInteractionRange
 	)
 	{
 		MinecraftClientWithExtendedTargetEntity access = (MinecraftClientWithExtendedTargetEntity)this.minecraft;
