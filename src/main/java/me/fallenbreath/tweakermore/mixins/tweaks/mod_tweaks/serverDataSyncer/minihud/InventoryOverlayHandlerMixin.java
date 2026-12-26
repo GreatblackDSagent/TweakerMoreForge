@@ -23,44 +23,91 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mod_tweaks.serverDataSyncer.mi
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.sugar.Local;
 import fi.dy.masa.minihud.renderer.InventoryOverlayHandler;
+import me.fallenbreath.conditionalmixin.api.annotation.Condition;
+import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.mod_tweaks.serverDataSyncer.ServerDataSyncer;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import me.fallenbreath.tweakermore.util.ModIds;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+//#if MC >= 1.21.11
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+//#else
+//$$ import net.minecraft.core.HolderLookup;
+//$$ import net.minecraft.nbt.CompoundTag;
+//#endif
+
+@Restriction(require = @Condition(ModIds.minihud))
 @Mixin(InventoryOverlayHandler.class)
-public abstract class InventoryOverlayHandlerMixin {
-    // used in mc1.21.1+
+public abstract class InventoryOverlayHandlerMixin
+{
+	//#if MC >= 1.21.11
+	@ModifyVariable(method = "getTargetInventoryFromBlock", at = @At("HEAD"), argsOnly = true)
+	private BlockEntity serverDataSyncer4InventoryOverlay_blockEntity(
+			BlockEntity blockEntity,
+			@Local(argsOnly = true) Level world,
+			@Local(argsOnly = true) BlockPos pos
+	)
+	{
+		if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue())
+		{
+			BlockEntity blockEntityToSync = blockEntity != null ? blockEntity : world != null ? world.getBlockEntity(pos) : null;
+			if (blockEntityToSync != null)
+			{
+				var dataSyncer = ((InventoryOverlayHandler)(Object)this).getDataSyncer();
+				ServerDataSyncer.getInstance().syncBlockInventory(
+						blockEntityToSync,
+						(target, nbt) -> dataSyncer.handleBlockEntityData(target.getBlockPos(), nbt)
+				);
+			}
+		}
+		return blockEntity;
+	}
+	//#else
+	//$$ @ModifyReceiver(
+	//$$ 		method = "getTargetInventoryFromBlock",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lnet/minecraft/world/level/block/entity/BlockEntity;saveWithFullMetadata(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;"
+	//$$ 		)
+	//$$ )
+	//$$ private BlockEntity serverDataSyncer4InventoryOverlay_blockEntity(BlockEntity blockEntity, HolderLookup.Provider wrapperLookup)
+	//$$ {
+	//$$ 	if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue())
+	//$$ 	{
+	//$$ 		if (blockEntity != null)
+	//$$ 		{
+	//$$ 			ServerDataSyncer.getInstance().syncBlockEntityToWorld(blockEntity);
+	//$$ 		}
+	//$$ 	}
+	//$$ 	return blockEntity;
+	//$$ }
+	//#endif
 
-    @ModifyReceiver(
-            method = "getTargetInventoryFromBlock",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/entity/BlockEntity;saveWithFullMetadata(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;"
-            )
-    )
-    private BlockEntity serverDataSyncer4InventoryOverlay_blockEntity(BlockEntity blockEntity, HolderLookup.Provider registries) {
-        if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue()) {
-            if (blockEntity != null) {
-                ServerDataSyncer.getInstance().syncBlockEntity(blockEntity);
-            }
-        }
-        return blockEntity;
-    }
-
-    @ModifyVariable(method = "getTargetInventoryFromEntity", at = @At("HEAD"), argsOnly = true)
-    private Entity serverDataSyncer4InventoryOverlay_entity(Entity entity, @Local(argsOnly = true) CompoundTag nbt) {
-        if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue()) {
-            // if nbt != null, tweakeroo itself has already fetched the entity data from wherever else
-            if (nbt == null) {
-                ServerDataSyncer.getInstance().syncEntity(entity, false);
-            }
-        }
-        return entity;
-    }
+	@ModifyVariable(method = "getTargetInventoryFromEntity", at = @At("HEAD"), argsOnly = true)
+	private Entity serverDataSyncer4InventoryOverlay_entity(
+			Entity entity,
+			//#if MC >= 1.21.11
+			@Local(argsOnly = true) CompoundData nbt
+			//#else
+			//$$ @Local(argsOnly = true) CompoundTag nbt
+			//#endif
+	)
+	{
+		if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue())
+		{
+			// if nbt != null, tweakeroo itself has already fetched the entity data from wherever else
+			if (nbt == null)
+			{
+				ServerDataSyncer.getInstance().syncEntityToWorld(entity, false);
+			}
+		}
+		return entity;
+	}
 }

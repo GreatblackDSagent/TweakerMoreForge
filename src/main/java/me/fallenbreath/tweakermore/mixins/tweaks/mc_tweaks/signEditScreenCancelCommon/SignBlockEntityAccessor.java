@@ -23,17 +23,11 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.signEditScreenCancel
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "(, 1.20)"))
-@Mixin(SignBlockEntity.class)
-public interface SignBlockEntityAccessor {
-/*    @Accessor("text")
-    Text[] getTexts$TKM();
-
-    //#if MC >= 11700
-     @Accessor("filteredTexts")
-     Text[] getFilteredTexts$TKM();
-    //#endif*/
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "<1.20"))
+@Mixin(DummyClass.class)
+public abstract class SignBlockEntityAccessor
+{
 }

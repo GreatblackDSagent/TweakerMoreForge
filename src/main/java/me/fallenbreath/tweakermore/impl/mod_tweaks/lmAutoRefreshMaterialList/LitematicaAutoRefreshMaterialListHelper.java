@@ -24,25 +24,30 @@ import fi.dy.masa.malilib.interfaces.IClientTickHandler;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
 
-public class LitematicaAutoRefreshMaterialListHelper implements IClientTickHandler {
-    private static final LitematicaAutoRefreshMaterialListHelper INSTANCE = new LitematicaAutoRefreshMaterialListHelper();
+public class LitematicaAutoRefreshMaterialListHelper implements IClientTickHandler
+{
+	private static final LitematicaAutoRefreshMaterialListHelper INSTANCE = new LitematicaAutoRefreshMaterialListHelper();
 
-    @Nullable
-    private Runnable refreshTask = null;
+	@Nullable
+	private Runnable refreshTask = null;
 
-    public static LitematicaAutoRefreshMaterialListHelper getInstance() {
-        return INSTANCE;
-    }
+	public static LitematicaAutoRefreshMaterialListHelper getInstance()
+	{
+		return INSTANCE;
+	}
 
-    public void addRefreshTask(Runnable task) {
-        this.refreshTask = task;
-    }
+	public void addRefreshTask(Runnable task)
+	{
+		this.refreshTask = task;
+	}
 
-    @Override
-    public void onClientTick(Minecraft mc) {
-        if (this.refreshTask != null) {
-            this.refreshTask.run();
-        }
-        this.refreshTask = null;
-    }
+	@Override
+	public void onClientTick(Minecraft mc)
+	{
+		if (this.refreshTask != null)
+		{
+			this.refreshTask.run();
+		}
+		this.refreshTask = null;
+	}
 }

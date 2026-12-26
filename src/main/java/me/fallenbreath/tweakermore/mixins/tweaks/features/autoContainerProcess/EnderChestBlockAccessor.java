@@ -20,22 +20,28 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.features.autoContainerProcess;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.EnderChestBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+
+//#if MC >= 11600
+import net.minecraft.network.chat.Component;
+//#else
+//$$ import net.minecraft.network.chat.TranslatableComponent;
 //#endif
 
 @Mixin(EnderChestBlock.class)
-public interface EnderChestBlockAccessor {
-    @Accessor("CONTAINER_TITLE")
-    static
-        //#if MC >= 11600
-    Component
-    //#else
-    //$$ TranslatableText
-    //#endif
-    getContainerTItle() {
-        throw new RuntimeException();
-    }
+public interface EnderChestBlockAccessor
+{
+	@Accessor("CONTAINER_TITLE")
+	static
+	//#if MC >= 11600
+	Component
+	//#else
+	//$$ TranslatableComponent
+	//#endif
+	getContainerName()
+	{
+		throw new RuntimeException();
+	}
 }

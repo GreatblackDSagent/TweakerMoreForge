@@ -26,34 +26,51 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class EntityUtils {
-    public static Abilities getPlayerAbilities(Player player) {
-        //#if MC >= 11700
-        return player.getAbilities();
-        //#else
-        //$$ return player.abilities;
-        //#endif
-    }
+public class EntityUtils
+{
+	public static Abilities getPlayerAbilities(Player player)
+	{
+		//#if MC >= 11700
+		return player.getAbilities();
+		//#else
+		//$$ return player.abilities;
+		//#endif
+	}
 
-    public static boolean isFlyingCreativePlayer(Entity entity) {
-        if (entity instanceof Player player) {
-            return player.isCreative() && getPlayerAbilities(player).flying;
-        }
-        return false;
-    }
+	public static boolean isFlyingCreativePlayer(Entity entity)
+	{
+		if (entity instanceof Player)
+		{
+			Player player = (Player)entity;
+			return player.isCreative() && getPlayerAbilities(player).flying;
+		}
+		return false;
+	}
 
-    public static final boolean TWEAKEROO_LOADED = PlatformUtils.isModLoaded(ModIds.tweakeroo);
+	@Nullable
+	public static LocalPlayer getCurrentPlayerOrFreeCameraEntity()
+	{
+		if (TweakerooAccess.TWEAKEROO_LOADED)
+		{
+			LocalPlayer freecam = TweakerooAccess.getFreecamEntity();
+			if (freecam != null)
+			{
+				return freecam;
+			}
+		}
+		return Minecraft.getInstance().player;
+	}
 
-    @Nullable
-    public static LocalPlayer getCurrentPlayerOrFreeCameraEntity() {
-        if (TWEAKEROO_LOADED) {
-            LocalPlayer freecam = TweakerooAccess.getFreecamEntity();
-            if (freecam != null) {
-                return freecam;
-            }
-        }
-        return Minecraft.getInstance().player;
-    }
+	public static Level getEntityWorld(@NotNull Entity entity)
+	{
+		//#if MC >= 1.21.6
+		return entity.level();
+		//#else
+		//$$ return entity.getCommandSenderWorld();
+		//#endif
+	}
 }

@@ -28,20 +28,23 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(GameRenderer.class)
-public abstract class GameRendererMixin {
-    @Inject(
-            method = "getNightVisionScale",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private
-    //#if MC >= 11500
-    static
-        //#endif
-    void fakeNightVision(CallbackInfoReturnable<Float> cir) {
-        // only mc.player and camera.getFocusedEntity() will invoke this method, so we don't need to check the entity arg
-        if (TweakerMoreConfigs.FAKE_NIGHT_VISION.getBooleanValue()) {
-            cir.setReturnValue(1.0F);
-        }
-    }
+public abstract class GameRendererMixin
+{
+	@Inject(
+			method = "nightVisionScale",
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private
+	//#if MC >= 11500
+	static
+	//#endif
+	void fakeNightVision(CallbackInfoReturnable<Float> cir)
+	{
+		// only mc.player and camera.getFocusedEntity() will invoke this method, so we don't need to check the entity arg
+		if (TweakerMoreConfigs.FAKE_NIGHT_VISION.getBooleanValue())
+		{
+			cir.setReturnValue(1.0F);
+		}
+	}
 }

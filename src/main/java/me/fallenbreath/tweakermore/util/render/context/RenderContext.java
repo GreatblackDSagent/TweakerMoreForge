@@ -20,88 +20,71 @@
 
 package me.fallenbreath.tweakermore.util.render.context;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import me.fallenbreath.tweakermore.util.render.matrix.IMatrixStack;
-import me.fallenbreath.tweakermore.util.render.matrix.JomlMatrixStack;
 import me.fallenbreath.tweakermore.util.render.matrix.McMatrixStack;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
+
+//#if MC >= 12106
+import me.fallenbreath.tweakermore.util.render.matrix.Joml3x2fMatrixStack;
+//#endif
 
 //#if MC >= 12006
-//$$ import me.fallenbreath.tweakermore.util.render.matrix.JomlMatrixStack;
-//$$ import org.joml.Matrix4fStack;
+import me.fallenbreath.tweakermore.util.render.matrix.JomlMatrixStack;
+import org.joml.Matrix4fStack;
+//#endif
+
+//#if MC >= 12000
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
 
 //#if MC >= 11600
-//$$ import org.jetbrains.annotations.NotNull;
-//$$ import net.minecraft.client.util.math.MatrixStack;
+import org.jetbrains.annotations.NotNull;
+import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
 
-public interface RenderContext {
-    // ============================= Factories =============================
+/**
+ * Factory class
+ */
+public abstract class RenderContext
+{
+	// ============================= Factories =============================
 
-    static RenderContext of(
-            //#if MC >= 11600
-            @NotNull PoseStack matrixStack
-            //#endif
-    ) {
-        //#if MC >= 12000
-        return new RenderContextImpl(RenderContextUtils.createDrawContext(matrixStack), new McMatrixStack(matrixStack));
-        //#elseif MC >= 11600
-        //$$ return new RenderContextImpl(new McMatrixStack(matrixStack));
-        //#else
-        //$$ return new RenderContextImpl(new McMatrixStack());
-        //#endif
-    }
+	public static WorldRenderContext world(
+			//#if MC >= 12006
+			@NotNull Matrix4fStack matrixStack
+			//#elseif MC >= 11600
+			//$$ @NotNull PoseStack matrixStack
+			//#endif
+	)
+	{
+		//#if MC >= 12006
+		return new WorldRenderContextImpl(new JomlMatrixStack(matrixStack));
+		//#elseif MC >= 11600
+		//$$ return new WorldRenderContextImpl(new McMatrixStack(matrixStack));
+		//#else
+		//$$ return new WorldRenderContextImpl(new McMatrixStack());
+		//#endif
+	}
 
-    static WorldRenderContextImpl createWorldRenderContext(
-            //#if MC >= 12006
-            @NotNull Matrix4fStack matrixStack
-            //#elseif MC >= 11600
-            //$$ @NotNull MatrixStack matrixStack
-            //#endif
-    ) {
-        //#if MC >= 12006
-        return new WorldRenderContextImpl(RenderContextUtils.createDrawContext(new PoseStack()), new JomlMatrixStack(matrixStack));
-        //#elseif MC >= 12000
-        //$$ return new WorldRenderContextImpl(RenderContextUtils.createDrawContext(matrixStack), new McMatrixStack(matrixStack));
-        //#elseif MC >= 11600
-        //$$ return new WorldRenderContextImpl(new McMatrixStack(matrixStack));
-        //#else
-        //$$ return new WorldRenderContextImpl(new McMatrixStack());
-        //#endif
-    }
+	public static GuiRenderContext gui(
+			//#if MC >= 12000
+			@NotNull GuiGraphicsExtractor drawContext
+			//#elseif MC >= 11600
+			//$$ @NotNull PoseStack matrixStack
+			//#endif
+	)
+	{
+		//#if MC >= 12000
+		return new GuiRenderContextImpl(drawContext);
+		//#elseif MC >= 11600
+		//$$ return new GuiRenderContextImpl(new McMatrixStack(matrixStack));
+		//#else
+		//$$ return new GuiRenderContextImpl(new McMatrixStack());
+		//#endif
+	}
 
-    //#if MC >= 12000
-    static RenderContext of(@NotNull GuiGraphicsExtractor drawContext) {
-        return new RenderContextImpl(drawContext, new McMatrixStack(drawContext.pose()));
-    }
-    //#endif
-
-    //#if MC >= 12006
-    static RenderContext of(@NotNull Matrix4fStack matrixStack) {
-        return new RenderContextImpl(RenderContextUtils.createDrawContext(new PoseStack()), new JomlMatrixStack(matrixStack));
-    }
-    //#endif
-
-    // ============================= Getters =============================
-
-    GuiGraphicsExtractor getGuiDrawer();
-
-    @NotNull
-    IMatrixStack getMatrixStack();
-
-    // ============================= Manipulators =============================
-
-    void pushMatrix();
-
-    void popMatrix();
-
-    void translate(double x, double y, double z);
-
-    void scale(double x, double y, double z);
-
-    void multMatrix(Matrix4f matrix4f);
+	//#if MC >= 12000
+	public static GuiRenderContext gui(@NotNull GuiGraphicsExtractor drawContext, @NotNull PoseStack matrixStack)
+	{
+		return new GuiRenderContextImpl(drawContext, new McMatrixStack(matrixStack));
+	}
+	//#endif
 }

@@ -26,18 +26,20 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(ItemEntityRenderState.class)
-public abstract class ItemEntityRenderStateMixin implements ItemEntityRenderStateExtra {
-    // impl in mc1.21.3+
-    @Unique
-    private float entityYaw$TKM = 0;
+public abstract class ItemEntityRenderStateMixin implements ItemEntityRenderStateExtra
+{
+	@Unique
+	private float entityYaw$TKM = 0;
 
-    @Override
-    public float getEntityYaw$TKM() {
-        return this.entityYaw$TKM;
-    }
+	@Override
+	public float getEntityYaw$TKM()
+	{
+		return this.entityYaw$TKM;
+	}
 
-    @Override
-    public void setEntityYaw$TKM(float yaw) {
-        this.entityYaw$TKM = yaw;
-    }
+	@Override
+	public void setEntityYaw$TKM(float yaw)
+	{
+		this.entityYaw$TKM = yaw;
+	}
 }

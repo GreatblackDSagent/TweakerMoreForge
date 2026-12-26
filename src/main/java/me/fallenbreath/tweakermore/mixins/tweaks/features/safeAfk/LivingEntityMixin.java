@@ -28,22 +28,25 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin {
-    @Inject(
-            //#if MC >= 11904
-            method = "handleDamageEvent",
-            //#else
-            //$$ method = "handleStatus",
-            //#endif
-            at = @At(
-                    //#if MC >= 11904
-                    value = "TAIL"
-                    //#else
-                    //$$ value = "INVOKE",
-                    //$$target = "Lnet/minecraft/entity/LivingEntity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z"
-                    //#endif
-            ))
-    private void playerGetsHurtHook(CallbackInfo ci) {
-        SafeAfkHelper.onEntityEnterDamageStatus((LivingEntity) (Object) this);
-    }
+public abstract class LivingEntityMixin
+{
+	@Inject(
+			//#if MC >= 11904
+			method = "handleDamageEvent",
+			//#else
+			//$$ method = "handleEntityEvent",
+			//#endif
+			at = @At(
+					//#if MC >= 11904
+					value = "TAIL"
+					//#else
+					//$$ value = "INVOKE",
+					//$$ target = "Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"
+					//#endif
+			)
+	)
+	private void playerGetsHurtHook(CallbackInfo ci)
+	{
+		SafeAfkHelper.onEntityEnterDamageStatus((LivingEntity)(Object)this);
+	}
 }

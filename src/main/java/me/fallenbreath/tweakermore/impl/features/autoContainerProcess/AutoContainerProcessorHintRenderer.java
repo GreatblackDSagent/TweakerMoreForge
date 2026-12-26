@@ -27,57 +27,76 @@ import fi.dy.masa.malilib.render.RenderUtils;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.features.autoContainerProcess.processors.IContainerProcessor;
 import me.fallenbreath.tweakermore.util.StringUtils;
-import me.fallenbreath.tweakermore.util.render.TweakerMoreIRenderer;
-import me.fallenbreath.tweakermore.util.render.context.RenderContext;
+import me.fallenbreath.tweakermore.event.TweakerMoreIRenderer;
+import me.fallenbreath.tweakermore.util.render.context.GuiRenderContext;
+import net.minecraft.client.Minecraft;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-//#if MC >= 11600
-//$$ import me.fallenbreath.tweakermore.util.render.matrix.McMatrixStack;
+//#if MC >= 12111
+import fi.dy.masa.malilib.render.GuiContext;
 //#endif
 
-public class AutoContainerProcessorHintRenderer implements TweakerMoreIRenderer {
-    @Override
-    public void onRenderGameOverlayPost(RenderContext context) {
-        if (!TweakerMoreConfigs.CONTAINER_PROCESSOR_HINT.getBooleanValue()) {
-            return;
-        }
+public class AutoContainerProcessorHintRenderer implements TweakerMoreIRenderer
+{
+	@Override
+	public void onRenderGameOverlayPost(GuiRenderContext context)
+	{
+		if (!TweakerMoreConfigs.CONTAINER_PROCESSOR_HINT.getBooleanValue())
+		{
+			return;
+		}
 
-        List<String> lines = Lists.newArrayList();
-        ContainerProcessorManager.getProcessors().forEach(processor -> {
-            if (processor.isEnabled()) {
-                lines.add(GuiBase.TXT_GRAY + processor.getConfig().getConfigGuiDisplayName());
-            }
-        });
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.font == null)  // `RenderUtils.renderText` needs these
+		{
+			return;
+		}
 
-        if (lines.isEmpty()) {
-            return;
-        }
-        lines.add(0, GuiBase.TXT_UNDERLINE + fi.dy.masa.malilib.util.StringUtils.translate("tweakermore.impl.containerProcessorHint.title"));
+		List<String> lines = Lists.newArrayList();
+		ContainerProcessorManager.getProcessors().forEach(processor -> {
+			if (processor.isEnabled())
+			{
+				lines.add(GuiBase.TXT_GRAY + processor.getConfig().getConfigGuiDisplayName());
+			}
+		});
 
-        RenderUtils.renderText(
-                0, 0,
-                TweakerMoreConfigs.CONTAINER_PROCESSOR_HINT_SCALE.getDoubleValue(),
-                0xFFFFFFFF, 0x80000000,
-                (HudAlignment) TweakerMoreConfigs.CONTAINER_PROCESSOR_HINT_POS.getOptionListValue(),
-                false, true,
-                lines,
-                //#if MC >= 12000
-                context.getGuiDrawer()
-                //#elseif MC >= 11600
-                //$$ context.getMatrixStack().asMcRaw()
-                //#endif
-        );
-    }
+		if (lines.isEmpty())
+		{
+			return;
+		}
+		lines.add(0, GuiBase.TXT_UNDERLINE + fi.dy.masa.malilib.util.StringUtils.translate("tweakermore.impl.containerProcessorHint.title"));
 
-    public static String modifyComment(String comment) {
-        String lines = StringUtils.configsToListLines(
-                ContainerProcessorManager.getProcessors().
-                        stream().
-                        map(IContainerProcessor::getConfig).
-                        collect(Collectors.toList())
-        );
-        return comment + '\n' + lines;
-    }
+		RenderUtils.renderText(
+				//#if MC >= 12111
+				GuiContext.fromGuiGraphics(context.getGuiDrawer()),
+				//#elseif MC >= 12106
+				//$$ context.getGuiDrawer(),
+				//#endif
+				0, 0,
+				TweakerMoreConfigs.CONTAINER_PROCESSOR_HINT_SCALE.getDoubleValue(),
+				0xFFFFFFFF, 0x80000000,
+				(HudAlignment)TweakerMoreConfigs.CONTAINER_PROCESSOR_HINT_POS.getOptionListValue(),
+				false, true,
+				lines
+				//#if MC >= 12106
+				//#elseif MC >= 12000
+				//$$ , context.getGuiDrawer()
+				//#elseif MC >= 11600
+				//$$ , context.getMcRawMatrixStack()
+				//#endif
+		);
+	}
+
+	public static String modifyComment(String comment)
+	{
+		String lines = StringUtils.configsToListLines(
+				ContainerProcessorManager.getProcessors().
+						stream().
+						map(IContainerProcessor::getConfig).
+						collect(Collectors.toList())
+		);
+		return comment + '\n' + lines;
+	}
 }

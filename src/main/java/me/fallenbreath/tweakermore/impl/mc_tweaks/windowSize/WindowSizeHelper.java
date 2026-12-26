@@ -20,84 +20,117 @@
 
 package me.fallenbreath.tweakermore.impl.mc_tweaks.windowSize;
 
-import com.mojang.blaze3d.platform.Window;
 import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.util.InfoUtils;
 import me.fallenbreath.tweakermore.TweakerMoreMod;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.Window;
 
-public class WindowSizeHelper {
-    public static void applyWindowSize() {
-        Window window = getMcWindow();
+//#if MC < 26.3
+//$$ import org.lwjgl.glfw.GLFW;
+//#endif
 
-        if (window == null) {
-            return;
-        }
-        if (window.isFullscreen()) {
-            InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "tweakermore.impl.windowSize.full_screen_nope");
-            return;
-        }
+public class WindowSizeHelper
+{
+	public static void applyWindowSize()
+	{
+		Window window = getMcWindow();
 
-        applyWindowSizeImpl(window);
-    }
+		if (window == null)
+		{
+			return;
+		}
+		if (isFullscreen(window))
+		{
+			InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "tweakermore.impl.windowSize.full_screen_nope");
+			return;
+		}
 
-    public static void onWindowSizeChanged(Window window) {
-        if (!TweakerMoreConfigs.WINDOW_SIZE_PINNED.getBooleanValue()) {
-            return;
-        }
-        if (window.isFullscreen()) {
-            return;
-        }
+		applyWindowSizeImpl(window);
+	}
 
-        int windowWidth = window.getWidth();
-        int windowHeight = window.getHeight();
-        int configWidth = getConfigWidth();
-        int configHeight = getConfigHeight();
+	public static void onWindowSizeChanged(Window window)
+	{
+		if (!TweakerMoreConfigs.WINDOW_SIZE_PINNED.getBooleanValue())
+		{
+			return;
+		}
+		if (isFullscreen(window))
+		{
+			return;
+		}
 
-        if (windowWidth != configWidth || windowHeight != configHeight) {
-            TweakerMoreMod.LOGGER.debug(
-                    "Window size was changed to ({}, {}) and is different to the configured size ({}, {}), resizing",
-                    windowWidth, windowHeight, configWidth, configHeight
-            );
-            applyWindowSizeImpl(window);
-        }
-    }
+		int windowWidth = window.getScreenWidth();
+		int windowHeight = window.getScreenHeight();
+		int configWidth = getConfigWidth();
+		int configHeight = getConfigHeight();
 
-    public static void onConfigLoaded() {
-        Window window = getMcWindow();
-        if (canPerformSizeChange(window)) {
-            onWindowSizeChanged(window);
-        }
-    }
+		if (windowWidth != configWidth || windowHeight != configHeight)
+		{
+			TweakerMoreMod.LOGGER.debug(
+					"Window size was changed to ({}, {}) and is different to the configured size ({}, {}), resizing",
+					windowWidth, windowHeight, configWidth, configHeight
+			);
+			applyWindowSizeImpl(window);
+		}
+	}
 
-    private static Window getMcWindow() {
-        Minecraft mc = Minecraft.getInstance();
-        //#if MC >= 11500
-        return mc.getWindow();
-        //#else
-        //$$ return mc.window;
-        //#endif
-    }
+	public static void onConfigLoaded()
+	{
+		Window window = getMcWindow();
+		if (canPerformSizeChange(window))
+		{
+			onWindowSizeChanged(window);
+		}
+	}
 
-    private static boolean canPerformSizeChange(Window window) {
-        return window != null && !window.isFullscreen();
-    }
+	private static Window getMcWindow()
+	{
+		Minecraft mc = Minecraft.getInstance();
+		//#if MC >= 11500
+		return mc.getWindow();
+		//#else
+		//$$ return mc.window;
+		//#endif
+	}
 
-    private static int getConfigWidth() {
-        return Math.max(1, TweakerMoreConfigs.WINDOW_SIZE_WIDTH.getIntegerValue());
-    }
+	private static boolean canPerformSizeChange(Window window)
+	{
+		return window != null && !isFullscreen(window);
+	}
 
-    private static int getConfigHeight() {
-        return Math.max(1, TweakerMoreConfigs.WINDOW_SIZE_HEIGHT.getIntegerValue());
-    }
+	private static int getConfigWidth()
+	{
+		return Math.max(1, TweakerMoreConfigs.WINDOW_SIZE_WIDTH.getIntegerValue());
+	}
 
-    private static void applyWindowSizeImpl(Window window) {
-        if (window.isFullscreen()) {
-            // remember to check this before calling applyWindowSizeImpl()
-            throw new RuntimeException("resize in full screen");
-        }
-        GLFW.glfwSetWindowSize(window.getWindow(), getConfigWidth(), getConfigHeight());
-    }
+	private static int getConfigHeight()
+	{
+		return Math.max(1, TweakerMoreConfigs.WINDOW_SIZE_HEIGHT.getIntegerValue());
+	}
+
+	private static void applyWindowSizeImpl(Window window)
+	{
+		if (isFullscreen(window))
+		{
+			// remember to check this before calling applyWindowSizeImpl()
+			throw new RuntimeException("resize in full screen");
+		}
+
+		//#if MC >= 26.3
+		window.setWindowed(getConfigWidth(), getConfigHeight());
+		//#else
+		//$$ GLFW.glfwSetWindowSize(window.handle(), getConfigWidth(), getConfigHeight());
+		//#endif
+	}
+
+	private static boolean isFullscreen(Window window)
+	{
+		//#if MC >= 26.3
+		return Minecraft.getInstance().options.fullscreen().get();
+		//#else
+		//$$ return window != null && window.isFullscreen();
+		//#endif
+	}
 }

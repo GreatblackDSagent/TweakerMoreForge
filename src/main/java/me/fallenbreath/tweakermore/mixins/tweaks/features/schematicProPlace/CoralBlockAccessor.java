@@ -21,12 +21,13 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.features.schematicProPlace;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.CoralBlock;
+import net.minecraft.world.level.block.CoralPlantBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(CoralBlock.class)
-public interface CoralBlockAccessor {
-    @Accessor("deadBlock")
-    Block getDeadBlock();
+@Mixin(CoralPlantBlock.class)
+public interface CoralBlockAccessor
+{
+	@Accessor("deadBlock")
+	Block getDeadCoralBlock();
 }

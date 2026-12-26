@@ -31,23 +31,25 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Restriction(require = @Condition(ModIds.litematica))
 @Mixin(TaskFillArea.class)
-public abstract class TaskFillAreaMixin {
-    @ModifyArg(
-            //#if MC >= 11800
-            method = "queueFillCommandsForBox",
-            //#else
-            //$$ method = "fillBoxCommands",
-            //#endif
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/lang/String;format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;",
-                    ordinal = 0,
-                    remap = false
-            ),
-            index = 0,
-            remap = false
-    )
-    private String lmRemoveEntityCommand$TKM(String formatter) {
-        return LitematicaRemoveEntityCommandOverrider.applyOverride(formatter);
-    }
+public abstract class TaskFillAreaMixin
+{
+	@ModifyArg(
+			//#if MC >= 11800
+			method = "queueFillCommandsForBox",
+			//#else
+			//$$ method = "fillBoxCommands",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/lang/String;format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;",
+					ordinal = 0,
+					remap = false
+			),
+			index = 0,
+			remap = false
+	)
+	private String lmRemoveEntityCommand$TKM(String formatter)
+	{
+		return LitematicaRemoveEntityCommandOverrider.applyOverride(formatter);
+	}
 }

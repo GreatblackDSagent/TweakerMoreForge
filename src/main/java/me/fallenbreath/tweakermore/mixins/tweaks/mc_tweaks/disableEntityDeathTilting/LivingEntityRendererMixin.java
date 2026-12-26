@@ -27,19 +27,22 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(LivingEntityRenderer.class)
-public abstract class LivingEntityRendererMixin {
-    @ModifyExpressionValue(
-            method = "setupRotations",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/util/Mth;sqrt(F)F",
-                    ordinal = 0
-            )
-    )
-    private float disableEntityDeathTilting_setAngleTo0(float angle) {
-        if (TweakerMoreConfigs.DISABLE_ENTITY_DEATH_TILTING.getBooleanValue()) {
-            angle = 0;
-        }
-        return angle;
-    }
+public abstract class LivingEntityRendererMixin
+{
+	@ModifyExpressionValue(
+			method = "setupRotations",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/util/Mth;sqrt(F)F",
+					ordinal = 0
+			)
+	)
+	private float disableEntityDeathTilting_setAngleTo0(float angle)
+	{
+		if (TweakerMoreConfigs.DISABLE_ENTITY_DEATH_TILTING.getBooleanValue())
+		{
+			angle = 0;
+		}
+		return angle;
+	}
 }

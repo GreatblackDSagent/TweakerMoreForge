@@ -30,13 +30,20 @@ import me.fallenbreath.tweakermore.impl.mc_tweaks.itemTooltipHideUntilMouseMove.
 import me.fallenbreath.tweakermore.impl.mc_tweaks.itemTooltipHideUntilMouseMove.MalilibRenderTooltipLastCancelHelper;
 import me.fallenbreath.tweakermore.util.ModIds;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+
+//#if MC >= 26.4
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * See {@link fi.dy.masa.malilib.mixin.MixinInventoryScreen-malilib_onPostInventoryStatusEffects}
+ * See
+ * - 1.21.4  {@link fi.dy.masa.malilib.mixin.MixinInventoryScreen#malilib_onPostInventoryStatusEffects}
+ * - 1.21.5+ {@link fi.dy.masa.malilib.mixin.screen.MixinInventoryScreen#malilib_onPostInventoryStatusEffects}
+ * <p>
  * We need to wrap its injection and update the shouldCancel flag.
  * <p>
  * Notes for the injection order:
@@ -44,43 +51,78 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 2. malilib's `MixinInventoryScreen`  (priority 1000)
  * 3. `InventoryScreenMixins$End`         (priority 2000)
  */
-public abstract class InventoryScreenMixins {
-    private static final String SHARE_NS = "me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.itemTooltipHideUntilMouseMove.compat.malilib.InventoryScreenMixin";
+public abstract class InventoryScreenMixins
+{
+	private static final String SHARE_NS = "me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.itemTooltipHideUntilMouseMove.compat.malilib.InventoryScreenMixin";
 
-    @Restriction(require = @Condition(value = ModIds.malilib, versionPredicates = "[0.1.14,)"))
-    @Mixin(value = InventoryScreen.class, priority = 500)
-    public static abstract class Start {
-        @Inject(method = "render", at = @At("TAIL"))
-        private void itemTooltipHideUntilMouseMove_malilibHackBegin(
-                CallbackInfo ci,
-                @Local(ordinal = 0, argsOnly = true) int mouseX,
-                @Local(ordinal = 1, argsOnly = true) int mouseY,
-                @Share(value = "flagSet", namespace = SHARE_NS) LocalBooleanRef flagSet
-        ) {
-            if (TweakerMoreConfigs.ITEM_TOOLTIP_HIDE_UNTIL_MOUSE_MOVE.getBooleanValue()) {
-                InventoryScreen self = (InventoryScreen) (Object) this;
-                if (self instanceof ContainerScreenWithToolTipHideHelper withHelper) {
-                    var helper = withHelper.getToolTipHideHelper$TKM();
-                    if (helper != null && helper.shouldHide(mouseX, mouseY)) {
-                        MalilibRenderTooltipLastCancelHelper.shouldCancel.set(true);
-                        flagSet.set(true);
-                    }
-                }
-            }
-        }
-    }
+	@Restriction(require = @Condition(value = ModIds.malilib, versionPredicates = ">=0.22.0-sakura.4"))
+	@Mixin(value = InventoryScreen.class, priority = 500)
+	public static abstract class Start
+	{
+		@Inject(
+				//#if MC >= 26.4
+				method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+				//#elseif MC >= 26.1
+				//$$ method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+				//#else
+				//$$ method = "render",
+				//#endif
+				at = @At("TAIL")
+		)
+		private void itemTooltipHideUntilMouseMove_malilibHackBegin(
+				CallbackInfo ci,
+				//#if MC >= 26.4
+				@Local(argsOnly = true) GuiGraphicsExtractor graphics,
+				//#else
+				//$$ @Local(ordinal = 0, argsOnly = true) int mouseX,
+				//$$ @Local(ordinal = 1, argsOnly = true) int mouseY,
+				//#endif
+				@Share(value = "flagSet", namespace = SHARE_NS) LocalBooleanRef flagSet
+		)
+		{
+			if (TweakerMoreConfigs.ITEM_TOOLTIP_HIDE_UNTIL_MOUSE_MOVE.getBooleanValue())
+			{
+				InventoryScreen self = (InventoryScreen)(Object)this;
+				if (self instanceof ContainerScreenWithToolTipHideHelper withHelper)
+				{
+					var helper = withHelper.getToolTipHideHelper$TKM();
+					//#if MC >= 26.4
+					if (helper != null && helper.shouldHide(graphics.mouseX(), graphics.mouseY()))
+					//#else
+					//$$ if (helper != null && helper.shouldHide(mouseX, mouseY))
+					//#endif
+					{
+						MalilibRenderTooltipLastCancelHelper.shouldCancel.set(true);
+						flagSet.set(true);
+					}
+				}
+			}
+		}
+	}
 
-    @Restriction(require = @Condition(value = ModIds.malilib, versionPredicates = "[0.1.14,)"))
-    @Mixin(value = InventoryScreen.class, priority = 2000)
-    public static abstract class End {
-        @Inject(method = "render", at = @At("TAIL"))
-        private void itemTooltipHideUntilMouseMove_malilibHackEnd(
-                CallbackInfo ci,
-                @Share(value = "flagSet", namespace = SHARE_NS) LocalBooleanRef flagSet
-        ) {
-            if (flagSet.get()) {
-                MalilibRenderTooltipLastCancelHelper.shouldCancel.remove();
-            }
-        }
-    }
+	@Restriction(require = @Condition(value = ModIds.malilib, versionPredicates = ">=0.22.0-sakura.4"))
+	@Mixin(value = InventoryScreen.class, priority = 2000)
+	public static abstract class End
+	{
+		@Inject(
+				//#if MC >= 26.4
+				method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+				//#elseif MC >= 26.1
+				//$$ method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+				//#else
+				//$$ method = "render",
+				//#endif
+				at = @At("TAIL")
+		)
+		private void itemTooltipHideUntilMouseMove_malilibHackEnd(
+				CallbackInfo ci,
+				@Share(value = "flagSet", namespace = SHARE_NS) LocalBooleanRef flagSet
+		)
+		{
+			if (flagSet.get())
+			{
+				MalilibRenderTooltipLastCancelHelper.shouldCancel.remove();
+			}
+		}
+	}
 }

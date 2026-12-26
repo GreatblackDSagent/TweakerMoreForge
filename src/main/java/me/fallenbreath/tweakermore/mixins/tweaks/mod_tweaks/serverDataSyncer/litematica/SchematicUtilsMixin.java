@@ -32,9 +32,10 @@ import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.mod_tweaks.serverDataSyncer.AreaSelectionUtil;
 import me.fallenbreath.tweakermore.impl.mod_tweaks.serverDataSyncer.ServerDataSyncer;
 import me.fallenbreath.tweakermore.impl.mod_tweaks.serverDataSyncer.TargetPair;
+import me.fallenbreath.tweakermore.util.GameUtils;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -47,93 +48,111 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Restriction(require = @Condition(ModIds.litematica))
 @Mixin(SchematicUtils.class)
-public abstract class SchematicUtilsMixin {
-    @ModifyExpressionValue(
-            method = "saveSchematic",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/litematica/selection/SelectionManager;getCurrentSelection()Lfi/dy/masa/litematica/selection/AreaSelection;",
-                    remap = false
-            ),
-            remap = false
-    )
-    private static AreaSelection serverDataSyncer4SchematicSave(AreaSelection area) {
-        if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue()) {
-            Minecraft mc = Minecraft.getInstance();
-            if (area != null && !mc.hasSingleplayerServer() && ServerDataSyncer.hasEnoughPermission()) {
-                Minecraft.getInstance().execute(() -> syncEverything(area));
-            }
-        }
-        return area;
-    }
+public abstract class SchematicUtilsMixin
+{
+	@ModifyExpressionValue(
+			method = "saveSchematic",
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/litematica/selection/SelectionManager;getCurrentSelection()Lfi/dy/masa/litematica/selection/AreaSelection;",
+					remap = false
+			),
+			remap = false
+	)
+	private static AreaSelection serverDataSyncer4SchematicSave(AreaSelection area)
+	{
+		if (shouldSyncSelection(Minecraft.getInstance(), area))
+		{
+			GameUtils.scheduleOnClientThread(() -> syncEverything(area));
+		}
+		return area;
+	}
 
-    @Unique
-    @Nullable
-    private static String currentSyncingArenaName = null;
+	@Unique
+	@Nullable
+	private static String currentSyncingArenaName = null;
 
-    @Unique
-    private static final ThreadLocal<Boolean> dontInjectClone = ThreadLocal.withInitial(() -> false);
+	@Unique
+	private static final ThreadLocal<Boolean> dontInjectClone = ThreadLocal.withInitial(() -> false);
 
-    @Inject(
-            method = "cloneSelectionArea",
-            at = @At(
-                    value = "INVOKE_ASSIGN",
-                    target = "Lfi/dy/masa/litematica/selection/SelectionManager;getCurrentSelection()Lfi/dy/masa/litematica/selection/AreaSelection;",
-                    shift = At.Shift.AFTER,
-                    remap = false
-            ),
-            cancellable = true,
-            remap = false
-    )
-    private static void serverDataSyncer4SelectionClone(Minecraft mc, CallbackInfo ci, @Local AreaSelection area) {
-        if (dontInjectClone.get()) {
-            return;
-        }
+	@Inject(
+			method = "cloneSelectionArea",
+			at = @At(
+					value = "INVOKE_ASSIGN",
+					target = "Lfi/dy/masa/litematica/selection/SelectionManager;getCurrentSelection()Lfi/dy/masa/litematica/selection/AreaSelection;",
+					shift = At.Shift.AFTER,
+					remap = false
+			),
+			cancellable = true,
+			remap = false
+	)
+	private static void serverDataSyncer4SelectionClone(Minecraft mc, CallbackInfo ci, @Local AreaSelection area)
+	{
+		if (dontInjectClone.get() || !shouldSyncSelection(mc, area))
+		{
+			return;
+		}
 
-        ci.cancel();
+		ci.cancel();
 
-        String name = currentSyncingArenaName;
-        if (name != null)  // prevent duplicated sync
-        {
-            showMessage$TKM(Message.MessageType.INFO, "clone_syncing", currentSyncingArenaName);
-            return;
-        }
+		String name = currentSyncingArenaName;
+		if (name != null)  // prevent duplicated sync
+		{
+			showMessage$TKM(Message.MessageType.INFO, "clone_syncing", currentSyncingArenaName);
+			return;
+		}
 
-        Minecraft.getInstance().execute(() -> {
-            try {
-                currentSyncingArenaName = area.getName();
-                syncEverything(area);
-                dontInjectClone.set(true);
-                SchematicUtils.cloneSelectionArea(mc);
-            } finally {
-                currentSyncingArenaName = null;
-                dontInjectClone.remove();
-            }
-        });
-    }
+		GameUtils.scheduleOnClientThread(() -> {
+			try
+			{
+				currentSyncingArenaName = area.getName();
+				syncEverything(area);
+				dontInjectClone.set(true);
+				SchematicUtils.cloneSelectionArea(mc);
+			}
+			finally
+			{
+				currentSyncingArenaName = null;
+				dontInjectClone.remove();
+			}
+		});
+	}
 
-    @Unique
-    private static void syncEverything(AreaSelection area) {
-        showMessage$TKM(Message.MessageType.INFO, "start", area.getName());
+	@Unique
+	private static boolean shouldSyncSelection(Minecraft mc, @Nullable AreaSelection area)
+	{
+		if (!TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue())
+		{
+			return false;
+		}
+		return area != null && !mc.hasSingleplayerServer() && ServerDataSyncer.hasEnoughPermission();
+	}
 
-        TargetPair pair = AreaSelectionUtil.extractBlockEntitiesAndEntities(area, true);
-        final int beTotal = pair.getBlockEntityAmount();
-        final int eTotal = pair.getEntityAmount();
+	@Unique
+	private static void syncEverything(AreaSelection area)
+	{
+		showMessage$TKM(Message.MessageType.INFO, "start", area.getName());
 
-        AtomicLong lastUpdateTime = new AtomicLong(Util.getEpochMillis());
-        CompletableFuture<Void> future = ServerDataSyncer.getInstance().syncEverything(pair, (be, e) -> {
-            long currentTime = Util.getEpochMillis();
-            if (currentTime - lastUpdateTime.get() > 500) {
-                lastUpdateTime.set(currentTime);
-                String percent = String.format("%.1f%%", 100.0D * (be + e) / (beTotal + eTotal));
-                showMessage$TKM(Message.MessageType.INFO, "progress", be, beTotal, e, eTotal, percent);
-            }
-        });
-        future.thenRun(() -> showMessage$TKM(Message.MessageType.SUCCESS, "synced", beTotal, eTotal));
-    }
+		TargetPair pair = AreaSelectionUtil.extractBlockEntitiesAndEntities(area, true);
+		final int beTotal = pair.getBlockEntityAmount();
+		final int eTotal = pair.getEntityAmount();
 
-    @Unique
-    private static void showMessage$TKM(Message.MessageType type, String textName, Object... args) {
-        InfoUtils.showGuiOrInGameMessage(type, 3000, "tweakermore.impl.serverDataSyncer.schematic_sync." + textName, args);
-    }
+		AtomicLong lastUpdateTime = new AtomicLong(Util.getMillis());
+		CompletableFuture<Void> future = ServerDataSyncer.getInstance().syncEverythingToWorld(pair, (be, e) -> {
+			long currentTime = Util.getMillis();
+			if (currentTime - lastUpdateTime.get() > 500)
+			{
+				lastUpdateTime.set(currentTime);
+				String percent = String.format("%.1f%%", 100.0D * (be + e) / (beTotal + eTotal));
+				showMessage$TKM(Message.MessageType.INFO, "progress", be, beTotal, e, eTotal, percent);
+			}
+		});
+		future.thenRun(() -> showMessage$TKM(Message.MessageType.SUCCESS, "synced", beTotal, eTotal));
+	}
+
+	@Unique
+	private static void showMessage$TKM(Message.MessageType type, String textName, Object... args)
+	{
+		InfoUtils.showGuiOrInGameMessage(type, 3000, "tweakermore.impl.serverDataSyncer.schematic_sync." + textName, args);
+	}
 }

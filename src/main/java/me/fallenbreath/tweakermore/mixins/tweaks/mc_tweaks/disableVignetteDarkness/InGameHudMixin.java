@@ -23,44 +23,59 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.disableVignetteDarkn
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Gui.class)
-public abstract class InGameHudMixin {
-    @Shadow
-    public float
-            //#if MC >= 11500
-            vignetteBrightness;
-    //#else
-    //$$ field_2013;
-    //#endif
+//#if MC >= 26.2
+import net.minecraft.client.gui.Hud;
+//#else
+//$$ import net.minecraft.client.gui.Gui;
+//#endif
 
-    @Inject(method = "renderVignette", at = @At(value = "HEAD"))
-    private void disableVignetteDarkness_modifyVignetteDarkness(CallbackInfo ci, @Share("pvd") LocalRef<Float> prevVignetteDarkness) {
-        if (TweakerMoreConfigs.DISABLE_VIGNETTE_DARKNESS.getBooleanValue()) {
-            //#if MC >= 11500
-            prevVignetteDarkness.set(this.vignetteBrightness);
-            this.vignetteBrightness = 0.0F;
-            //#else
-            //$$ prevVignetteDarkness.set(this.field_2013);
-            //$$ this.field_2013 = 0.0F;
-            //#endif
-        }
-    }
+@Mixin(
+		//#if MC >= 26.2
+		Hud.class
+		//#else
+		//$$ Gui.class
+		//#endif
+)
+public abstract class InGameHudMixin
+{
+	@Shadow public float vignetteBrightness;
 
-    @Inject(method = "renderVignette", at = @At(value = "TAIL"))
-    private void disableVignetteDarkness_restoreVignetteDarkness(CallbackInfo ci, @Share("pvd") LocalRef<Float> prevVignetteDarkness) {
-        if (prevVignetteDarkness.get() != null) {
-            //#if MC >= 11500
-            this.vignetteBrightness = prevVignetteDarkness.get();
-            //#else
-            //$$ this.field_2013 = prevVignetteDarkness.get();
-            //#endif
-        }
-    }
+	@Inject(
+			//#if MC >= 26.1
+			method = "extractVignette",
+			//#else
+			//$$ method = "renderVignette",
+			//#endif
+			at = @At("HEAD")
+	)
+	private void disableVignetteDarkness_modifyVignetteDarkness(CallbackInfo ci, @Share("pvd") LocalRef<Float> prevVignetteDarkness)
+	{
+		if (TweakerMoreConfigs.DISABLE_VIGNETTE_DARKNESS.getBooleanValue())
+		{
+			prevVignetteDarkness.set(this.vignetteBrightness);
+			this.vignetteBrightness = 0.0F;
+		}
+	}
+
+	@Inject(
+			//#if MC >= 26.1
+			method = "extractVignette",
+			//#else
+			//$$ method = "renderVignette",
+			//#endif
+			at = @At("TAIL")
+	)
+	private void disableVignetteDarkness_restoreVignetteDarkness(CallbackInfo ci, @Share("pvd") LocalRef<Float> prevVignetteDarkness)
+	{
+		if (prevVignetteDarkness.get() != null)
+		{
+			this.vignetteBrightness = prevVignetteDarkness.get();
+		}
+	}
 }

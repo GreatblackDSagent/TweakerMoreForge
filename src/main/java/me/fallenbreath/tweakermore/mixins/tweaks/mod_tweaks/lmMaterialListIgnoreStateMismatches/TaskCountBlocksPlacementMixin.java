@@ -36,37 +36,41 @@ import org.spongepowered.asm.mixin.injection.Slice;
 
 @Restriction(require = @Condition(ModIds.litematica))
 @Mixin(TaskCountBlocksPlacement.class)
-public abstract class TaskCountBlocksPlacementMixin {
-    @WrapOperation(
-            method = "countAtPosition",
-            slice = @Slice(
-                    from = @At(
-                            value = "FIELD",
-                            target = "Lfi/dy/masa/litematica/scheduler/tasks/TaskCountBlocksPlacement;countsMissing:Lit/unimi/dsi/fastutil/objects/Object2IntOpenHashMap;",
-                            ordinal = 1
-                    )
-            ),
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lit/unimi/dsi/fastutil/objects/Object2IntOpenHashMap;addTo(Ljava/lang/Object;I)I"
-            ),
-            require = 2,
-            allow = 2,
-            remap = false
-    )
-    private int lmMaterialListIgnoreStateMismatches_cancelCall(
-            Object2IntOpenHashMap<BlockState> instance, Object curr, int key,
-            Operation<Integer> original,
-            @Local(ordinal = 0) BlockState stateSchematic,
-            @Local(ordinal = 1) BlockState stateClient
-    ) {
-        if (TweakerMoreConfigs.LM_MATERIAL_LIST_IGNORE_STATE_MISMATCHES.getBooleanValue()) {
-            // do nothing if block matches
-            if (stateSchematic.getBlock() == stateClient.getBlock()) {
-                return 0;  // the return value is unused on the caller-side
-            }
-        }
+public abstract class TaskCountBlocksPlacementMixin
+{
+	@WrapOperation(
+			method = "countAtPosition",
+			slice = @Slice(
+					from = @At(
+							value = "FIELD",
+							target = "Lfi/dy/masa/litematica/scheduler/tasks/TaskCountBlocksPlacement;countsMissing:Lit/unimi/dsi/fastutil/objects/Object2IntOpenHashMap;",
+							ordinal = 1
+					)
+			),
+			at = @At(
+					value = "INVOKE",
+					target = "Lit/unimi/dsi/fastutil/objects/Object2IntOpenHashMap;addTo(Ljava/lang/Object;I)I"
+			),
+			require = 2,
+			allow = 2,
+			remap = false
+	)
+	private int lmMaterialListIgnoreStateMismatches_cancelCall(
+			Object2IntOpenHashMap<BlockState> instance, Object curr, int key,
+			Operation<Integer> original,
+			@Local(ordinal = 0) BlockState stateSchematic,
+			@Local(ordinal = 1) BlockState stateClient
+	)
+	{
+		if (TweakerMoreConfigs.LM_MATERIAL_LIST_IGNORE_STATE_MISMATCHES.getBooleanValue())
+		{
+			// do nothing if block matches
+			if (stateSchematic.getBlock() == stateClient.getBlock())
+			{
+				return 0;  // the return value is unused on the caller-side
+			}
+		}
 
-        return original.call(instance, curr, key);
-    }
+		return original.call(instance, curr, key);
+	}
 }

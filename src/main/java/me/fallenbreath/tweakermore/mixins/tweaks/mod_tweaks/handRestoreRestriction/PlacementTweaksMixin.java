@@ -27,84 +27,89 @@ import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
 @Restriction(require = @Condition(ModIds.tweakeroo))
 @Mixin(PlacementTweaks.class)
-public abstract class PlacementTweaksMixin {
-    @ModifyExpressionValue(
-            method = "onProcessRightClickPre",
-            slice = @Slice(
-                    from = @At(
-                            value = "FIELD",
-                            target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;TWEAK_HAND_RESTOCK:Lfi/dy/masa/tweakeroo/config/FeatureToggle;",
-                            remap = false
-                    )
-            ),
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;getBooleanValue()Z",
-                    ordinal = 0,
-                    remap = false
-            ),
-            remap = false
-    )
-    private static boolean applyHandRestoreRestriction(boolean booleanValue, /* parent method parameters -> */ Player player, InteractionHand hand) {
-        Item currentItem = player.getItemInHand(hand).getItem();
-        return booleanValue && TweakerMoreConfigs.HAND_RESTORE_RESTRICTION.isAllowed(currentItem);
-    }
+public abstract class PlacementTweaksMixin
+{
+	@ModifyExpressionValue(
+			method = "onProcessRightClickPre",
+			slice = @Slice(
+					from = @At(
+							value = "FIELD",
+							target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;TWEAK_HAND_RESTOCK:Lfi/dy/masa/tweakeroo/config/FeatureToggle;",
+							remap = false
+					)
+			),
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;getBooleanValue()Z",
+					ordinal = 0,
+					remap = false
+			),
+			remap = false
+	)
+	private static boolean applyHandRestoreRestriction(boolean booleanValue, /* parent method parameters -> */ Player player, InteractionHand hand)
+	{
+		Item currentItem = player.getItemInHand(hand).getItem();
+		return booleanValue && TweakerMoreConfigs.HAND_RESTORE_RESTRICTION.isAllowed(currentItem);
+	}
 
-    @ModifyExpressionValue(
-            method = "cacheStackInHand",
-            slice = @Slice(
-                    from = @At(
-                            value = "FIELD",
-                            target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;TWEAK_HAND_RESTOCK:Lfi/dy/masa/tweakeroo/config/FeatureToggle;",
-                            remap = false
-                    )
-            ),
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;getBooleanValue()Z",
-                    ordinal = 0,
-                    remap = false
-            ),
-            remap = false
-    )
-    private static boolean applyHandRestoreRestriction(boolean booleanValue, /* parent method parameters -> */ InteractionHand hand) {
-        boolean result = booleanValue;
-        Player player = Minecraft.getInstance().player;
-        if (player != null) {
-            Item currentItem = player.getItemInHand(hand).getItem();
-            result &= TweakerMoreConfigs.HAND_RESTORE_RESTRICTION.isAllowed(currentItem);
-        }
-        return result;
-    }
+	@ModifyExpressionValue(
+			method = "cacheStackInHand",
+			slice = @Slice(
+					from = @At(
+							value = "FIELD",
+							target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;TWEAK_HAND_RESTOCK:Lfi/dy/masa/tweakeroo/config/FeatureToggle;",
+							remap = false
+					)
+			),
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;getBooleanValue()Z",
+					ordinal = 0,
+					remap = false
+			),
+			remap = false
+	)
+	private static boolean applyHandRestoreRestriction(boolean booleanValue, /* parent method parameters -> */ InteractionHand hand)
+	{
+		boolean result = booleanValue;
+		Player player = Minecraft.getInstance().player;
+		if (player != null)
+		{
+			Item currentItem = player.getItemInHand(hand).getItem();
+			result &= TweakerMoreConfigs.HAND_RESTORE_RESTRICTION.isAllowed(currentItem);
+		}
+		return result;
+	}
 
-    @ModifyExpressionValue(
-            method = "tryRestockHand",
-            slice = @Slice(
-                    from = @At(
-                            value = "FIELD",
-                            target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;TWEAK_HAND_RESTOCK:Lfi/dy/masa/tweakeroo/config/FeatureToggle;",
-                            remap = false
-                    )
-            ),
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;getBooleanValue()Z",
-                    ordinal = 0,
-                    remap = false
-            ),
-            remap = false
-    )
-    private static boolean applyHandRestoreRestriction(boolean booleanValue, /* parent method parameters -> */ Player player, InteractionHand hand, ItemStack stackOriginal) {
-        return booleanValue && TweakerMoreConfigs.HAND_RESTORE_RESTRICTION.isAllowed(stackOriginal.getItem());
-    }
+	@ModifyExpressionValue(
+			method = "tryRestockHand",
+			slice = @Slice(
+					from = @At(
+							value = "FIELD",
+							target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;TWEAK_HAND_RESTOCK:Lfi/dy/masa/tweakeroo/config/FeatureToggle;",
+							remap = false
+					)
+			),
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;getBooleanValue()Z",
+					ordinal = 0,
+					remap = false
+			),
+			remap = false
+	)
+	private static boolean applyHandRestoreRestriction(boolean booleanValue, /* parent method parameters -> */ Player player, InteractionHand hand, ItemStack stackOriginal)
+	{
+		return booleanValue && TweakerMoreConfigs.HAND_RESTORE_RESTRICTION.isAllowed(stackOriginal.getItem());
+	}
 }

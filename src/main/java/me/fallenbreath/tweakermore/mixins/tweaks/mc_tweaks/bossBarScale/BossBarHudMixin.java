@@ -23,7 +23,6 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.bossBarScale;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
 import me.fallenbreath.tweakermore.util.render.context.RenderContext;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,63 +34,75 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //#if MC >= 12000
-//$$ import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#elseif MC >= 11600
-//$$ import net.minecraft.client.util.math.MatrixStack;
+//$$ import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
 
 @Mixin(BossHealthOverlay.class)
-public abstract class BossBarHudMixin {
-    @Unique
-    @Nullable
-    private RenderUtils.Scaler scaler = null;
+public abstract class BossBarHudMixin
+{
+	@Unique
+	@Nullable
+	private RenderUtils.Scaler scaler = null;
 
-    @ModifyVariable(
-            method = "render",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/Map;values()Ljava/util/Collection;",
-                    remap = false,
-                    ordinal = 0
-            ),
-            ordinal = 0
-    )
-    private int tweakerMore_bossBarScale_push(
-            int windowsWidth
-            //#if MC >= 12000
-            , GuiGraphicsExtractor matrixStackOrDrawContext
-            //#elseif MC >= 11600
-            //$$ , MatrixStack matrixStackOrDrawContext
-            //#endif
-    ) {
-        if (TweakerMoreConfigs.BOSS_BAR_SCALE.isModified()) {
-            this.scaler = RenderUtils.createScaler(windowsWidth / 2.0, 0, TweakerMoreConfigs.BOSS_BAR_SCALE.getDoubleValue());
-            this.scaler.apply(RenderContext.of(
-                    //#if MC >= 11600
-                    matrixStackOrDrawContext
-                    //#endif
-            ));
-        }
-        return windowsWidth;
-    }
+	@ModifyVariable(
+			//#if MC >= 26.1
+			method = "extractRenderState",
+			//#else
+			//$$ method = "render",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/Map;values()Ljava/util/Collection;",
+					remap = false,
+					ordinal = 0
+			),
+			ordinal = 0
+	)
+	private int tweakerMore_bossBarScale_push(
+			int windowsWidth
+			//#if MC >= 12000
+			, GuiGraphicsExtractor matrixStackOrDrawContext
+			//#elseif MC >= 11600
+			//$$ , PoseStack matrixStackOrDrawContext
+			//#endif
+	)
+	{
+		this.scaler = null;
+		if (TweakerMoreConfigs.BOSS_BAR_SCALE.isModified())
+		{
+			this.scaler = RenderUtils.createScaler(windowsWidth / 2.0, 0, TweakerMoreConfigs.BOSS_BAR_SCALE.getDoubleValue());
+			this.scaler.apply(RenderContext.gui(
+					//#if MC >= 11600
+					matrixStackOrDrawContext
+					//#endif
+			));
+		}
+		return windowsWidth;
+	}
 
-    @Inject(
-            method = "render",
-            slice = @Slice(
-                    from = @At(
-                            value = "INVOKE",
-                            target = "Ljava/util/Map;values()Ljava/util/Collection;",
-                            remap = false,
-                            ordinal = 0
-                    )
-            ),
-            at = @At("RETURN")
-    )
-    private void tweakerMore_bossBarScale_pop(CallbackInfo ci) {
-        if (this.scaler != null) {
-            this.scaler.restore();
-            //should be here for (neo)forge
-            this.scaler = null;
-        }
-    }
+	@Inject(
+			//#if MC >= 26.1
+			method = "extractRenderState",
+			//#else
+			//$$ method = "render",
+			//#endif
+			slice = @Slice(
+					from = @At(
+							value = "INVOKE",
+							target = "Ljava/util/Map;values()Ljava/util/Collection;",
+							remap = false,
+							ordinal = 0
+					)
+			),
+			at = @At("RETURN")
+	)
+	private void tweakerMore_bossBarScale_pop(CallbackInfo ci)
+	{
+		if (this.scaler != null)
+		{
+			this.scaler.restore();
+		}
+	}
 }

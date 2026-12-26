@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2023  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -22,64 +22,16 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mod_tweaks.ofUseVanillaBrightn
 
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
-import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.state.BlockState;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
-
 
 @SuppressWarnings({"UnresolvedMixinReference", "UnusedMixin"})
-@Restriction(require = @Condition(ModIds.optifine))
-@Pseudo
-@Mixin(targets = "net.optifine.render.LightCacheOF")
-public class LightCacheOFMixin {
-    @Redirect(
-            method = "getBrightness",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/block/BlockState;getAmbientOcclusionLightLevel(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;)F",
-                    remap = true
-            ),
-            remap = false,
-            require = 0
-    )
-    private static float ofUseVanillaBrightnessCache_ambientOcclusionLightLevel(BlockState state, BlockGetter view, BlockPos pos) {
-        if (TweakerMoreConfigs.OF_USE_VANILLA_BRIGHTNESS_CACHE.getBooleanValue()) {
-            return BlockModelRendererAccessor.getBrightnessCache().get().getShadeBrightness(state, (BlockAndTintGetter) view, pos);
-        }
-        return state.getLightEmission(view, pos);
-    }
-
-    @Redirect(
-            method = "getPackedLight",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/render/WorldRenderer;getLightmapCoordinates(Lnet/minecraft/world/BlockRenderView;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;)I",
-                    remap = true
-            ),
-            remap = false,
-            require = 0
-    )
-    private static int ofUseVanillaBrightnessCache_lightmapCoordinates(BlockAndTintGetter view, BlockState state, BlockPos pos) {
-        if (TweakerMoreConfigs.OF_USE_VANILLA_BRIGHTNESS_CACHE.getBooleanValue()) {
-            return BlockModelRendererAccessor.getBrightnessCache().get().getLightColor(state, view, pos);
-        }
-        //#if MC >= 11500
-        return LevelRenderer.getLightColor(
-                //#if MC >= 12105
-                //$$ WorldRenderer.BrightnessGetter.DEFAULT,
-                //#endif
-                view, state, pos
-        );
-        //#else
-        //$$ return state.getBlockBrightness(view, pos);
-        //#endif
-    }
+@Restriction(require = {
+		@Condition(ModIds.optifine),
+		@Condition(value = ModIds.minecraft, versionPredicates = "<26.1")
+})
+@Mixin(DummyClass.class)
+public abstract class LightCacheOFMixin
+{
 }

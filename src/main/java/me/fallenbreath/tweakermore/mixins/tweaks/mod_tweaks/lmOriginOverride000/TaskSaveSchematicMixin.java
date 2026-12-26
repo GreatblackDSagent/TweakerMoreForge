@@ -36,30 +36,32 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Restriction(require = @Condition(ModIds.litematica))
 @Mixin(TaskSaveSchematic.class)
-public abstract class TaskSaveSchematicMixin {
-    @Shadow(remap = false)
-    @Final
-    private LitematicaSchematic schematic;
+public abstract class TaskSaveSchematicMixin
+{
+	@Shadow(remap = false) @Final
+	private LitematicaSchematic schematic;
 
-    @ModifyExpressionValue(
-            //#if MC >= 12105
-            //$$ method = "<init>(Ljava/nio/file/Path;Ljava/lang/String;Lfi/dy/masa/litematica/schematic/LitematicaSchematic;Lfi/dy/masa/litematica/selection/AreaSelection;Lfi/dy/masa/litematica/schematic/LitematicaSchematic$SchematicSaveInfo;Z)V",
-            //#elseif MC >= 11600
-            method = "<init>(Ljava/io/File;Ljava/lang/String;Lfi/dy/masa/litematica/schematic/LitematicaSchematic;Lfi/dy/masa/litematica/selection/AreaSelection;Lfi/dy/masa/litematica/schematic/LitematicaSchematic$SchematicSaveInfo;Z)V",
-            //#else
-            //$$ method = "<init>(Ljava/io/File;Ljava/lang/String;Lfi/dy/masa/litematica/schematic/LitematicaSchematic;Lfi/dy/masa/litematica/selection/AreaSelection;ZZ)V",
-            //#endif
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/litematica/selection/AreaSelection;getEffectiveOrigin()Lnet/minecraft/core/BlockPos;",
-                    remap = true
-            ),
-            remap = false
-    )
-    private BlockPos lmOriginOverride000_modifyTaskOrigin(BlockPos origin) {
-        if (((LitematicaSchematic000Origin) this.schematic).is000Origin$TKM()) {
-            origin = LitematicaOriginOverrideGlobals.POS_000;
-        }
-        return origin;
-    }
+	@ModifyExpressionValue(
+			//#if MC >= 12105
+			method = "<init>(Ljava/nio/file/Path;Ljava/lang/String;Lfi/dy/masa/litematica/schematic/LitematicaSchematic;Lfi/dy/masa/litematica/selection/AreaSelection;Lfi/dy/masa/litematica/schematic/LitematicaSchematic$SchematicSaveInfo;Z)V",
+			//#elseif MC >= 11600
+			//$$ method = "<init>(Ljava/io/File;Ljava/lang/String;Lfi/dy/masa/litematica/schematic/LitematicaSchematic;Lfi/dy/masa/litematica/selection/AreaSelection;Lfi/dy/masa/litematica/schematic/LitematicaSchematic$SchematicSaveInfo;Z)V",
+			//#else
+			//$$ method = "<init>(Ljava/io/File;Ljava/lang/String;Lfi/dy/masa/litematica/schematic/LitematicaSchematic;Lfi/dy/masa/litematica/selection/AreaSelection;ZZ)V",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/litematica/selection/AreaSelection;getEffectiveOrigin()Lnet/minecraft/core/BlockPos;",
+					remap = true
+			),
+			remap = false
+	)
+	private BlockPos lmOriginOverride000_modifyTaskOrigin(BlockPos origin)
+	{
+		if (((LitematicaSchematic000Origin)this.schematic).is000Origin$TKM())
+		{
+			origin = LitematicaOriginOverrideGlobals.POS_000;
+		}
+		return origin;
+	}
 }

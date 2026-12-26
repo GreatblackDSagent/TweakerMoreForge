@@ -27,16 +27,20 @@ import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
-public class InetAddressPatcher {
-    @SuppressWarnings("UnstableApiUsage")
-    public static InetAddress patch(String hostName, InetAddress addr) throws UnknownHostException {
-        if (TweakerMoreConfigs.YEET_SERVER_IP_REVERSED_DNS_LOOKUP.getBooleanValue()) {
-            if (InetAddresses.isInetAddress(hostName)) {
-                InetAddress patched = InetAddress.getByAddress(addr.getHostAddress(), addr.getAddress());
-                TweakerMoreMod.LOGGER.debug("Patching ip-only InetAddresses from {} to {}", addr, patched);
-                addr = patched;
-            }
-        }
-        return addr;
-    }
+public class InetAddressPatcher
+{
+	@SuppressWarnings("UnstableApiUsage")
+	public static InetAddress patch(String hostName, InetAddress addr) throws UnknownHostException
+	{
+		if (TweakerMoreConfigs.YEET_SERVER_IP_REVERSED_DNS_LOOKUP.getBooleanValue())
+		{
+			if (InetAddresses.isInetAddress(hostName))
+			{
+				InetAddress patched = InetAddress.getByAddress(addr.getHostAddress(), addr.getAddress());
+				TweakerMoreMod.LOGGER.debug("Patching ip-only InetAddresses from {} to {}", addr, patched);
+				addr = patched;
+			}
+		}
+		return addr;
+	}
 }

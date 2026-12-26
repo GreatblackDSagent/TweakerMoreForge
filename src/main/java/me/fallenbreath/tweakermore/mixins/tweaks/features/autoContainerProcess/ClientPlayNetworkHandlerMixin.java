@@ -23,6 +23,7 @@ package me.fallenbreath.tweakermore.mixins.tweaks.features.autoContainerProcess;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.impl.features.autoContainerProcess.AutoProcessableScreen;
+import me.fallenbreath.tweakermore.util.GameUtils;
 import me.fallenbreath.tweakermore.util.ModIds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -34,19 +35,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Restriction(require = @Condition(ModIds.itemscroller))
 @Mixin(ClientPacketListener.class)
-public abstract class ClientPlayNetworkHandlerMixin {
-    @Inject(
-            //#if MC >= 11600
-            method = "handleOpenScreen",
-            //#else
-            //$$ method = "onOpenContainer",
-            //#endif
-            at = @At("TAIL")
-    )
-    private void tweakerMoreAntuContainerProcessorMarking(CallbackInfo ci) {
-        Screen screen = Minecraft.getInstance().screen;
-        if (screen != null) {
-            ((AutoProcessableScreen) screen).setShouldProcess$TKM(true);
-        }
-    }
+public abstract class ClientPlayNetworkHandlerMixin
+{
+	@Inject(
+			method = "handleOpenScreen",
+			at = @At("TAIL")
+	)
+	private void tweakerMoreAntuContainerProcessorMarking(CallbackInfo ci)
+	{
+		Screen screen = GameUtils.getCurrentMinecraftScreen();
+		if (screen != null)
+		{
+			((AutoProcessableScreen)screen).setShouldProcess$TKM(true);
+		}
+	}
 }

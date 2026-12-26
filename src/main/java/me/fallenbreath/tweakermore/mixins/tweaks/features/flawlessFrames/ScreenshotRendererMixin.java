@@ -34,16 +34,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Restriction(require = @Condition(ModIds.replay_mod))
 @Pseudo
 @Mixin(targets = "com.replaymod.extras.advancedscreenshots.ScreenshotRenderer")
-public abstract class ScreenshotRendererMixin {
-    @Inject(
-            method = "renderScreenshot",
-            at = @At(
-                    value = "RETURN",
-                    ordinal = 0
-            ),
-            remap = false
-    )
-    private void flawlessFrames_onScreenshotRenderFinished(CallbackInfoReturnable<Boolean> cir) {
-        FlawlessFramesHandler.refreshHook();
-    }
+public abstract class ScreenshotRendererMixin
+{
+	@Inject(
+			method = "renderScreenshot",
+			at = @At(
+					value = "RETURN",
+					ordinal = 0
+			),
+			remap = false
+	)
+	private void flawlessFrames_onScreenshotRenderFinished(CallbackInfoReturnable<Boolean> cir)
+	{
+		FlawlessFramesHandler.refreshHook();
+	}
 }

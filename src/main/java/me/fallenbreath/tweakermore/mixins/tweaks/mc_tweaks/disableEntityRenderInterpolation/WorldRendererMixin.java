@@ -21,26 +21,55 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.disableEntityRenderInterpolation;
 
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-@Mixin(LevelRenderer.class)
-public abstract class WorldRendererMixin {
-    @ModifyVariable(
-            //#if MC >= 11500
-            method = "renderEntity",
-            //#else
-            //$$ method = "renderEntities",
-            //#endif
-            at = @At("HEAD"),
-            argsOnly = true
-    )
-    private float disableEntityRenderInterpolation(float tickDelta) {
-        if (TweakerMoreConfigs.DISABLE_ENTITY_RENDER_INTERPOLATION.getBooleanValue()) {
-            tickDelta = 1.0F;
-        }
-        return tickDelta;
-    }
+//#if MC >= 26.2
+import net.minecraft.client.renderer.extract.LevelExtractor;
+//#else
+//$$ import net.minecraft.client.renderer.LevelRenderer;
+//#endif
+
+//#if MC >= 1.21.9
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//#else
+//$$ import org.spongepowered.asm.mixin.injection.ModifyVariable;
+//#endif
+
+@Mixin(
+		//#if MC >= 26.2
+		LevelExtractor.class
+		//#else
+		//$$ LevelRenderer.class
+		//#endif
+)
+public abstract class WorldRendererMixin
+{
+	//#if MC >= 1.21.9
+	@ModifyExpressionValue(
+			method = "extractVisibleEntities",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/DeltaTracker;getGameTimeDeltaPartialTick(Z)F"
+			)
+	)
+	//#else
+	//$$ @ModifyVariable(
+			//#if MC >= 11500
+			//$$ method = "renderEntity",
+			//#else
+			//$$ method = "renderEntities",
+			//#endif
+	//$$ 		at = @At("HEAD"),
+	//$$ 		argsOnly = true
+	//$$ )
+	//#endif
+	private float disableEntityRenderInterpolation_setTickDeltaTo1(float tickDelta)
+	{
+		if (TweakerMoreConfigs.DISABLE_ENTITY_RENDER_INTERPOLATION.getBooleanValue())
+		{
+			tickDelta = 1.0F;
+		}
+		return tickDelta;
+	}
 }

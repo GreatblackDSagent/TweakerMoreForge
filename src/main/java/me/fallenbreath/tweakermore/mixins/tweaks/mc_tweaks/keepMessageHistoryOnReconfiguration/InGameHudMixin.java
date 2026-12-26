@@ -23,29 +23,42 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.keepMessageHistoryOn
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.keepMessageHistoryOnReconfiguration.KeepMessageHistoryOnReconfigurationHelper;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(Gui.class)
-public abstract class InGameHudMixin {
-    // mc1.20.2+
-    @SuppressWarnings("RedundantIfStatement")
+//#if MC >= 26.2
+import net.minecraft.client.gui.Hud;
+//#else
+//$$ import net.minecraft.client.gui.Gui;
+//#endif
 
-    @WrapWithCondition(
-            method = "onDisconnected",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/components/ChatComponent;clearMessages(Z)V"
-            )
-    )
-    private boolean keepMessageOnReconfiguration_dontClearChatHud(ChatComponent instance, boolean clearHistory) {
-        if (TweakerMoreConfigs.KEEP_MESSAGE_HISTORY_ON_RECONFIGURATION.getBooleanValue()) {
-            if (KeepMessageHistoryOnReconfigurationHelper.isReconfiguring.get()) {
-                return false;
-            }
-        }
-        return true;
-    }
+@Mixin(
+		//#if MC >= 26.2
+		Hud.class
+		//#else
+		//$$ Gui.class
+		//#endif
+)
+public abstract class InGameHudMixin
+{
+	@SuppressWarnings("RedundantIfStatement")
+	@WrapWithCondition(
+			method = "onDisconnected",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/gui/components/ChatComponent;clearMessages(Z)V"
+			)
+	)
+	private boolean keepMessageOnReconfiguration_dontClearChatHud(ChatComponent instance, boolean clearHistory)
+	{
+		if (TweakerMoreConfigs.KEEP_MESSAGE_HISTORY_ON_RECONFIGURATION.getBooleanValue())
+		{
+			if (KeepMessageHistoryOnReconfigurationHelper.isReconfiguring.get())
+			{
+				return false;
+			}
+		}
+		return true;
+	}
 }

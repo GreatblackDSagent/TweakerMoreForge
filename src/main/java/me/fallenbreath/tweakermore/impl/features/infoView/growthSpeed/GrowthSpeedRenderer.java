@@ -29,55 +29,62 @@ import me.fallenbreath.tweakermore.impl.features.infoView.growthSpeed.handlers.C
 import me.fallenbreath.tweakermore.impl.features.infoView.growthSpeed.handlers.GrowthSpeedRendererHandler;
 import me.fallenbreath.tweakermore.impl.features.infoView.growthSpeed.handlers.SmallMushroomGrowthSpeedRenderer;
 import me.fallenbreath.tweakermore.util.render.TextRenderer;
-import me.fallenbreath.tweakermore.util.render.context.RenderContext;
+import me.fallenbreath.tweakermore.util.render.context.WorldRenderContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
-public class GrowthSpeedRenderer extends CommonScannerInfoViewer {
-    private final List<GrowthSpeedRendererHandler> handlers = Lists.newArrayList(
-            new CopperGrowthSpeedRendererHandler(),
-            new CropGrowthSpeedRendererHandler(),
-            new SmallMushroomGrowthSpeedRenderer()
-    );
+public class GrowthSpeedRenderer extends CommonScannerInfoViewer
+{
+	private final List<GrowthSpeedRendererHandler> handlers = Lists.newArrayList(
+			new CopperGrowthSpeedRendererHandler(),
+			new CropGrowthSpeedRendererHandler(),
+			new SmallMushroomGrowthSpeedRenderer()
+	);
 
-    public GrowthSpeedRenderer() {
-        super(TweakerMoreConfigs.INFO_VIEW_GROWTH_SPEED, TweakerMoreConfigs.INFO_VIEW_GROWTH_SPEED_RENDER_STRATEGY, TweakerMoreConfigs.INFO_VIEW_GROWTH_SPEED_TARGET_STRATEGY);
-    }
+	public GrowthSpeedRenderer()
+	{
+		super(TweakerMoreConfigs.INFO_VIEW_GROWTH_SPEED, TweakerMoreConfigs.INFO_VIEW_GROWTH_SPEED_RENDER_STRATEGY, TweakerMoreConfigs.INFO_VIEW_GROWTH_SPEED_TARGET_STRATEGY);
+	}
 
-    @Override
-    public boolean shouldRenderFor(RenderVisitorWorldView world, BlockPos pos) {
-        BlockState blockState = world.getBlockState(pos);
-        return this.handlers.stream().anyMatch(h -> h.isTarget(blockState));
-    }
+	@Override
+	public boolean shouldRenderFor(RenderVisitorWorldView world, BlockPos pos)
+	{
+		BlockState blockState = world.getBlockState(pos);
+		return this.handlers.stream().anyMatch(h -> h.isTarget(blockState));
+	}
 
-    @Override
-    public boolean requireBlockEntitySyncing(RenderVisitorWorldView world, BlockPos pos) {
-        return false;
-    }
+	@Override
+	public boolean requireBlockEntitySyncing(RenderVisitorWorldView world, BlockPos pos)
+	{
+		return false;
+	}
 
-    @Override
-    protected void render(RenderContext context, RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos) {
-        BlockState blockState = world.getBlockState(pos);
-        List<MutableComponent> lines = Lists.newArrayList();
-        for (GrowthSpeedRendererHandler handler : this.handlers) {
-            if (handler.isTarget(blockState)) {
-                handler.addInfoLines(world, pos, isCrossHairPos, lines);
-                break;
-            }
-        }
+	@Override
+	protected void render(WorldRenderContext context, RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos)
+	{
+		BlockState blockState = world.getBlockState(pos);
+		List<MutableComponent> lines = Lists.newArrayList();
+		for (GrowthSpeedRendererHandler handler : this.handlers)
+		{
+			if (handler.isTarget(blockState))
+			{
+				handler.addInfoLines(world, pos, isCrossHairPos, lines);
+				break;
+			}
+		}
 
-        if (!lines.isEmpty()) {
-            TextRenderer textRenderer = TextRenderer.create();
-            lines.forEach(textRenderer::addLine);
-            textRenderer.atCenter(pos).
-                    fontScale(TextRenderer.DEFAULT_FONT_SCALE * TweakerMoreConfigs.INFO_VIEW_GROWTH_SPEED_TEXT_SCALE.getDoubleValue()).
-                    bgColor(0x3F000000).
-                    shadow().seeThrough().
-                    render();
-        }
-    }
+		if (!lines.isEmpty())
+		{
+			TextRenderer textRenderer = TextRenderer.create();
+			lines.forEach(textRenderer::addLine);
+			textRenderer.atCenter(pos).
+					fontScale(TextRenderer.DEFAULT_FONT_SCALE * TweakerMoreConfigs.INFO_VIEW_GROWTH_SPEED_TEXT_SCALE.getDoubleValue()).
+					bgColor(0x3F000000).
+					shadow().seeThrough().
+					render();
+		}
+	}
 }

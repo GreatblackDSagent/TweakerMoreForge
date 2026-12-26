@@ -32,9 +32,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Restriction(require = @Condition(ModIds.itemscroller))
 @Mixin(AbstractContainerMenu.class)
-public abstract class ContainerMixin {
-    @Inject(method = "initializeContents", at = @At("TAIL"))
-    private void tweakerMoreAutoContainerProcessorProcess(CallbackInfo ci) {
-        ContainerProcessorManager.process((AbstractContainerMenu) (Object) this);
-    }
+public abstract class ContainerMixin
+{
+	@Inject(method = "initializeContents", at = @At("TAIL"))
+	private void tweakerMoreAutoContainerProcessorProcess(CallbackInfo ci)
+	{
+		ContainerProcessorManager.process((AbstractContainerMenu)(Object)this);
+	}
 }

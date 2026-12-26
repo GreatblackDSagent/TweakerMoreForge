@@ -20,19 +20,24 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.features.infoView.growthSpeed;
 
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.AttachedStemBlock;
-import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+
+//#if MC >= 12004
+import net.minecraft.world.level.block.Block;
+import net.minecraft.resources.ResourceKey;
+//#else
+//$$ import net.minecraft.world.level.block.StemGrownBlock;
 //#endif
 
 @Mixin(AttachedStemBlock.class)
-public interface AttachedStemBlockAccessor {
-    @Accessor("stem")
-        //#if MC >= 12004
-    ResourceKey<Block> getStem();
-    //#else
-    //$$ GourdBlock getGourdBlock();
-    //#endif
+public interface AttachedStemBlockAccessor
+{
+	@Accessor("fruit")
+	//#if MC >= 12004
+	ResourceKey<Block> getStemBlock();
+	//#else
+	//$$ StemGrownBlock getGourdBlock();
+	//#endif
 }

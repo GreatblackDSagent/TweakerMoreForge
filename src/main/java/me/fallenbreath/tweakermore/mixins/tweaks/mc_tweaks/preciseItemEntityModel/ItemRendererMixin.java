@@ -25,54 +25,67 @@ import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.preciseItemEntityModel.PreciseItemEntityModelUtils;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+
+//#if MC >= 12104
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+//#else
+//$$ import net.minecraft.client.renderer.entity.ItemRenderer;
 //#endif
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "[1.15,)"))
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = ">=1.15"))
 @Mixin(
-        //#if MC >= 12104
-        ItemStackRenderState.LayerRenderState.class
-        //#else
-        //$$ ItemRenderer.class
-        //#endif
+		//#if MC >= 12104
+		ItemStackRenderState.LayerRenderState.class
+		//#else
+		//$$ ItemRenderer.class
+		//#endif
 )
-public abstract class ItemRendererMixin {
-    @ModifyExpressionValue(
-            //#if MC >= 12104
-            method = "render",
-            //#elseif MC >= 12103
-            //$$ method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IILnet/minecraft/client/render/model/BakedModel;ZF)V",
-            //#elseif MC >= 11904
-            //$$ method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IILnet/minecraft/client/render/model/BakedModel;)V",
-            //#elseif MC >= 11500
-            //$$ method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformation$Mode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IILnet/minecraft/client/render/model/BakedModel;)V",
-            //#else
-            //$$ method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/BakedModel;Lnet/minecraft/client/render/model/json/ModelTransformation$Type;Z)V",
-            //#endif
-            at = @At(
-                    //#if MC >= 12105
-                    //$$ value = "FIELD",
-                    //$$ target = "Lnet/minecraft/client/render/item/ItemRenderState$LayerRenderState;transform:Lnet/minecraft/client/render/model/json/Transformation;"
-                    //#else
+public abstract class ItemRendererMixin
+{
+	@ModifyExpressionValue(
+			//#if MC >= 26.1
+			method = "applyTransform",
+			//#elseif MC >= 12104
+			//$$ method = "submit",
+			//#elseif MC >= 12103
+			//$$ method = "renderItemModelRaw",
+			//#elseif MC >= 11904
+			//$$ method = "render",
+			//#elseif MC >= 11500
+			//$$ method = "render",
+			//#else
+			//$$ method = "renderItem(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/render/model/BakedModel;Lnet/minecraft/client/render/model/json/ModelTransformation$Type;Z)V",
+			//#endif
+			at = @At(
+					//#if MC >= 12105
+					value = "FIELD",
+					//#if MC >= 26.1
+					target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;itemTransform:Lnet/minecraft/client/resources/model/cuboid/ItemTransform;"
+					//#else
+					//$$ target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;transform:Lnet/minecraft/client/renderer/block/model/ItemTransform;"
+					//#endif
 
-                    value = "INVOKE",
-                    //#if MC >= 12104
-                    target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;transform()Lnet/minecraft/client/renderer/block/model/ItemTransform;"
-                    //#elseif MC >= 12103
-                    //$$ target = "Lnet/minecraft/client/render/model/json/ModelTransformation;getTransformation(Lnet/minecraft/item/ModelTransformationMode;)Lnet/minecraft/client/render/model/json/Transformation;"
-                    //#elseif MC >= 11904
-                    //$$ target = "Lnet/minecraft/client/render/model/json/ModelTransformation;getTransformation(Lnet/minecraft/client/render/model/json/ModelTransformationMode;)Lnet/minecraft/client/render/model/json/Transformation;"
-                    //#else
-                    //$$ target = "Lnet/minecraft/client/render/model/json/ModelTransformation;getTransformation(Lnet/minecraft/client/render/model/json/ModelTransformation$Mode;)Lnet/minecraft/client/render/model/json/Transformation;"
-                    //#endif
-
-                    //#endif
-            )
-    )
-    private ItemTransform preciseItemEntityModel_tweakTransformationScale(ItemTransform transformation) {
-        return PreciseItemEntityModelUtils.modifyTransformation(transformation);
-    }
+					//#else
+					//$$
+					//$$ value = "INVOKE",
+					//#if MC >= 12104
+					//$$ target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;transform()Lnet/minecraft/client/renderer/block/model/ItemTransform;"
+					//#elseif MC >= 12103
+					//$$ target = "Lnet/minecraft/client/renderer/block/model/ItemTransforms;getTransform(Lnet/minecraft/world/item/ItemDisplayContext;)Lnet/minecraft/client/renderer/block/model/ItemTransform;"
+					//#elseif MC >= 11904
+					//$$ target = "Lnet/minecraft/client/renderer/block/model/ItemTransforms;getTransform(Lnet/minecraft/world/item/ItemDisplayContext;)Lnet/minecraft/client/renderer/block/model/ItemTransform;"
+					//#else
+					//$$ target = "Lnet/minecraft/client/renderer/block/model/ItemTransforms;getTransform(Lnet/minecraft/client/renderer/block/model/ItemTransforms$TransformType;)Lnet/minecraft/client/renderer/block/model/ItemTransform;"
+					//#endif
+					//$$
+					//#endif
+			)
+	)
+	private ItemTransform preciseItemEntityModel_tweakTransformationScale(ItemTransform transformation)
+	{
+		return PreciseItemEntityModelUtils.modifyTransformation(transformation);
+	}
 }

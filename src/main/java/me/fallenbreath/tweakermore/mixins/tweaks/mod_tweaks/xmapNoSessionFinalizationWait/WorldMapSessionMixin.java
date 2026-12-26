@@ -34,22 +34,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Restriction(require = @Condition(ModIds.xaero_worldmap))
 @Pseudo
 @Mixin(targets = "xaero.map.WorldMapSession", remap = false)
-public abstract class WorldMapSessionMixin {
-    @Dynamic
-    @Inject(
-            method = "cleanup",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lxaero/map/MapProcessor;isFinished()Z",
-                    remap = false
-            ),
-            cancellable = true,
-            remap = false
-    )
-    private void stopWaitingForMapProcessor(CallbackInfo ci) {
-        if (TweakerMoreConfigs.XMAP_NO_SESSION_FINALIZATION_WAIT.getBooleanValue()) {
-            System.out.println("World map session finalizing skipped by tweakermore");
-            ci.cancel();
-        }
-    }
+public abstract class WorldMapSessionMixin
+{
+	@Dynamic
+	@Inject(
+			method = "cleanup",
+			at = @At(
+					value = "INVOKE",
+					target = "Lxaero/map/MapProcessor;isFinished()Z",
+					remap = false
+			),
+			cancellable = true,
+			remap = false
+	)
+	private void stopWaitingForMapProcessor(CallbackInfo ci)
+	{
+		if (TweakerMoreConfigs.XMAP_NO_SESSION_FINALIZATION_WAIT.getBooleanValue())
+		{
+			System.out.println("World map session finalizing skipped by tweakermore");
+			ci.cancel();
+		}
+	}
 }

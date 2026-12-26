@@ -22,40 +22,43 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.fakeNightVision;
 
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Holder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //#if MC >= 12006
-//$$ import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
 //#endif
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin {
-    @Inject(
-            method = "hasEffect",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void fakeNightVision(
-            //#if MC >= 12006
-            Holder<MobEffect> effect,
-            //#else
-            //$$ MobEffect effect,
-            //#endif
-            CallbackInfoReturnable<Boolean> cir
-    ) {
-        if (TweakerMoreConfigs.FAKE_NIGHT_VISION.getBooleanValue()) {
-            LivingEntity self = (LivingEntity) (Object) this;
-            Minecraft mc = Minecraft.getInstance();
-            if (effect == MobEffects.NIGHT_VISION && (self == mc.player || self == mc.gameRenderer.getMainCamera().getEntity())) {
-                cir.setReturnValue(true);
-            }
-        }
-    }
+public abstract class LivingEntityMixin
+{
+	@Inject(
+			method = "hasEffect",
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private void fakeNightVision(
+			//#if MC >= 12006
+			Holder<MobEffect> effect,
+			//#else
+			//$$ MobEffect effect,
+			//#endif
+			CallbackInfoReturnable<Boolean> cir
+	)
+	{
+		if (TweakerMoreConfigs.FAKE_NIGHT_VISION.getBooleanValue())
+		{
+			LivingEntity self = (LivingEntity)(Object)this;
+			Minecraft mc = Minecraft.getInstance();
+			if (effect == MobEffects.NIGHT_VISION && (self == mc.player || self == mc.gameRenderer.mainCamera().entity()))
+			{
+				cir.setReturnValue(true);
+			}
+		}
+	}
 }

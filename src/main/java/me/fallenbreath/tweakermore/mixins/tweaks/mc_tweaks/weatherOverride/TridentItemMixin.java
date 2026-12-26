@@ -30,66 +30,75 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(TridentItem.class)
-public abstract class TridentItemMixin {
-    @ModifyVariable(
-            method = "releaseUsing",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"
-            ),
-            argsOnly = true
-    )
-    private Level weatherOverride_dontOverrideTheRiptideCondition_1_begin(Level world) {
-        if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue() && world instanceof ClientLevel) {
-            WeatherOverrideHelper.disableOverride.set(true);
-        }
-        return world;
-    }
+public abstract class TridentItemMixin
+{
+	@ModifyVariable(
+			method = "releaseUsing",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"
+			),
+			argsOnly = true
+	)
+	private Level weatherOverride_dontOverrideTheRiptideCondition_1_begin(Level world)
+	{
+		if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue() && world instanceof ClientLevel)
+		{
+			WeatherOverrideHelper.disableOverride.set(true);
+		}
+		return world;
+	}
 
-    @ModifyVariable(
-            method = "releaseUsing",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z",
-                    shift = At.Shift.AFTER
-            ),
-            argsOnly = true
-    )
-    private Level weatherOverride_dontOverrideTheRiptideCondition_1_end(Level world) {
-        if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue() && world instanceof ClientLevel) {
-            WeatherOverrideHelper.disableOverride.remove();
-        }
-        return world;
-    }
+	@ModifyVariable(
+			method = "releaseUsing",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z",
+					shift = At.Shift.AFTER
+			),
+			argsOnly = true
+	)
+	private Level weatherOverride_dontOverrideTheRiptideCondition_1_end(Level world)
+	{
+		if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue() && world instanceof ClientLevel)
+		{
+			WeatherOverrideHelper.disableOverride.remove();
+		}
+		return world;
+	}
 
-    @ModifyVariable(
-            method = "use",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"
-            ),
-            argsOnly = true
-    )
-    private Level weatherOverride_dontOverrideTheRiptideCondition_2_begin(Level world) {
-        if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue() && world instanceof ClientLevel) {
-            WeatherOverrideHelper.disableOverride.set(true);
-        }
-        return world;
-    }
+	@ModifyVariable(
+			method = "use",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"
+			),
+			argsOnly = true
+	)
+	private Level weatherOverride_dontOverrideTheRiptideCondition_2_begin(Level world)
+	{
+		if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue() && world instanceof ClientLevel)
+		{
+			WeatherOverrideHelper.disableOverride.set(true);
+		}
+		return world;
+	}
 
-    @ModifyVariable(
-            method = "use",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z",
-                    shift = At.Shift.AFTER
-            ),
-            argsOnly = true
-    )
-    private Level weatherOverride_dontOverrideTheRiptideCondition_2_end(Level world) {
-        if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue() && world instanceof ClientLevel) {
-            WeatherOverrideHelper.disableOverride.remove();
-        }
-        return world;
-    }
+	@ModifyVariable(
+			method = "use",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z",
+					shift = At.Shift.AFTER
+			),
+			argsOnly = true
+	)
+	private Level weatherOverride_dontOverrideTheRiptideCondition_2_end(Level world)
+	{
+		if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue() && world instanceof ClientLevel)
+		{
+			WeatherOverrideHelper.disableOverride.remove();
+		}
+		return world;
+	}
 }

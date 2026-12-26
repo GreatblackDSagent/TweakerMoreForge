@@ -21,42 +21,41 @@
 package me.fallenbreath.tweakermore.util;
 
 //#if MC >= 12000
-//$$ import me.fallenbreath.tweakermore.mixins.util.TrapdoorBlockAccessor;
-//$$ import net.minecraft.world.level.block.Block;
-//$$ import net.minecraft.block.DoorBlock;
-//$$ import net.minecraft.block.BlockSetType;
-//$$ import java.util.Optional;
-//#endif
-
 import me.fallenbreath.tweakermore.mixins.util.TrapdoorBlockAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
-
 import java.util.Optional;
+//#endif
 
-public class BlockUtils {
-    public static boolean isReplaceable(BlockState state) {
-        //#if MC >= 12000
-        return state.canBeReplaced();
-        //#else
-        //$$ return state.getMaterial().isReplaceable();
-        //#endif
-    }
+import net.minecraft.world.level.block.state.BlockState;
 
-    //#if MC >= 12000
+public class BlockUtils
+{
+	public static boolean isReplaceable(BlockState state)
+	{
+		//#if MC >= 12000
+		return state.canBeReplaced();
+		//#else
+		//$$ return state.getMaterial().isReplaceable();
+		//#endif
+	}
 
-    /**
-     * Notes: does not support ButtonBlock and AbstractPressurePlateBlock yet
-     */
-    public static Optional<BlockSetType> getBlockSetType(Block block) {
-        if (block instanceof DoorBlock doorBlock) {
-            return Optional.of(doorBlock.type());
-        } else if (block instanceof TrapdoorBlockAccessor trapdoorBlock) {
-            return Optional.ofNullable(trapdoorBlock.getType());
-        }
-        return Optional.empty();
-    }
-    //#endif
+	//#if MC >= 12000
+	/**
+	 * Notes: does not support ButtonBlock and AbstractPressurePlateBlock yet
+	 */
+	public static Optional<BlockSetType> getBlockSetType(Block block)
+	{
+		if (block instanceof DoorBlock doorBlock)
+		{
+			return Optional.ofNullable(doorBlock.type());
+		}
+		else if (block instanceof TrapdoorBlockAccessor trapdoorBlock)
+		{
+			return Optional.ofNullable(trapdoorBlock.getBlockSetType());
+		}
+		return Optional.empty();
+	}
+	//#endif
 }

@@ -27,37 +27,59 @@ import fi.dy.masa.malilib.gui.button.ConfigButtonKeybind;
 import fi.dy.masa.malilib.gui.interfaces.IKeybindConfigGui;
 import fi.dy.masa.malilib.hotkeys.IHotkey;
 
+//#if MC >= 26.4
+import com.mojang.blaze3d.platform.InputConstants;
+//#endif
+
 /**
  * Stolen from malilib 1.18 v0.11.4
  * original name: HotkeyedBooleanResetListener
  */
-public class HotkeyedResetListener extends ConfigOptionChangeListenerKeybind {
-    private final IHotkey config;
-    private final ButtonGeneric valueButton;
-    private final ConfigButtonKeybind hotkeyButton;
-    private final ButtonGeneric resetButton;
-    private final IKeybindConfigGui host;
+public class HotkeyedResetListener extends ConfigOptionChangeListenerKeybind
+{
+	private final IHotkey config;
+	private final ButtonGeneric valueButton;
+	private final ConfigButtonKeybind hotkeyButton;
+	private final ButtonGeneric resetButton;
+	private final IKeybindConfigGui host;
 
-    public HotkeyedResetListener(IHotkey config, ButtonGeneric valueButton, ConfigButtonKeybind hotkeyButton, ButtonGeneric resetButton, IKeybindConfigGui host) {
-        super(config.getKeybind(), hotkeyButton, valueButton, host);
-        this.config = config;
-        this.valueButton = valueButton;
-        this.hotkeyButton = hotkeyButton;
-        this.resetButton = resetButton;
-        this.host = host;
-    }
+	public HotkeyedResetListener(IHotkey config, ButtonGeneric valueButton, ConfigButtonKeybind hotkeyButton, ButtonGeneric resetButton, IKeybindConfigGui host)
+	{
+		super(config.getKeybind(), hotkeyButton, valueButton, host);
+		this.config = config;
+		this.valueButton = valueButton;
+		this.hotkeyButton = hotkeyButton;
+		this.resetButton = resetButton;
+		this.host = host;
+	}
 
-    @Override
-    public void actionPerformedWithButton(ButtonBase button, int mouseButton) {
-        this.config.resetToDefault();
-        this.host.getButtonPressListener().actionPerformedWithButton(button, mouseButton);
-        this.updateButtons();
-    }
+	@Override
+	//#if MC >= 26.4
+	public boolean handleAction(ButtonBase button, int mouseButton)
+	{
+		if (mouseButton != InputConstants.MOUSE_BUTTON_LEFT)
+		{
+			return false;
+		}
+		this.config.resetToDefault();
+		this.host.getButtonPressListener().handleAction(button, mouseButton);
+		this.updateButtons();
+		return true;
+	}
+	//#else
+	//$$ public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+	//$$ {
+	//$$ 	this.config.resetToDefault();
+	//$$ 	this.host.getButtonPressListener().actionPerformedWithButton(button, mouseButton);
+	//$$ 	this.updateButtons();
+	//$$ }
+	//#endif
 
-    @Override
-    public void updateButtons() {
-        this.valueButton.updateDisplayString();
-        this.hotkeyButton.updateDisplayString();
-        this.resetButton.setEnabled(this.config.isModified());
-    }
+	@Override
+	public void updateButtons()
+	{
+		this.valueButton.updateDisplayString();
+		this.hotkeyButton.updateDisplayString();
+		this.resetButton.setEnabled(this.config.isModified());
+	}
 }

@@ -32,16 +32,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import static me.fallenbreath.tweakermore.util.ModIds.minecraft;
 
-@Restriction(require = @Condition(value = minecraft, versionPredicates = "[1.15,)"))
+@Restriction(require = @Condition(value = minecraft, versionPredicates = ">=1.15"))
 @Mixin(Entity.class)
-public abstract class EntityMixin {
-    @Inject(method = "isSuppressingBounce", at = @At("HEAD"), cancellable = true)
-    private void disableSlimeBlockBouncing(CallbackInfoReturnable<Boolean> cir) {
-        if (TweakerMoreConfigs.DISABLE_SLIME_BLOCK_BOUNCING.getBooleanValue()) {
-            Entity self = (Entity) (Object) this;
-            if (self == Minecraft.getInstance().player) {
-                cir.setReturnValue(true);
-            }
-        }
-    }
+public abstract class EntityMixin
+{
+	@Inject(method = "isSuppressingBounce", at = @At("HEAD"), cancellable = true)
+	private void disableSlimeBlockBouncing(CallbackInfoReturnable<Boolean> cir)
+	{
+		if (TweakerMoreConfigs.DISABLE_SLIME_BLOCK_BOUNCING.getBooleanValue())
+		{
+			Entity self = (Entity)(Object)this;
+			if (self == Minecraft.getInstance().player)
+			{
+				cir.setReturnValue(true);
+			}
+		}
+	}
 }

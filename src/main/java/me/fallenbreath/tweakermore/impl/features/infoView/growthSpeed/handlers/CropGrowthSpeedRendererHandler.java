@@ -25,11 +25,12 @@ import me.fallenbreath.tweakermore.mixins.tweaks.features.infoView.growthSpeed.A
 import me.fallenbreath.tweakermore.mixins.tweaks.features.infoView.growthSpeed.CropBlockAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.AttachedStemBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.List;
 
@@ -37,76 +38,91 @@ import static me.fallenbreath.tweakermore.util.Messenger.c;
 import static me.fallenbreath.tweakermore.util.Messenger.s;
 
 //#if MC >= 12004
-//$$ import net.minecraft.registry.RegistryKeys;
+import net.minecraft.core.registries.Registries;
 //#endif
 
 //#if MC >= 12001
-//$$ import net.minecraft.block.PitcherCropBlock;
-//$$ import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.world.level.block.PitcherCropBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 //#endif
 
-public class CropGrowthSpeedRendererHandler extends BasicGrowthSpeedRendererHandler {
-    @Override
-    public boolean isTarget(BlockState blockState) {
-        Block block = blockState.getBlock();
-        return block instanceof CropBlock || block instanceof StemBlock || block instanceof AttachedStemBlock
-                //#if MC >= 12001
-                || (block instanceof PitcherCropBlock && blockState.getValue(PitcherCropBlock.HALF) == DoubleBlockHalf.LOWER)
-                //#endif
-                ;
-    }
+public class CropGrowthSpeedRendererHandler extends BasicGrowthSpeedRendererHandler
+{
+	@Override
+	public boolean isTarget(BlockState blockState)
+	{
+		Block block = blockState.getBlock();
+		return block instanceof CropBlock || block instanceof StemBlock || block instanceof AttachedStemBlock
+				//#if MC >= 12001
+				|| (block instanceof PitcherCropBlock && blockState.getValue(PitcherCropBlock.HALF) == DoubleBlockHalf.LOWER)
+				//#endif
+				;
+	}
 
-    @Override
-    public void addInfoLines(RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos, List<MutableComponent> lines) {
-        Block block = world.getBlockState(pos).getBlock();
-        Block cropBlock = block;
-        if (block instanceof AttachedStemBlockAccessor) {
-            //#if MC >= 12004
-            var optional = world.getBestWorld().registryAccess().
-                    get(((AttachedStemBlockAccessor) block).getStem());
-            if (optional.isPresent()) {
-                cropBlock = optional.get().value();
-            }
-            //#else
-            //$$ cropBlock = ((AttachedStemBlockAccessor)block).getStem();
-            //#endif
-        }
-        float baseSpeed = CropBlockAccessor.invokeGetAvailableMoisture(cropBlock.defaultBlockState(), world, pos);
+	/**
+	 * references:
+	 * - {@link net.minecraft.world.level.block.CropBlock#tick} or {@link net.minecraft.world.level.block.CropBlock#randomTick}
+	 * - {@link net.minecraft.world.level.block.StemBlock#tick} or {@link net.minecraft.world.level.block.StemBlock#randomTick}
+	 */
+	@Override
+	public void addInfoLines(RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos, List<MutableComponent> lines)
+	{
+		Block block = world.getBlockState(pos).getBlock();
+		Block cropBlock = block;
+		if (block instanceof AttachedStemBlockAccessor)
+		{
+			//#if MC >= 12004
+			// see net.minecraft.world.level.block.AttachedStemBlock#updateShape
+			var optional = world.getBestWorld().registryAccess().
+					lookupOrThrow(Registries.BLOCK).
+					getOptional(((AttachedStemBlockAccessor)block).getStemBlock());
+			if (optional.isPresent())
+			{
+				cropBlock = optional.get();
+			}
+			//#else
+			//$$ cropBlock = ((AttachedStemBlockAccessor)block).getGourdBlock().getStem();
+			//#endif
+		}
+		float baseSpeed = CropBlockAccessor.invokeGetAvailableMoisture(cropBlock, world, pos);
 
-        Attributes attributes = new Attributes();
-        ChatFormatting color = heatColor(baseSpeed / 10.0);
-        attributes.add(tr("crop.base"), s(round(baseSpeed, 6), color));
+		Attributes attributes = new Attributes();
+		ChatFormatting color = heatColor(baseSpeed / 10.0);
+		attributes.add(tr("crop.base"), s(round(baseSpeed, 6), color));
 
-        {
-            int randomBound = (int) (25.0F / baseSpeed) + 1;
-            attributes.add(tr("crop.chance"), s("1/" + randomBound, color));
+		{
+			int randomBound = (int)(25.0F / baseSpeed) + 1;
+			attributes.add(tr("crop.chance"), s("1/" + randomBound, color));
 
-            int light = world.getBaseLightLevel(pos, 0);
-            boolean lightToLiveOk = light >= getMinimumRequiredLightLevelToSurvive(cropBlock);
-            boolean lightToGrowOk = light >= getMinimumRequiredLightLevelToGrowNaturally(cropBlock);
-            boolean lightOk = lightToLiveOk && lightToGrowOk;
-            ChatFormatting lightColor = lightOk ? ChatFormatting.GREEN : lightToLiveOk ? ChatFormatting.GOLD : ChatFormatting.RED;
-            Component value = c(s(light + " ", lightColor), bool(lightOk, lightColor));
-            attributes.add(tr("crop.light"), value, lightOk);
-        }
+			int light = world.getBaseLightLevel(pos, 0);
+			boolean lightToLiveOk = light >= getMinimumRequiredLightLevelToSurvive(cropBlock);
+			boolean lightToGrowOk = light >= getMinimumRequiredLightLevelToGrowNaturally(cropBlock);
+			boolean lightOk = lightToLiveOk && lightToGrowOk;
+			ChatFormatting lightColor = lightOk ? ChatFormatting.GREEN : lightToLiveOk ? ChatFormatting.GOLD : ChatFormatting.RED;
+			MutableComponent value = c(s(light + " ", lightColor), bool(lightOk, lightColor));
+			attributes.add(tr("crop.light"), value, lightOk);
+		}
 
-        attributes.export(lines, isCrossHairPos);
-    }
+		attributes.export(lines, isCrossHairPos);
+	}
 
-    private int getMinimumRequiredLightLevelToGrowNaturally(Block block) {
-        // net.minecraft.block.PitcherCropBlock#randomTick  --  no check
-        // net.minecraft.block.CropBlock#randomTick         --  9
-        // net.minecraft.block.CropBlock#hasEnoughLightAt   --  8
-        //#if MC >= 12001
-        if (block instanceof PitcherCropBlock) {
-            return 8;
-        }
-        //#endif
-        return 9;
-    }
+	private int getMinimumRequiredLightLevelToGrowNaturally(Block block)
+	{
+		// net.minecraft.block.PitcherCropBlock#randomTick  --  no check
+		// net.minecraft.block.CropBlock#randomTick         --  9
+		// net.minecraft.block.CropBlock#hasEnoughLightAt   --  8
+		//#if MC >= 12001
+		if (block instanceof PitcherCropBlock)
+		{
+		   return 8;
+		}
+		//#endif
+		return 9;
+	}
 
-    private int getMinimumRequiredLightLevelToSurvive(Block block) {
-        // net.minecraft.block.CropBlock#hasEnoughLightAt
-        return 8;
-    }
+	private int getMinimumRequiredLightLevelToSurvive(Block block)
+	{
+		// net.minecraft.block.CropBlock#hasEnoughLightAt
+		return 8;
+	}
 }

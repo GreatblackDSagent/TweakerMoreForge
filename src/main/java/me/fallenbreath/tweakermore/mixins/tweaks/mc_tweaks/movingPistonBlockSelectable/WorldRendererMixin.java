@@ -23,40 +23,56 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.movingPistonBlockSel
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.movingPistonBlockSelectable.MovingPistonBlockSelectableHelper;
-import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LevelRenderer.class)
-public abstract class WorldRendererMixin {
-    @Inject(
-            //#if MC >= 11500
-            method = "renderHitOutline",
-            //#else
-            //$$ method = "drawHighlightedBlockOutline",
-            //#endif
-            at = @At("HEAD")
-    )
-    private void movingPistonBlockSelectable_blockOutlineRender_start(CallbackInfo ci, @Share("") LocalBooleanRef hasSet) {
-        if (MovingPistonBlockSelectableHelper.shouldEnableFeature()) {
-            MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.set(true);
-            hasSet.set(true);
-        }
-    }
+//#if MC >= 26.2
+import net.minecraft.client.renderer.extract.LevelExtractor;
+//#else
+//$$ import net.minecraft.client.renderer.LevelRenderer;
+//#endif
 
-    @Inject(
-            //#if MC >= 11500
-            method = "renderHitOutline",
-            //#else
-            //$$ method = "drawHighlightedBlockOutline",
-            //#endif
-            at = @At("TAIL")
-    )
-    private void movingPistonBlockSelectable_blockOutlineRender_end(CallbackInfo ci, @Share("") LocalBooleanRef hasSet) {
-        if (hasSet.get()) {
-            MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.set(false);
-        }
-    }
+@Mixin(
+		//#if MC >= 26.2
+		LevelExtractor.class
+		//#else
+		//$$ LevelRenderer.class
+		//#endif
+)
+public abstract class WorldRendererMixin
+{
+	@Inject(
+			//#if MC >= 26.2
+			method = "extractBlockOutline",
+			//#else
+			//$$ method = "renderHitOutline",
+			//#endif
+			at = @At("HEAD")
+	)
+	private void movingPistonBlockSelectable_blockOutlineRender_start(CallbackInfo ci, @Share("") LocalBooleanRef hasSet)
+	{
+		if (MovingPistonBlockSelectableHelper.shouldEnableFeature())
+		{
+			MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.set(true);
+			hasSet.set(true);
+		}
+	}
+
+	@Inject(
+			//#if MC >= 26.2
+			method = "extractBlockOutline",
+			//#else
+			//$$ method = "renderHitOutline",
+			//#endif
+			at = @At("TAIL")
+	)
+	private void movingPistonBlockSelectable_blockOutlineRender_end(CallbackInfo ci, @Share("") LocalBooleanRef hasSet)
+	{
+		if (hasSet.get())
+		{
+			MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.set(false);
+		}
+	}
 }

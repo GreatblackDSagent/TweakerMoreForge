@@ -27,27 +27,30 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ChunkBorderRenderer.class)
-public abstract class ChunkBorderDebugRendererMixin {
-    @ModifyExpressionValue(
-            method = "render",
-            at = {
-                    @At(value = "CONSTANT", args = "intValue=16", ordinal = 0),
-                    @At(value = "CONSTANT", args = "intValue=16", ordinal = 1),
-                    //#if MC >= 11700
-                    @At(
-                            value = "INVOKE",
-                            target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMaxY()I",
-                            ordinal = 1
-                    ),
-                    //#else
-                    //$$ @At(value = "CONSTANT", args = "intValue=256", ordinal = 0),
-                    //#endif
-            }
-    )
-    private int f3GSimplify_dontRenderYellowLine(int forLoopUpperLimit) {
-        if (TweakerMoreConfigs.F3_G_SIMPLIFY.getBooleanValue()) {
-            forLoopUpperLimit = -1;
-        }
-        return forLoopUpperLimit;
-    }
+public abstract class ChunkBorderDebugRendererMixin
+{
+	@ModifyExpressionValue(
+			method = "emitGizmos",
+			at = {
+					@At(value = "CONSTANT", args = "intValue=16", ordinal = 0),
+					@At(value = "CONSTANT", args = "intValue=16", ordinal = 1),
+					//#if MC >= 11700
+					@At(
+							value = "INVOKE",
+							target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMaxY()I",
+							ordinal = 1
+					),
+					//#else
+					//$$ @At(value = "CONSTANT", args = "intValue=256", ordinal = 0),
+					//#endif
+			}
+	)
+	private int f3GSimplify_dontRenderYellowLine(int forLoopUpperLimit)
+	{
+		if (TweakerMoreConfigs.F3_G_SIMPLIFY.getBooleanValue())
+		{
+			forLoopUpperLimit = Integer.MIN_VALUE;
+		}
+		return forLoopUpperLimit;
+	}
 }

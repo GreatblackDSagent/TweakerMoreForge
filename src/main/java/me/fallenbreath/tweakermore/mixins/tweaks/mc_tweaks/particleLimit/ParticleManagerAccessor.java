@@ -20,17 +20,27 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.particleLimit;
 
-import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleRenderType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.Map;
-import java.util.Queue;
+
+//#if MC >= 1.21.9
+import net.minecraft.client.particle.ParticleGroup;
+//#else
+//$$ import net.minecraft.client.particle.Particle;
+//$$ import java.util.Queue;
+//#endif
 
 @Mixin(ParticleEngine.class)
-public interface ParticleManagerAccessor {
-    @Accessor
-    Map<ParticleRenderType, Queue<Particle>> getParticles();
+public interface ParticleManagerAccessor
+{
+	@Accessor
+	//#if MC >= 1.21.9
+	Map<ParticleRenderType, ParticleGroup<?>> getParticles();
+	//#else
+	//$$ Map<ParticleRenderType, Queue<Particle>> getParticles();
+	//#endif
 }

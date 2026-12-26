@@ -20,16 +20,13 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.features.serverMsptMetricsStatistic;
 
-import net.minecraft.server.MinecraftServer;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Mixin(MinecraftServer.class)
-public abstract class MinecraftServerMixin {
-
-//need MC<1.20.2
-
-  /*  @Inject(method = "<init>", at = @At("TAIL"))
-    private void serverMsptMetricsStatistic_hookMetricsData(CallbackInfo ci) {
-        ((MetricsDataWithRichStatistic) this.metrics).enableRichStatistic$TKM();
-    }*/
+/**
+ * See {@link DebugHudMixin#enableRichStatisticForTickNanosLog}
+ */
+@Mixin(DummyClass.class)
+public abstract class MinecraftServerMixin
+{
 }

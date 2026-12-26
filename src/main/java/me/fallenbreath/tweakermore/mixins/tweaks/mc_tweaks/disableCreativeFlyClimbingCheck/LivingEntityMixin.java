@@ -29,17 +29,21 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin {
-    @Inject(
-            method = "onClimbable",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void createFlyNoClimb(CallbackInfoReturnable<Boolean> cir) {
-        if (TweakerMoreConfigs.DISABLE_CREATIVE_FLY_CLIMBING_CHECK.getBooleanValue()) {
-            if (EntityUtils.isFlyingCreativePlayer((LivingEntity) (Object) this)) {
-                cir.setReturnValue(false);
-            }
-        }
-    }
+public abstract class LivingEntityMixin
+{
+	@Inject(
+			method = "onClimbable",
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private void createFlyNoClimb(CallbackInfoReturnable<Boolean> cir)
+	{
+		if (TweakerMoreConfigs.DISABLE_CREATIVE_FLY_CLIMBING_CHECK.getBooleanValue())
+		{
+			if (EntityUtils.isFlyingCreativePlayer((LivingEntity)(Object)this))
+			{
+				cir.setReturnValue(false);
+			}
+		}
+	}
 }

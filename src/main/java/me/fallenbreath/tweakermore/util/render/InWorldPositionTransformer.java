@@ -20,59 +20,66 @@
 
 package me.fallenbreath.tweakermore.util.render;
 
-import me.fallenbreath.tweakermore.util.render.context.RenderContext;
-import net.minecraft.client.Camera;
+import me.fallenbreath.tweakermore.util.render.context.WorldRenderContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Camera;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 
 import java.util.Objects;
+
+//#if MC >= 11500
+import org.joml.Matrix4f;
 //#else
 //$$ import com.mojang.blaze3d.platform.GlStateManager;
-//$$ import net.minecraft.client.render.entity.EntityRenderDispatcher;
+//$$ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 //#endif
 
-public class InWorldPositionTransformer {
-    private final Vec3 pos;
-    private RenderContext renderContext;
+public class InWorldPositionTransformer
+{
+	private final Vec3 pos;
+	private WorldRenderContext renderContext;
 
-    public InWorldPositionTransformer(Vec3 pos) {
-        this.pos = pos;
-        this.renderContext = null;
-    }
+	public InWorldPositionTransformer(Vec3 pos)
+	{
+		this.pos = pos;
+		this.renderContext = null;
+	}
 
-    /**
-     * Matrix stack of renderContext will be pushed
-     */
-    public void apply(RenderContext renderContext) {
-        this.renderContext = renderContext;
-        Minecraft client = Minecraft.getInstance();
-        Camera camera = client.gameRenderer.getMainCamera();
-        Vec3 vec3d = this.pos.subtract(camera.getPosition());
+	/**
+	 * Matrix stack of renderContext will be pushed
+	 */
+	public void apply(WorldRenderContext renderContext)
+	{
+		this.renderContext = renderContext;
+		Minecraft client = Minecraft.getInstance();
+		Camera camera = client.gameRenderer.mainCamera();
+		Vec3 vec3d = this.pos.subtract(camera.position());
 
-        renderContext.pushMatrix();
-        renderContext.translate(vec3d.x, vec3d.y, vec3d.z);
-        //#if MC >= 11500
-        renderContext.multMatrix(
-                //#if MC >= 11903
-                new Matrix4f().rotation(camera.rotation())
-                //#else
-                //$$ new Matrix4f(camera.rotation())
-                //#endif
-        );
-        //#else
-        //$$ EntityRenderDispatcher entityRenderDispatcher = client.getEntityRenderManager();
-        //$$ GlStateManager.rotatef(-entityRenderDispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        //$$ GlStateManager.rotatef(entityRenderDispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-        //#endif
-    }
+		renderContext.pushMatrix();
+		renderContext.translate(vec3d.x, vec3d.y, vec3d.z);
 
-    /**
-     * Matrix stack of renderContext will be popped
-     */
-    public void restore() {
-        Objects.requireNonNull(this.renderContext);
-        this.renderContext.popMatrix();
-        this.renderContext = null;
-    }
+		//#if MC >= 11500
+		renderContext.multMatrix(
+				//#if MC >= 11903
+				new Matrix4f().rotation(camera.rotation())
+				//#else
+				//$$ new Matrix4f(camera.rotation())
+				//#endif
+		);
+		//#else
+		//$$ EntityRenderDispatcher entityRenderDispatcher = client.getEntityRenderDispatcher();
+		//$$ GlStateManager.rotatef(-entityRenderDispatcher.playerRotY, 0.0F, 1.0F, 0.0F);
+		//$$ GlStateManager.rotatef(entityRenderDispatcher.playerRotX, 1.0F, 0.0F, 0.0F);
+		//#endif
+	}
+
+	/**
+	 * Matrix stack of renderContext will be popped
+	 */
+	public void restore()
+	{
+		Objects.requireNonNull(this.renderContext);
+		this.renderContext.popMatrix();
+		this.renderContext = null;
+	}
 }

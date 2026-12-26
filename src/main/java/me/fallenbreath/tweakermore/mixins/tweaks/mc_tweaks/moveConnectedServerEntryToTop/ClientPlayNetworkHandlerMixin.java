@@ -28,9 +28,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
-public abstract class ClientPlayNetworkHandlerMixin {
-    @Inject(method = "handleLogin", at = @At("TAIL"))
-    private void relocateServerListEntryToTop_hookClientJoinWorld(CallbackInfo ci) {
-        MoveConnectedServerEntryToTopHelper.onJoinWorld();
-    }
+public abstract class ClientPlayNetworkHandlerMixin
+{
+	@Inject(method = "handleLogin", at = @At("TAIL"))
+	private void relocateServerListEntryToTop_hookClientJoinWorld(CallbackInfo ci)
+	{
+		MoveConnectedServerEntryToTopHelper.onJoinWorld();
+	}
 }

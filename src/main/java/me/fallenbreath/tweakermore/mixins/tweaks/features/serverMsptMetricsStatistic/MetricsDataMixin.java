@@ -22,62 +22,70 @@ package me.fallenbreath.tweakermore.mixins.tweaks.features.serverMsptMetricsStat
 
 import me.fallenbreath.tweakermore.impl.features.serverMsptMetricsStatistic.MetricsDataWithRichStatistic;
 import me.fallenbreath.tweakermore.impl.features.serverMsptMetricsStatistic.RichStatisticManager;
-import net.minecraft.util.debugchart.AbstractSampleLogger;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+//#if MC >= 12006
+import net.minecraft.util.debugchart.AbstractSampleLogger;
+//#else
+//$$ import net.minecraft.util.SampleLogger;
 //#endif
 
 @Mixin(
-        //#if MC >= 12006
-        AbstractSampleLogger.class
-        //#else
-        //$$ MetricsData.class
-        //#endif
+		//#if MC >= 12006
+		AbstractSampleLogger.class
+		//#else
+		//$$ SampleLogger.class
+		//#endif
 )
-public abstract class MetricsDataMixin implements MetricsDataWithRichStatistic {
-    @Unique
-    private RichStatisticManager richStatisticManager$TKM = null;
+public abstract class MetricsDataMixin implements MetricsDataWithRichStatistic
+{
+	@Unique
+	private RichStatisticManager richStatisticManager$TKM = null;
 
-    @Override
-    public void enableRichStatistic$TKM() {
-        if (this.richStatisticManager$TKM == null) {
-            this.richStatisticManager$TKM = new RichStatisticManager();
-        }
-    }
+	@Override
+	public void enableRichStatistic$TKM()
+	{
+		if (this.richStatisticManager$TKM == null)
+		{
+			this.richStatisticManager$TKM = new RichStatisticManager();
+		}
+	}
 
-    @Override
-    @Nullable
-    public RichStatisticManager getRichStatisticManager$TKM() {
-        return this.richStatisticManager$TKM;
-    }
+	@Override
+	@Nullable
+	public RichStatisticManager getRichStatisticManager$TKM()
+	{
+		return this.richStatisticManager$TKM;
+	}
 
-    @Inject(
-            //#if MC >= 12006
-            method = "logSample",
-            //#else
-            //$$ method = "pushSample",
-            //#endif
-            at = @At("TAIL")
-    )
-    private void serverMsptMetricsStatistic_callback1(long time, CallbackInfo ci) {
-        if (this.richStatisticManager$TKM != null) {
-            this.richStatisticManager$TKM.recordGameTickMetrics(time);
-        }
-    }
+	@Inject(
+			method = "logSample",
+			at = @At("TAIL")
+	)
+	private void serverMsptMetricsStatistic_callback1(long time, CallbackInfo ci)
+	{
+		if (this.richStatisticManager$TKM != null)
+		{
+			this.richStatisticManager$TKM.recordGameTickMetrics(time);
+		}
+	}
 
-    //#if MC >= 12006
-    @Inject(
-            method = "logPartialSample",
-            at = @At("TAIL")
-    )
-    private void serverMsptMetricsStatistic_callback2(long value, int column, CallbackInfo ci) {
-        if (this.richStatisticManager$TKM != null) {
-            this.richStatisticManager$TKM.recordGameTickMetricsExtra(value, column);
-        }
-    }
-    //#endif
+	//#if MC >= 12006
+	@Inject(
+			method = "logPartialSample",
+			at = @At("TAIL")
+	)
+	private void serverMsptMetricsStatistic_callback2(long value, int column, CallbackInfo ci)
+	{
+		if (this.richStatisticManager$TKM != null)
+		{
+			this.richStatisticManager$TKM.recordGameTickMetricsExtra(value, column);
+		}
+	}
+	//#endif
 }

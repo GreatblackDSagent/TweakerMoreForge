@@ -20,54 +20,71 @@
 
 package me.fallenbreath.tweakermore.mixins.core.migration;
 
-import com.google.gson.JsonElement;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import fi.dy.masa.malilib.config.options.ConfigBooleanHotkeyed;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
-import me.fallenbreath.tweakermore.TweakerMoreMod;
-import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
 import org.spongepowered.asm.mixin.Mixin;
+
+//#if MC >= 11800
+import com.google.gson.JsonElement;
+import me.fallenbreath.tweakermore.TweakerMoreMod;
+import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //#endif
 
 /**
- * ConfigBooleanHotkeyed in malilib 1.18 does not accept single json primitive (boolean)
- * which breaks compatibility of config files generated in previous mc versions
- * here comes a hacky fix, still for tweakermore's config only xd
+ * ConfigBooleanHotkeyed stores in different format in malilib < 1.18 and >= 1.18
+ * <p>
+ *   < 1.18: store as boolean primitive: true
+ *   >= 1.18: store as json object: {"enabled": true, "hotkey": {...}}
+ * <p>
+ * This breaks compatibility of config files generated across the 1.18 version boundary
+ * <p>
+ * Here comes a hacky fix, still for tweakermore's config only xd
+ * <p>
+ * See {@link me.fallenbreath.tweakermore.config.options.TweakerMoreConfigBooleanHotkeyed#setValueFromJsonElement} for fix for mc < 1.18
  */
-@Restriction(require = {@Condition(value = ModIds.malilib, versionPredicates = "[0.1.14,)")})
+@Restriction(require = {@Condition(value = ModIds.malilib, versionPredicates = ">=0.11.5")})
 @Mixin(ConfigBooleanHotkeyed.class)
-public abstract class ConfigBooleanHotkeyedMixin extends ConfigBoolean {
-    public ConfigBooleanHotkeyedMixin(String name, boolean defaultValue, String comment) {
-        super(name, defaultValue, comment);
-    }
+public abstract class ConfigBooleanHotkeyedMixin extends ConfigBoolean
+{
+	public ConfigBooleanHotkeyedMixin(String name, boolean defaultValue, String comment)
+	{
+		super(name, defaultValue, comment);
+	}
 
-    //#if MC >= 11800
-    @Inject(
-            method = "setValueFromJsonElement",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/google/gson/JsonElement;isJsonObject()Z",
-                    remap = false
-            ),
-            cancellable = true,
-            remap = false
-    )
-    private void youCanReadSingleBooleanToo(JsonElement obj, CallbackInfo ci) {
-        if (TweakerMoreConfigs.hasConfig((ConfigBooleanHotkeyed) (Object) this)) {
-            if (obj.isJsonPrimitive()) {
-                try {
-                    super.setValueFromJsonElement(obj);
-                } catch (Exception e) {
-                    TweakerMoreMod.LOGGER.warn("Failed to set config value for '{}' from the JSON element '{}'", this.getName(), obj, e);
-                }
-                ci.cancel();
-            }
-        }
-    }
-    //#endif
+	//#if MC >= 11800
+	@Inject(
+			method = "setValueFromJsonElement",
+			at = @At(
+					value = "INVOKE",
+					target = "Lcom/google/gson/JsonElement;isJsonObject()Z",
+					remap = false
+			),
+			cancellable = true,
+			remap = false
+	)
+	private void youCanReadSingleBooleanToo(JsonElement obj, CallbackInfo ci)
+	{
+		if (TweakerMoreConfigs.hasConfig((ConfigBooleanHotkeyed)(Object)this))
+		{
+			if (obj.isJsonPrimitive())
+			{
+				try
+				{
+					super.setValueFromJsonElement(obj);
+				}
+				catch (Exception e)
+				{
+					TweakerMoreMod.LOGGER.warn("Failed to set config value for '{}' from the JSON element '{}'", this.getName(), obj, e);
+				}
+				ci.cancel();
+			}
+		}
+	}
+	//#endif
 }

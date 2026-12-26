@@ -32,29 +32,31 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ConfigBase.class)
-public abstract class ConfigBaseMixin {
-    @Shadow(remap = false)
-    @Final
-    private String prettyName;
+public abstract class ConfigBaseMixin
+{
+	@Shadow(remap = false) @Final
+	private String prettyName;
 
-    @Shadow(remap = false)
-    private String comment;
+	@Shadow(remap = false)
+	private String comment;
 
-    @Inject(method = "getPrettyName", at = @At("HEAD"), cancellable = true, remap = false)
-    private void tweakerMoreUseMyPrettyName(CallbackInfoReturnable<String> cir) {
-        TweakerMoreConfigs.getOptionFromConfig((IConfigBase) this).
-                ifPresent(tweakerMoreOption -> {
-                    cir.setReturnValue(StringUtils.translate(this.prettyName));
-                });
-    }
+	@Inject(method = "getPrettyName", at = @At("HEAD"), cancellable = true, remap = false)
+	private void tweakerMoreUseMyPrettyName(CallbackInfoReturnable<String> cir)
+	{
+		TweakerMoreConfigs.getOptionFromConfig((IConfigBase)this).
+				ifPresent(tweakerMoreOption -> {
+					cir.setReturnValue(StringUtils.translate(this.prettyName));
+				});
+	}
 
-    @Inject(method = "getComment", at = @At("HEAD"), cancellable = true, remap = false)
-    private void tweakerMoreUseMyComment(CallbackInfoReturnable<String> cir) {
-        TweakerMoreConfigs.getOptionFromConfig((IConfigBase) this).
-                ifPresent(tweakerMoreOption -> {
-                    String translatedComment = StringUtils.translate(this.comment);
-                    translatedComment = tweakerMoreOption.modifyComment(translatedComment);
-                    cir.setReturnValue(translatedComment);
-                });
-    }
+	@Inject(method = "getComment", at = @At("HEAD"), cancellable = true, remap = false)
+	private void tweakerMoreUseMyComment(CallbackInfoReturnable<String> cir)
+	{
+		TweakerMoreConfigs.getOptionFromConfig((IConfigBase)this).
+				ifPresent(tweakerMoreOption -> {
+					String translatedComment = StringUtils.translate(this.comment);
+					translatedComment = tweakerMoreOption.modifyComment(translatedComment);
+					cir.setReturnValue(translatedComment);
+				});
+	}
 }

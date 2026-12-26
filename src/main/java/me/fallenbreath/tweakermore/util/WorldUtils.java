@@ -20,18 +20,20 @@
 
 package me.fallenbreath.tweakermore.util;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
-public class WorldUtils {
-    /**
-     * getBlockEntity, but bypasses the on-ServerThread check,
-     * so you can use it on RenderThread
-     */
-    @Nullable
-    public static BlockEntity getBlockEntity(Level world, BlockPos pos) {
-        return world.getChunk(pos).getBlockEntity(pos);
-    }
+public class WorldUtils
+{
+	/**
+	 * getBlockEntity, but bypasses the on-ServerThread check,
+	 * so you can use it on RenderThread
+	 */
+	@Nullable
+	public static BlockEntity getBlockEntity(Level world, BlockPos pos)
+	{
+		return world.getChunk(pos).getBlockEntity(pos);
+	}
 }

@@ -22,58 +22,65 @@ package me.fallenbreath.tweakermore.impl.mc_tweaks.shulkerBoxTooltipHints.builde
 
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.Messenger;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 //#if MC >= 12006
-//$$ import net.minecraft.item.Item;
+import net.minecraft.world.item.Item;
 //#endif
 
-public abstract class AbstractHintBuilder {
-    @Nullable
-    public abstract Component build(
-            //#if MC >= 12006
-            Item.TooltipContext conComponent,
-            //#endif
-            ItemStack itemStack
-    );
+public abstract class AbstractHintBuilder
+{
+	@Nullable
+	public abstract MutableComponent build(
+			//#if MC >= 12006
+			Item.TooltipContext context,
+			//#endif
+			ItemStack itemStack
+	);
 
-    protected static Component getDivider() {
-        return Messenger.s(" | ", ChatFormatting.DARK_GRAY);
-    }
+	protected static MutableComponent getDivider()
+	{
+		return Messenger.s(" | ", ChatFormatting.DARK_GRAY);
+	}
 
-    @Nullable
-    protected static Component buildSegments(List<Component> Components) {
-        int amount = Components.size();
-        if (amount == 0) {
-            return null;
-        }
-        MutableComponent extraComponent = (MutableComponent) getDivider();
+	@Nullable
+	protected static MutableComponent buildSegments(List<Component> texts)
+	{
+		int amount = texts.size();
+		if (amount == 0)
+		{
+			return null;
+		}
+		MutableComponent extraText = getDivider();
 
-        int maxLength = TweakerMoreConfigs.SHULKER_BOX_TOOLTIP_HINT_LENGTH_LIMIT.getIntegerValue();
-        Font Font = Minecraft.getInstance().font;
-        int idx;
-        for (idx = 0; idx < amount; idx++) {
-            if (idx > 0 && Font.width(extraComponent.getString() + Components.get(idx).getString()) > maxLength) {
-                break;
-            }
-            extraComponent.append(Components.get(idx));
-            if (idx < amount - 1) {
-                extraComponent.append(Messenger.s(", ", ChatFormatting.GRAY));
-            }
-        }
-        if (idx < amount) {
-            extraComponent.append(Messenger.formatting(Messenger.tr("tweakermore.impl.shulkerBoxTooltipHintBuilder.more", amount - idx), ChatFormatting.GRAY));
-        }
+		int maxLength = TweakerMoreConfigs.SHULKER_BOX_TOOLTIP_HINT_LENGTH_LIMIT.getIntegerValue();
+		Font textRenderer = Minecraft.getInstance().font;
+		int idx;
+		for (idx = 0; idx < amount; idx++)
+		{
+			if (idx > 0 && textRenderer.width(extraText.getString() + texts.get(idx).getString()) > maxLength)
+			{
+				break;
+			}
+			extraText.append(texts.get(idx));
+			if (idx < amount - 1)
+			{
+				extraText.append(Messenger.s(", ", ChatFormatting.GRAY));
+			}
+		}
+		if (idx < amount)
+		{
+			extraText.append(Messenger.formatting(Messenger.tr("tweakermore.impl.shulkerBoxTooltipHintBuilder.more", amount - idx), ChatFormatting.GRAY));
+		}
 
-        return extraComponent;
-    }
+		return extraText;
+	}
 }

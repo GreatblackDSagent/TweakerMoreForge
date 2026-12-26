@@ -27,28 +27,40 @@ import net.minecraft.world.level.block.*;
 
 import java.util.Optional;
 
-public class InventoryUtils {
-    public static int getInventorySlotAmount(ItemStack itemStack) {
-        if (itemStack.getItem() instanceof BlockItem) {
-            Block block = ((BlockItem) itemStack.getItem()).getBlock();
-            if (block instanceof ShulkerBoxBlock || block instanceof ChestBlock || block instanceof BarrelBlock) {
-                return 27;
-            } else if (block instanceof AbstractFurnaceBlock) {
-                return 3;
-            } else if (block instanceof DispenserBlock) {
-                return 9;
-            } else if (block instanceof HopperBlock || block instanceof BrewingStandBlock) {
-                return 5;
-            }
-        }
-        return -1;
-    }
+public class InventoryUtils
+{
+	public static int getInventorySlotAmount(ItemStack itemStack)
+	{
+		if (itemStack.getItem() instanceof BlockItem)
+		{
+			Block block = ((BlockItem)itemStack.getItem()).getBlock();
+			if (block instanceof ShulkerBoxBlock || block instanceof ChestBlock || block instanceof BarrelBlock)
+			{
+				return 27;
+			}
+			else if (block instanceof AbstractFurnaceBlock)
+			{
+				return 3;
+			}
+			else if (block instanceof DispenserBlock)
+			{
+				return 9;
+			}
+			else if (block instanceof HopperBlock || block instanceof BrewingStandBlock)
+			{
+				return 5;
+			}
+		}
+		return -1;
+	}
 
-    public static Optional<NonNullList<ItemStack>> getStoredItems(ItemStack itemStack) {
-        int slotAmount = InventoryUtils.getInventorySlotAmount(itemStack);
-        if (slotAmount == -1) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(fi.dy.masa.malilib.util.InventoryUtils.getStoredItems(itemStack, slotAmount));
-    }
+	public static Optional<NonNullList<ItemStack>> getStoredItems(ItemStack itemStack)
+	{
+		int slotAmount = InventoryUtils.getInventorySlotAmount(itemStack);
+		if (slotAmount == -1)
+		{
+			return Optional.empty();
+		}
+		return Optional.ofNullable(fi.dy.masa.malilib.util.InventoryUtils.getStoredItems(itemStack, slotAmount));
+	}
 }

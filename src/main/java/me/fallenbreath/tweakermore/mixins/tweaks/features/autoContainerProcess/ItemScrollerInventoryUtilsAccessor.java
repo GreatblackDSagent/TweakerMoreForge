@@ -30,9 +30,11 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Restriction(require = @Condition(ModIds.itemscroller))
 @Mixin(InventoryUtils.class)
-public interface ItemScrollerInventoryUtilsAccessor {
-    @Invoker(value = "areSlotsInSameInventory", remap = false)
-    static boolean areSlotsInSameInventory(Slot slot1, Slot slot2) {
-        return false;
-    }
+public interface ItemScrollerInventoryUtilsAccessor
+{
+	@Invoker(value = "areSlotsInSameInventory", remap = false)
+	static boolean areSlotsInSameInventory(Slot slot1, Slot slot2)
+	{
+		return false;
+	}
 }

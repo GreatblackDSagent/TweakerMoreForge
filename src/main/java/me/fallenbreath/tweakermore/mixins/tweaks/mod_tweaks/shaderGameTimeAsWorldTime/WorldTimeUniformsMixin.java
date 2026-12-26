@@ -36,19 +36,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Restriction(require = @Condition(ModIds.iris))
 @Pseudo
 @Mixin(targets = "net.coderbot.iris.uniforms.WorldTimeUniforms")
-public abstract class WorldTimeUniformsMixin {
-    @Shadow(remap = false)
-    private static ClientLevel getWorld() {
-        return null;
-    }
+public abstract class WorldTimeUniformsMixin
+{
+	@Shadow(remap = false)
+	private static ClientLevel getWorld() { return null; }
 
-    @Inject(method = "getWorldDayTime", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void irisShaderGameTimeAsWorldTime(CallbackInfoReturnable<Integer> cir) {
-        if (TweakerMoreConfigs.SHADER_GAME_TIME_AS_WORLD_TIME.getBooleanValue()) {
-            ClientLevel clientWorld = getWorld();
-            if (clientWorld != null) {
-                cir.setReturnValue((int) (clientWorld.getGameTime() % 24000L));
-            }
-        }
-    }
+	@Inject(method = "getWorldDayTime", at = @At("HEAD"), cancellable = true, remap = false)
+	private static void irisShaderGameTimeAsWorldTime(CallbackInfoReturnable<Integer> cir)
+	{
+		if (TweakerMoreConfigs.SHADER_GAME_TIME_AS_WORLD_TIME.getBooleanValue())
+		{
+			ClientLevel clientWorld = getWorld();
+			if (clientWorld != null)
+			{
+				cir.setReturnValue((int)(clientWorld.getGameTime() % 24000L));
+			}
+		}
+	}
 }

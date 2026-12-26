@@ -28,11 +28,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
-public abstract class EntityMixin {
-    @Inject(method = "shouldRender(DDD)Z", at = @At("HEAD"), cancellable = true)
-    private void unlimitedEntityRenderDistance(CallbackInfoReturnable<Boolean> cir) {
-        if (TweakerMoreConfigs.UNLIMITED_ENTITY_RENDER_DISTANCE.getBooleanValue()) {
-            cir.setReturnValue(true);
-        }
-    }
+public abstract class EntityMixin
+{
+	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
+	private void unlimitedEntityRenderDistance(CallbackInfoReturnable<Boolean> cir)
+	{
+		if (TweakerMoreConfigs.UNLIMITED_ENTITY_RENDER_DISTANCE.getBooleanValue())
+		{
+			cir.setReturnValue(true);
+		}
+	}
 }

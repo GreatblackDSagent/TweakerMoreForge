@@ -27,29 +27,34 @@ import me.fallenbreath.tweakermore.config.options.listentries.InfoViewRenderStra
 
 import java.util.function.Supplier;
 
-public abstract class AbstractInfoViewer implements InfoViewer {
-    protected final IConfigBoolean switchConfig;
-    protected final Supplier<InfoViewRenderStrategy> renderStrategySupplier;
+public abstract class AbstractInfoViewer implements InfoViewer
+{
+	protected final IConfigBoolean switchConfig;
+	protected final Supplier<InfoViewRenderStrategy> renderStrategySupplier;
 
-    public AbstractInfoViewer(IConfigBoolean switchConfig, Supplier<InfoViewRenderStrategy> renderStrategySupplier) {
-        this.switchConfig = switchConfig;
-        this.renderStrategySupplier = renderStrategySupplier;
-    }
+	public AbstractInfoViewer(IConfigBoolean switchConfig, Supplier<InfoViewRenderStrategy> renderStrategySupplier)
+	{
+		this.switchConfig = switchConfig;
+		this.renderStrategySupplier = renderStrategySupplier;
+	}
+	public AbstractInfoViewer(IConfigBoolean switchConfig, TweakerMoreConfigOptionList renderStrategyOption)
+	{
+		this(switchConfig, () -> (InfoViewRenderStrategy)renderStrategyOption.getOptionListValue());
+	}
 
-    public AbstractInfoViewer(IConfigBoolean switchConfig, TweakerMoreConfigOptionList renderStrategyOption) {
-        this(switchConfig, () -> (InfoViewRenderStrategy) renderStrategyOption.getOptionListValue());
-    }
-
-    @Override
-    public boolean isRenderEnabled() {
-        if (this.switchConfig.getBooleanValue()) {
-            switch (this.renderStrategySupplier.get()) {
-                case HOTKEY_HELD:
-                    return TweakerMoreConfigs.INFO_VIEW_RENDERING_KEY.isKeybindHeld();
-                case ALWAYS:
-                    return true;
-            }
-        }
-        return false;
-    }
+	@Override
+	public boolean isRenderEnabled()
+	{
+		if (this.switchConfig.getBooleanValue())
+		{
+			switch (this.renderStrategySupplier.get())
+			{
+				case HOTKEY_HELD:
+					return TweakerMoreConfigs.INFO_VIEW_RENDERING_KEY.isKeybindHeld();
+				case ALWAYS:
+					return true;
+			}
+		}
+		return false;
+	}
 }

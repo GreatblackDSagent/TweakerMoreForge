@@ -28,19 +28,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(ClientPacketListener.class)
-public abstract class ClientPlayNetworkHandlerMixin {
-    // impl in mc1.20.3+ (subproject 1.20.4)
-
-    @ModifyVariable(method = "sendCommand", at = @At("HEAD"), argsOnly = true)
-    private String tickFreezeAutoReplaceWithUnfreeze_doModification(String command) {
-        if (TweakerMoreConfigs.TICK_FREEZE_AUTO_REPLACE_WITH_UNFREEZE.getBooleanValue()) {
-            if ("tick freeze".equals(command)) {
-                Minecraft mc = Minecraft.getInstance();
-                if (mc.level != null && mc.level.tickRateManager().isFrozen()) {
-                    command = "tick unfreeze";
-                }
-            }
-        }
-        return command;
-    }
+public abstract class ClientPlayNetworkHandlerMixin
+{
+	@ModifyVariable(method = "sendCommand", at = @At("HEAD"), argsOnly = true)
+	private String tickFreezeAutoReplaceWithUnfreeze_doModification(String command)
+	{
+		if (TweakerMoreConfigs.TICK_FREEZE_AUTO_REPLACE_WITH_UNFREEZE.getBooleanValue())
+		{
+			if ("tick freeze".equals(command))
+			{
+				Minecraft mc = Minecraft.getInstance();
+				if (mc.level != null && mc.level.tickRateManager().isFrozen())
+				{
+					command = "tick unfreeze";
+				}
+			}
+		}
+		return command;
+	}
 }

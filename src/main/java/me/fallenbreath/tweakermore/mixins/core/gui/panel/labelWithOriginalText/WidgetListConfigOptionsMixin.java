@@ -39,43 +39,49 @@ import java.util.List;
 import java.util.Objects;
 
 @Mixin(WidgetListConfigOptions.class)
-public abstract class WidgetListConfigOptionsMixin extends WidgetListConfigOptionsBase<GuiConfigsBase.ConfigOptionWrapper, WidgetConfigOption> {
-    @Shadow(remap = false)
-    @Final
-    protected GuiConfigsBase parent;
+public abstract class WidgetListConfigOptionsMixin extends WidgetListConfigOptionsBase<GuiConfigsBase.ConfigOptionWrapper, WidgetConfigOption>
+{
+	@Shadow(remap = false) @Final protected GuiConfigsBase parent;
 
-    public WidgetListConfigOptionsMixin(int x, int y, int width, int height, int configWidth) {
-        super(x, y, width, height, configWidth);
-    }
+	public WidgetListConfigOptionsMixin(int x, int y, int width, int height, int configWidth)
+	{
+		super(x, y, width, height, configWidth);
+	}
 
-    @Inject(
-            method = "getMaxNameLengthWrapped",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/List;iterator()Ljava/util/Iterator;",
-                    remap = false
-            ),
-            cancellable = true,
-            remap = false
-    )
-    private void useCustomMaxNameLengthIfUsingTweakerMoreOptionLabelAndShowsOriginalText(List<GuiConfigsBase.ConfigOptionWrapper> wrappers, CallbackInfoReturnable<Integer> cir) {
-        if (this.parent instanceof TweakerMoreConfigGui || TweakerMoreConfigs.APPLY_TWEAKERMORE_OPTION_LABEL_GLOBALLY.getBooleanValue()) {
-            double scale = TweakerMoreOptionLabel.getConfigOriginalNameScale();
-            if (scale <= 0) {
-                return;
-            }
+	@Inject(
+			method = "getMaxNameLengthWrapped",
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/List;iterator()Ljava/util/Iterator;",
+					remap = false
+			),
+			cancellable = true,
+			remap = false
+	)
+	private void useCustomMaxNameLengthIfUsingTweakerMoreOptionLabelAndShowsOriginalText(List<GuiConfigsBase.ConfigOptionWrapper> wrappers, CallbackInfoReturnable<Integer> cir)
+	{
+		if (this.parent instanceof TweakerMoreConfigGui || TweakerMoreConfigs.APPLY_TWEAKERMORE_OPTION_LABEL_GLOBALLY.getBooleanValue())
+		{
+			double scale = TweakerMoreOptionLabel.getConfigOriginalNameScale();
+			if (scale <= 0)
+			{
+				return;
+			}
 
-            int maxWidth = 0;
-            for (GuiConfigsBase.ConfigOptionWrapper wrapper : wrappers) {
-                if (wrapper.getType() == GuiConfigsBase.ConfigOptionWrapper.Type.CONFIG) {
-                    IConfigBase config = Objects.requireNonNull(wrapper.getConfig());
-                    maxWidth = Math.max(maxWidth, this.getStringWidth(config.getConfigGuiDisplayName()));
-                    if (TweakerMoreOptionLabel.willShowOriginalLines(new String[]{config.getConfigGuiDisplayName()}, new String[]{config.getName()})) {
-                        maxWidth = Math.max(maxWidth, (int) Math.ceil(this.getStringWidth(config.getName()) * scale));
-                    }
-                }
-            }
-            cir.setReturnValue(maxWidth);
-        }
-    }
+			int maxWidth = 0;
+			for (GuiConfigsBase.ConfigOptionWrapper wrapper : wrappers)
+			{
+				if (wrapper.getType() == GuiConfigsBase.ConfigOptionWrapper.Type.CONFIG)
+				{
+					IConfigBase config = Objects.requireNonNull(wrapper.getConfig());
+					maxWidth = Math.max(maxWidth, this.getStringWidth(config.getConfigGuiDisplayName()));
+					if (TweakerMoreOptionLabel.willShowOriginalLines(new String[]{config.getConfigGuiDisplayName()}, new String[]{config.getName()}))
+					{
+						maxWidth = Math.max(maxWidth, (int)Math.ceil(this.getStringWidth(config.getName()) * scale));
+					}
+				}
+			}
+			cir.setReturnValue(maxWidth);
+		}
+	}
 }

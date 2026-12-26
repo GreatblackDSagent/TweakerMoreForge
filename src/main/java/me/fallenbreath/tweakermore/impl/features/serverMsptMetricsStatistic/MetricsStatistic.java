@@ -21,8 +21,7 @@
 package me.fallenbreath.tweakermore.impl.features.serverMsptMetricsStatistic;
 
 import com.google.common.collect.Lists;
-import net.minecraft.util.debugchart.LocalSampleLogger;
-import net.minecraft.util.profiling.metrics.MetricCategory;
+import net.minecraft.util.debugchart.SampleLogger;
 
 import java.util.Arrays;
 import java.util.List;
@@ -30,111 +29,126 @@ import java.util.function.Function;
 import java.util.stream.LongStream;
 
 //#if MC >= 12006
-//$$ import net.minecraft.util.profiler.MultiValueDebugSampleLogImpl;
-//$$ import net.minecraft.util.profiler.ServerTickType;
+import net.minecraft.util.debugchart.LocalSampleLogger;
+import net.minecraft.util.debugchart.TpsDebugDimensions;
 //#endif
 
-public class MetricsStatistic {
-    private final Type aggregationType;
-    private final int aggregationLen;
-    private final long[][] buffer;
-    private final List<MetricsStatistic> newSampleChildren;
+public class MetricsStatistic
+{
+	private final Type aggregationType;
+	private final int aggregationLen;
+	private final long[][] buffer;
+	private final List<MetricsStatistic> newSampleChildren;
 
-    private static final int COLUMN_NUM =
-            //#if MC >= 12006
-            MetricCategory.values().length;
-    //#else
-    //$$ 4;
-    //#endif
+	private static final int COLUMN_NUM =
+			//#if MC >= 12006
+			TpsDebugDimensions.values().length;
+			//#else
+			//$$ 4;
+			//#endif
 
-    //#if MC >= 12006
-    private LocalSampleLogger
-            //#else
-            //## private MetricsData
-            //#endif
-            metricsData;
+	//#if MC >= 12006
+	private LocalSampleLogger
+	//#else
+	//$$ private SampleLogger
+	//#endif
+			metricsData;
 
-    private int index;
+	private int index;
 
-    public MetricsStatistic(Type aggregationType, int aggregationLen) {
-        this.aggregationType = aggregationType;
-        this.aggregationLen = aggregationLen;
-        this.buffer = new long[COLUMN_NUM][aggregationLen];
-        this.newSampleChildren = Lists.newArrayList();
-        this.reset();
-    }
+	public MetricsStatistic(Type aggregationType, int aggregationLen)
+	{
+		this.aggregationType = aggregationType;
+		this.aggregationLen = aggregationLen;
+		this.buffer = new long[COLUMN_NUM][aggregationLen];
+		this.newSampleChildren = Lists.newArrayList();
+		this.reset();
+	}
 
-    //#if MC >= 12006
-    public LocalSampleLogger
-    //#else
-    //$$ public MetricsData
-    //#endif
-    getMetricsData() {
-        return this.metricsData;
-    }
+	//#if MC >= 12006
+	public LocalSampleLogger
+	//#else
+	//$$ public SampleLogger
+	//#endif
+	getMetricsData()
+	{
+		return this.metricsData;
+	}
 
-    public void reset() {
+	public void reset()
+	{
+		//#if MC >= 12006
+		this.metricsData = new LocalSampleLogger(COLUMN_NUM);
+		//#else
+		//$$ this.metricsData = new SampleLogger();
+		//#endif
+		this.index = 0;
+	}
 
-        //#if MC >= 12006
-        this.metricsData = new LocalSampleLogger(COLUMN_NUM);
-        //#else
-        //$$this.metricsData = new MetricsData();
-        //#endif
-        this.index = 0;
-    }
+	public void addData(long ms)
+	{
+		this.buffer[0][this.index++] = ms;
+		if (this.index == this.aggregationLen)
+		{
+			this.harvestBuffer();
+		}
+	}
 
-    public void addData(long ms) {
-        this.buffer[0][this.index++] = ms;
-        if (this.index == this.aggregationLen) {
-            this.harvestBuffer();
-        }
-    }
+	public void addDataExtra(long ms, int column)
+	{
+		if (1 <= column && column < COLUMN_NUM)
+		{
+			this.buffer[column][this.index] = ms;
+		}
+	}
 
-    public void addDataExtra(long ms, int column) {
-        if (1 <= column && column < COLUMN_NUM) {
-            this.buffer[column][this.index] = ms;
-        }
-    }
+	public void addNewSampleCallback(MetricsStatistic child)
+	{
+		this.newSampleChildren.add(child);
+	}
 
-    public void addNewSampleCallback(MetricsStatistic child) {
-        this.newSampleChildren.add(child);
-    }
+	private void harvestBuffer()
+	{
+		long[] samples = new long[COLUMN_NUM];
+		for (int cl = 0; cl < samples.length; cl++)
+		{
+			samples[cl] = this.aggregationType.process(this.buffer[cl]);
+			Arrays.fill(this.buffer[cl], 0L);
+		}
+		this.index = 0;
 
-    private void harvestBuffer() {
-        long[] samples = new long[COLUMN_NUM];
-        for (int cl = 0; cl < samples.length; cl++) {
-            samples[cl] = this.aggregationType.process(this.buffer[cl]);
-            Arrays.fill(this.buffer[cl], 0L);
-        }
-        this.index = 0;
+		//#if MC >= 12006
+		for (int cl = 1; cl < COLUMN_NUM; cl++)
+		{
+			this.metricsData.logPartialSample(samples[cl], cl);
+		}
+		//#endif
+		this.metricsData.logSample(samples[0]);
 
-        //#if MC >= 12006
-        for (int cl = 1; cl < COLUMN_NUM; cl++) {
-            this.metricsData.logPartialSample(samples[cl], cl);
-        }
-        //#endif
-        this.metricsData.logSample(samples[0]);
+		this.newSampleChildren.forEach(child -> {
+			for (int cl = 1; cl < samples.length; cl++)
+			{
+				child.addDataExtra(samples[cl], cl);
+			}
+			child.addData(samples[0]);
+		});
+	}
 
-        this.newSampleChildren.forEach(child -> {
-            for (int cl = 1; cl < samples.length; cl++) {
-                child.addDataExtra(samples[cl], cl);
-            }
-            child.addData(samples[0]);
-        });
-    }
+	public enum Type
+	{
+		AVG(s -> (long)s.average().orElse(0)),
+		MAX(s -> s.max().orElse(0));
 
-    public enum Type {
-        AVG(s -> (long) s.average().orElse(0)),
-        MAX(s -> s.max().orElse(0));
+		private final Function<LongStream, Long> harvester;
 
-        private final Function<LongStream, Long> harvester;
+		Type(Function<LongStream, Long> harvester)
+		{
+			this.harvester = harvester;
+		}
 
-        Type(Function<LongStream, Long> harvester) {
-            this.harvester = harvester;
-        }
-
-        public long process(long[] buffer) {
-            return this.harvester.apply(Arrays.stream(buffer));
-        }
-    }
+		public long process(long[] buffer)
+		{
+			return this.harvester.apply(Arrays.stream(buffer));
+		}
+	}
 }

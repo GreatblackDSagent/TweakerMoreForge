@@ -28,60 +28,80 @@ import net.minecraft.client.renderer.LevelRenderer;
 
 import java.util.List;
 
-public class FlawlessFramesHandler {
-    private static final List<String> HOOK_CLASSES = ImmutableList.of(
-            "com.replaymod.render.hooks.ChunkLoadingRenderGlobal",  // in ReplayMod <=2.5.2
-            "com.replaymod.render.hooks.ForceChunkLoadingHook"  // in ReplayMod >=2.6.0
-    );
-    private static Object hook = null;
+public class FlawlessFramesHandler
+{
+	private static final List<String> HOOK_CLASSES = ImmutableList.of(
+			"com.replaymod.render.hooks.ChunkLoadingRenderGlobal",  // in ReplayMod <=2.5.2
+			"com.replaymod.render.hooks.ForceChunkLoadingHook"  // in ReplayMod >=2.6.0
+	);
+	private static Object hook = null;
 
-    private static void installHook() {
-        hook = null;
-        Class<?> clazz = null;
-        LevelRenderer worldRenderer = Minecraft.getInstance().levelRenderer;
-        for (String hookClass : HOOK_CLASSES) {
-            try {
-                clazz = Class.forName(hookClass);
-                break;
-            } catch (ClassNotFoundException ignored) {
-            }
-        }
-        if (clazz == null) {
-            TweakerMoreMod.LOGGER.error("Failed to located replay flawless rendering hook, searched {}", HOOK_CLASSES);
-            return;
-        }
-        try {
-            hook = clazz.getConstructor(LevelRenderer.class).newInstance(worldRenderer);
-        } catch (Exception e) {
-            TweakerMoreMod.LOGGER.error("Failed to construct replay flawless rendering hook", e);
-        }
-    }
+	private static void installHook()
+	{
+		hook = null;
+		Class<?> clazz = null;
+		LevelRenderer worldRenderer = Minecraft.getInstance().levelRenderer;
+		for (String hookClass : HOOK_CLASSES)
+		{
+			try
+			{
+				clazz = Class.forName(hookClass);
+				break;
+			}
+			catch (ClassNotFoundException ignored)
+			{
+			}
+		}
+		if (clazz == null)
+		{
+			TweakerMoreMod.LOGGER.error("Failed to located replay flawless rendering hook, searched {}", HOOK_CLASSES);
+			return;
+		}
+		try
+		{
+			hook = clazz.getConstructor(LevelRenderer.class).newInstance(worldRenderer);
+		}
+		catch (Exception e)
+		{
+			TweakerMoreMod.LOGGER.error("Failed to construct replay flawless rendering hook", e);
+		}
+	}
 
-    private static void uninstallHook() {
-        try {
-            hook.getClass().getMethod("uninstall").invoke(hook);
-        } catch (Exception e) {
-            TweakerMoreMod.LOGGER.error("Failed to invoke method uninstall of replay flawless rendering hook {}", hook, e);
-        }
-        hook = null;
-    }
+	private static void uninstallHook()
+	{
+		try
+		{
+			hook.getClass().getMethod("uninstall").invoke(hook);
+		}
+		catch (Exception e)
+		{
+			TweakerMoreMod.LOGGER.error("Failed to invoke method uninstall of replay flawless rendering hook {}", hook, e);
+		}
+		hook = null;
+	}
 
-    public static void onConfigValueChanged(ConfigBoolean config) {
-        boolean enabled = config.getBooleanValue();
-        if (hook == null && enabled) {
-            installHook();
-        } else if (hook != null && !enabled) {
-            uninstallHook();
-        }
-    }
+	public static void onConfigValueChanged(ConfigBoolean config)
+	{
+		boolean enabled = config.getBooleanValue();
+		if (hook == null && enabled)
+		{
+			installHook();
+		}
+		else if (hook != null && !enabled)
+		{
+			uninstallHook();
+		}
+	}
 
-    /**
-     * Re-hook after replay uninstall its hook for rendering or taking snapshot
-     */
-    public static void refreshHook() {
-        if (hook != null) {
-            uninstallHook();
-            installHook();
-        }
-    }
+	/**
+	 * Re-hook after replay uninstall its hook for rendering or taking snapshot
+	 */
+	public static void refreshHook()
+	{
+		if (hook != null)
+		{
+			uninstallHook();
+			installHook();
+		}
+	}
 }

@@ -25,79 +25,86 @@ import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.features.pistorder.PistorderRenderer;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+//#if MC >= 11600
+import net.minecraft.world.level.block.state.BlockBehaviour;
+//#else
+//$$ import net.minecraft.world.level.block.state.BlockState;
 //#endif
 
-@Restriction(conflict = @Condition(value = ModIds.pistorder, versionPredicates = "(, 1.6.0]"))
+@Restriction(conflict = @Condition(value = ModIds.pistorder, versionPredicates = "<=1.6.0"))
 @Mixin(
-        //#if MC >= 11600
-        BlockBehaviour.BlockStateBase.class
-        //#else
-        //$$ BlockState.class
-        //#endif
+		//#if MC >= 11600
+		BlockBehaviour.BlockStateBase.class
+		//#else
+		//$$ BlockState.class
+		//#endif
 )
-public abstract class AbstractBlockStateMixin {
-    @Inject(
-            //#if MC >= 11500
-            method = "useItemOn",
-            //#else
-            //$$ method = "activate",
-            //#endif
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void tkmPistorder_onPlayerRightClickBlock(
-            ItemStack itemStack,
-            Level world,
-            Player player,
-            //#if MC < 12006
-            InteractionHand hand,
-            //#endif
-            BlockHitResult hit,
+public abstract class AbstractBlockStateMixin
+{
+	@Inject(
+			//#if MC >= 12006
+			method = "useWithoutItem",
+			//#else
+			//$$ method = "use",
+			//#endif
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private void tkmPistorder_onPlayerRightClickBlock(
+			Level world,
+			Player player,
+			//#if MC < 12006
+			//$$ InteractionHand hand,
+			//#endif
+			BlockHitResult hit,
 
-            //#if MC >= 11500
-            CallbackInfoReturnable<InteractionResult> cir
-            //#else
-            //$$ CallbackInfoReturnable<Boolean> cir
-            //#endif
-    ) {
-        if (!PistorderRenderer.getInstance().isEnabled()) {
-            return;
-        }
+			//#if MC >= 11500
+			CallbackInfoReturnable<InteractionResult> cir
+			//#else
+			//$$ CallbackInfoReturnable<Boolean> cir
+			//#endif
+	)
+	{
+		if (!PistorderRenderer.getInstance().isEnabled())
+		{
+			return;
+		}
 
-        if (world.isClientSide) {
-            InteractionResult result = PistorderRenderer.getInstance().
-                    //#if MC >= 12006
-                            onPlayerRightClickBlockWithMainHand(world, player, hit);
-            //#else
-            //$$  onPlayerRightClickBlock(world, player, hand, hit);
-            //#endif
+		if (world.isClientSide())
+		{
+			InteractionResult result = PistorderRenderer.getInstance().
+					//#if MC >= 12006
+					onPlayerRightClickBlockWithMainHand(world, player, hit);
+					//#else
+					//$$ onPlayerRightClickBlock(world, player, hand, hit);
+					//#endif
 
-            //#if MC >= 11500
-            boolean ok = result == InteractionResult.SUCCESS;
-            //#else
-            //$$ boolean ok = result == ActionResult.SUCCESS;
-            //#endif
+			//#if MC >= 11500
+			boolean ok = result.consumesAction();
+			//#else
+			//$$ boolean ok = result == InteractionResult.SUCCESS;
+			//#endif
 
-            if (ok && TweakerMoreConfigs.PISTORDER_SWING_HAND.getBooleanValue()) {
-                cir.setReturnValue(
-                        //#if MC >= 11500
-                        result
-                        //#else
-                        //$$ true
-                        //#endif
-                );
-            }
-        }
-    }
+			if (ok && TweakerMoreConfigs.PISTORDER_SWING_HAND.getBooleanValue())
+			{
+				cir.setReturnValue(
+						//#if MC >= 11500
+						result
+						//#else
+						//$$ true
+						//#endif
+				);
+			}
+		}
+	}
 }

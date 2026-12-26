@@ -32,18 +32,39 @@ import net.minecraft.client.particle.ParticleRenderType;
 import java.util.Map;
 import java.util.Queue;
 
-public class ParticleLimitHelper {
-    @SuppressWarnings("UnstableApiUsage")
-    public static void onConfigValueChanged(ConfigInteger config) {
-        int newLimit = config.getIntegerValue();
+//#if MC >= 1.21.9
+import me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.particleLimit.ParticleRendererAccessor;
+//#endif
 
-        ParticleEngine particleManager = Minecraft.getInstance().particleEngine;
-        Map<ParticleRenderType, Queue<Particle>> particles = ((ParticleManagerAccessor) particleManager).getParticles();
+public class ParticleLimitHelper
+{
+	//#if MC >= 1.21.9
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	//#else
+	//$$ @SuppressWarnings("UnstableApiUsage")
+	//#endif
+	public static void onConfigValueChanged(ConfigInteger config)
+	{
+		int newLimit = config.getIntegerValue();
 
-        for (ParticleRenderType key : Lists.newArrayList(particles.keySet())) {
-            EvictingQueue<Particle> newQueue = EvictingQueue.create(newLimit);
-            newQueue.addAll(particles.get(key));
-            particles.put(key, newQueue);
-        }
-    }
+		ParticleEngine particleManager = Minecraft.getInstance().particleEngine;
+
+		//#if MC >= 1.21.9
+		var particles = ((ParticleManagerAccessor)particleManager).getParticles();
+		for (var particleRenderer : particles.values())
+		{
+			EvictingQueue<Particle> newQueue = EvictingQueue.create(newLimit);
+			newQueue.addAll(((ParticleRendererAccessor)particleRenderer).getParticles$TKM());
+			((ParticleRendererAccessor)particleRenderer).setParticles$TKM(newQueue);
+		}
+		//#else
+		//$$ Map<ParticleRenderType, Queue<Particle>> particles = ((ParticleManagerAccessor)particleManager).getParticles();
+		//$$ for (ParticleRenderType key : Lists.newArrayList(particles.keySet()))
+		//$$ {
+		//$$ 	EvictingQueue<Particle> newQueue = EvictingQueue.create(newLimit);
+		//$$ 	newQueue.addAll(particles.get(key));
+		//$$ 	particles.put(key, newQueue);
+		//$$ }
+		//#endif
+	}
 }

@@ -24,7 +24,6 @@ import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.mixins.tweaks.features.schematicProPlace.CoralBlockAccessor;
 import me.fallenbreath.tweakermore.mixins.tweaks.features.schematicProPlace.CoralFanBlockAccessor;
 import me.fallenbreath.tweakermore.mixins.tweaks.features.schematicProPlace.CoralWallFanBlockAccessor;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,123 +32,155 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
 
-public class LooseCaseChecker {
-    private static boolean isStrict() {
-        return TweakerMoreConfigs.SCHEMATIC_BLOCK_PLACEMENT_RESTRICTION_STRICT.getBooleanValue();
-    }
+//#if MC >= 26.4
+import net.minecraft.world.level.material.Fluids;
+//#else
+//$$ import net.minecraft.tags.FluidTags;
+//#endif
 
-    /**
-     * Item using check
-     */
-    public static boolean isLooseCheckSpecialCase(BlockState schematicState, ItemStack schematicStack, ItemStack stackToUse) {
-        if (isStrict()) {
-            return false;
-        }
+public class LooseCaseChecker
+{
+	private static boolean isStrict()
+	{
+		return TweakerMoreConfigs.SCHEMATIC_BLOCK_PLACEMENT_RESTRICTION_STRICT.getBooleanValue();
+	}
 
-        Item itemToUse = stackToUse.getItem();
-        if (itemToUse instanceof BlockItem) {
-            Block itemToUseBlock = ((BlockItem) itemToUse).getBlock();
+	/**
+	 * Item using check
+	 */
+	public static boolean isLooseCheckSpecialCase(BlockState schematicState, ItemStack schematicStack, ItemStack stackToUse)
+	{
+		if (isStrict())
+		{
+			return false;
+		}
 
-            // normal coral is ok if dead coral is required
-            if (checkDeadCoral(schematicState, schematicStack, stackToUse)) {
-                return true;
-            }
+		Item itemToUse = stackToUse.getItem();
+		if (itemToUse instanceof BlockItem)
+		{
+			Block itemToUseBlock = ((BlockItem)itemToUse).getBlock();
 
-            //noinspection RedundantIfStatement
-            if (checkIce(schematicState, itemToUseBlock)) {
-                return true;
-            }
-        }
+			// normal coral is ok if dead coral is required
+			if (checkDeadCoral(schematicState, schematicStack, stackToUse))
+			{
+				return true;
+			}
 
-        return false;
-    }
+			//noinspection RedundantIfStatement
+			if (checkIce(schematicState, itemToUseBlock))
+			{
+				return true;
+			}
+		}
 
-    /**
-     * Block placement check
-     */
-    public static boolean isLooseCheckSpecialCase(BlockState schematicState, Block blockToPlace) {
-        return !isStrict() && (
-                checkDeadCoral(schematicState, blockToPlace) ||
-                        checkIce(schematicState, blockToPlace)
-        );
+		return false;
+	}
 
-    }
+	/**
+	 * Block placement check
+	 */
+	public static boolean isLooseCheckSpecialCase(BlockState schematicState, Block blockToPlace)
+	{
+		return !isStrict() && (
+				checkDeadCoral(schematicState, blockToPlace) ||
+				checkIce(schematicState, blockToPlace)
+		);
 
-    /*
-     * -----------------------------------------------
-     *             Detailed Implementations
-     * -----------------------------------------------
-     */
+	}
 
-    /**
-     * Normal coral is ok if dead coral is required
-     */
-    private static boolean checkDeadCoral(BlockState schematicState, ItemStack schematicStack, ItemStack itemToUse) {
-        if (isDeadCoral(schematicState.getBlock())) {
-            Optional<Item> toUseAsDead = coralLiving2Dead(itemToUse.getItem());
-            return toUseAsDead.isPresent() && toUseAsDead.get() == schematicStack.getItem();
-        }
-        return false;
-    }
+	/*
+	 * -----------------------------------------------
+	 *             Detailed Implementations
+	 * -----------------------------------------------
+	 */
 
-    private static boolean checkDeadCoral(BlockState schematicState, Block blockToPlace) {
-        Block schematicBlock = schematicState.getBlock();
-        if (isDeadCoral(schematicBlock)) {
-            Optional<Block> deadCoralToPlace = coralLiving2Dead(blockToPlace);
-            return deadCoralToPlace.isPresent() && deadCoralToPlace.get() == schematicBlock;
-        }
-        return false;
-    }
+	/**
+	 * Normal coral is ok if dead coral is required
+	 */
+	private static boolean checkDeadCoral(BlockState schematicState, ItemStack schematicStack, ItemStack itemToUse)
+	{
+		if (isDeadCoral(schematicState.getBlock()))
+		{
+			Optional<Item> toUseAsDead = coralLiving2Dead(itemToUse.getItem());
+			return toUseAsDead.isPresent() && toUseAsDead.get() == schematicStack.getItem();
+		}
+		return false;
+	}
+	private static boolean checkDeadCoral(BlockState schematicState, Block blockToPlace)
+	{
+		Block schematicBlock = schematicState.getBlock();
+		if (isDeadCoral(schematicBlock))
+		{
+			Optional<Block> deadCoralToPlace = coralLiving2Dead(blockToPlace);
+			return deadCoralToPlace.isPresent() && deadCoralToPlace.get() == schematicBlock;
+		}
+		return false;
+	}
 
-    /**
-     * Ice is ok if target block is bubble column or waterlogged
-     */
-    private static boolean checkIce(BlockState schematicState, Block blockToPlace) {
-        return blockToPlace instanceof IceBlock && schematicState.getFluidState().is(FluidTags.WATER);
-    }
+	/**
+	 * Ice is ok if target block is bubble column or waterlogged
+	 */
+	private static boolean checkIce(BlockState schematicState, Block blockToPlace)
+	{
+		//#if MC >= 26.4
+		return blockToPlace instanceof IceBlock && schematicState.getFluidState().is(Fluids.WATER);
+		//#else
+		//$$ return blockToPlace instanceof IceBlock && schematicState.getFluidState().is(FluidTags.WATER);
+		//#endif
+	}
 
-    /*
-     * -----------------------------------------------
-     *                     Utils
-     * -----------------------------------------------
-     */
+	/*
+	 * -----------------------------------------------
+	 *                     Utils
+	 * -----------------------------------------------
+	 */
 
-    // notes: check this stupid coral classes inheritance tree before reading these coral util methods below:
-    // CoralParentBlock
-    //     CoralBlock
-    //     DeadCoralBlock
-    //     DeadCoralFanBlock
-    //         CoralFanBlock
-    //         DeadCoralWallFanBlock
-    //             CoralWallFanBlock
+	// notes: check this stupid coral classes inheritance tree before reading these coral util methods below:
+	// CoralParentBlock
+	//     CoralBlock
+	//     DeadCoralBlock
+	//     DeadCoralFanBlock
+	//         CoralFanBlock
+	//         DeadCoralWallFanBlock
+	//             CoralWallFanBlock
 
-    private static Optional<Block> coralLiving2Dead(Block livingCoral) {
-        Block deadCoral = null;
-        if (livingCoral instanceof CoralBlock) {
-            deadCoral = ((CoralBlockAccessor) livingCoral).getDeadBlock();
-        } else if (livingCoral instanceof CoralFanBlock) {
-            deadCoral = ((CoralFanBlockAccessor) livingCoral).getDeadBlock();
-        } else if (livingCoral instanceof CoralWallFanBlock) {
-            deadCoral = ((CoralWallFanBlockAccessor) livingCoral).getDeadBlock();
-        }
-        return Optional.ofNullable(deadCoral);
-    }
+	private static Optional<Block> coralLiving2Dead(Block livingCoral)
+	{
+		Block deadCoral = null;
+		if (livingCoral instanceof CoralPlantBlock)
+		{
+			deadCoral = ((CoralBlockAccessor)livingCoral).getDeadCoralBlock();
+		}
+		else if (livingCoral instanceof CoralFanBlock)
+		{
+			deadCoral = ((CoralFanBlockAccessor)livingCoral).getDeadCoralBlock();
+		}
+		else if (livingCoral instanceof CoralWallFanBlock)
+		{
+			deadCoral = ((CoralWallFanBlockAccessor)livingCoral).getDeadCoralBlock();
+		}
+		return Optional.ofNullable(deadCoral);
+	}
 
-    private static Optional<Item> coralLiving2Dead(Item livingCoral) {
-        if (livingCoral instanceof BlockItem) {
-            return coralLiving2Dead(((BlockItem) livingCoral).getBlock()).
-                    map(Block::asItem);
-        }
-        return Optional.empty();
-    }
+	private static Optional<Item> coralLiving2Dead(Item livingCoral)
+	{
+		if (livingCoral instanceof BlockItem)
+		{
+			return coralLiving2Dead(((BlockItem)livingCoral).getBlock()).
+					map(Block::asItem);
+		}
+		return Optional.empty();
+	}
 
-    private static boolean isLivingCoral(Block block) {
-        return coralLiving2Dead(block).isPresent();
-    }
+	private static boolean isLivingCoral(Block block)
+	{
+		return coralLiving2Dead(block).isPresent();
+	}
 
-    private static boolean isDeadCoral(Block block) {
-        return block instanceof CoralBlock ||
-                block.getClass() == CoralFanBlock.class ||
-                block.getClass() == CoralWallFanBlock.class;
-    }
+	private static boolean isDeadCoral(Block block)
+	{
+		return block instanceof BaseCoralPlantBlock ||
+				block.getClass() == BaseCoralFanBlock.class ||
+				block.getClass() == BaseCoralWallFanBlock.class;
+	}
 }

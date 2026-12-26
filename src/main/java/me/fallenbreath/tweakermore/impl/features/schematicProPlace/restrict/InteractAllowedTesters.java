@@ -21,52 +21,58 @@
 package me.fallenbreath.tweakermore.impl.features.schematicProPlace.restrict;
 
 import fi.dy.masa.malilib.util.StringUtils;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.Optional;
 
-public class InteractAllowedTesters {
-    private InteractAllowedTesters() {
-    }
+public class InteractAllowedTesters
+{
+	private InteractAllowedTesters() {}
 
-    public interface Impl {
-        boolean test(Player player, BlockState worldState, BlockState schematicState);
-    }
+	public interface Impl
+	{
+		boolean test(Player player, BlockState worldState, BlockState schematicState);
+	}
 
-    private static String msg(String id) {
-        return StringUtils.translate("tweakermore.impl.schematicBlockPlacementRestriction.info.interact_not_allow." + id);
-    }
+	private static String msg(String id)
+	{
+		return StringUtils.translate("tweakermore.impl.schematicBlockPlacementRestriction.info.interact_not_allow." + id);
+	}
 
-    public static InteractAllowedTester of(String id, Impl testerImpl) {
-        return (player, worldState, schematicState) ->
-                testerImpl.test(player, worldState, schematicState) ?
-                        /* success */ Optional.empty() :
-                        /* failed */ Optional.of(msg(id));
-    }
+	public static InteractAllowedTester of(String id, Impl testerImpl)
+	{
+		return (player, worldState, schematicState) ->
+				testerImpl.test(player, worldState, schematicState) ?
+						/* success */ Optional.empty() :
+						/* failed */ Optional.of(msg(id));
+	}
 
-    /**
-     * Simple InteractAllowedTester factory that you don't need to care about the failure message
-     * The failure message is: not allowed
-     */
-    public static InteractAllowedTester simple(Impl testerImpl) {
-        return of("not_allowed", testerImpl);
-    }
+	/**
+	 * Simple InteractAllowedTester factory that you don't need to care about the failure message
+	 * The failure message is: not allowed
+	 */
+	public static InteractAllowedTester simple(Impl testerImpl)
+	{
+		return of("not_allowed", testerImpl);
+	}
 
-    /**
-     * Always not-allowed interaction
-     */
-    public static InteractAllowedTester notAllowed() {
-        return simple((player, worldState, schematicState) -> false);
-    }
+	/**
+	 * Always not-allowed interaction
+	 */
+	public static InteractAllowedTester notAllowed()
+	{
+		return simple((player, worldState, schematicState) -> false);
+	}
 
-    /**
-     * Interaction is allowed only when the block unmatched or given property unmatched
-     */
-    public static InteractAllowedTester unequalProperty(Property<?> property) {
-        return of("property_protection", (player, worldState, schematicState) ->
-                worldState.getBlock() != schematicState.getBlock() || worldState.getValue(property) != schematicState.getValue(property)
-        );
-    }
+	/**
+	 * Interaction is allowed only when the block unmatched or given property unmatched
+	 */
+	public static InteractAllowedTester unequalProperty(Property<?> property)
+	{
+		return of("property_protection", (player, worldState, schematicState) ->
+				worldState.getBlock() != schematicState.getBlock() || worldState.getValue(property) != schematicState.getValue(property)
+		);
+	}
 }

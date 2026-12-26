@@ -20,17 +20,11 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.shulkerItemContentHint;
 
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Invoker;
 
 // only used in mc <1.19.4
-@Mixin(ItemRenderer.class)
-public interface ItemRendererAccessor {
-    //#if MC < 11904
-    //$$ @Invoker("renderQuadList")
-    //$$ static void invokeRenderGuiQuad(PoseStack poseStack, VertexConsumer buffer, List<BakedQuad> quads, int[] tintLayers, int packedLight, int packedOverlay) {
-
-    //$$ }
-    //#endif
+@Mixin(DummyClass.class)
+public abstract class ItemRendererAccessor
+{
 }

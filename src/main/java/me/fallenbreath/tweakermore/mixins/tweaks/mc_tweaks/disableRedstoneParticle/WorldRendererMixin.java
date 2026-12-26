@@ -20,8 +20,8 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.disableRedstoneParticle;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,12 +29,27 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LevelRenderer.class)
-public abstract class WorldRendererMixin {
-    @Inject(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V", at = @At("HEAD"), cancellable = true)
-    private void disableRedstoneParticle(ParticleOptions particleEffect, boolean force, boolean decreased, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, CallbackInfo ci) {
-        if (TweakerMoreConfigs.DISABLE_REDSTONE_PARTICLE.getBooleanValue() && particleEffect instanceof DustParticleOptions) {
-            ci.cancel();
-        }
-    }
+//#if MC >= 1.21.9
+import net.minecraft.client.multiplayer.ClientLevel;
+//#else
+//$$ import net.minecraft.client.renderer.LevelRenderer;
+//#endif
+
+@Mixin(
+		//#if MC >= 1.21.9
+		ClientLevel.class
+		//#else
+		//$$ LevelRenderer.class
+		//#endif
+)
+public abstract class WorldRendererMixin
+{
+	@Inject(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V", at = @At("HEAD"), cancellable = true)
+	private void disableRedstoneParticle(CallbackInfo ci, @Local(argsOnly = true) ParticleOptions particleEffect)
+	{
+		if (TweakerMoreConfigs.DISABLE_REDSTONE_PARTICLE.getBooleanValue() && particleEffect instanceof DustParticleOptions)
+		{
+			ci.cancel();
+		}
+	}
 }

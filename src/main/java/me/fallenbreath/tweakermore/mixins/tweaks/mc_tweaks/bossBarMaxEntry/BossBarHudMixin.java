@@ -27,44 +27,55 @@ import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.Iterator;
 
 @Mixin(BossHealthOverlay.class)
-public abstract class BossBarHudMixin {
-    @ModifyVariable(
-            method = "render",
-            at = @At(
-                    value = "INVOKE_ASSIGN",
-                    target = "Ljava/util/Collection;iterator()Ljava/util/Iterator;",
-                    remap = false
-            )
-    )
-    private Iterator<LerpingBossEvent> tweakerMore_bossBarMaxEntry_checkLimitation(Iterator<LerpingBossEvent> iterator) {
-        int limitation = TweakerMoreConfigs.BOSS_BAR_MAX_ENTRY.getIntegerValue();
-        if (limitation >= 0) {
-            iterator = Iterators.limit(iterator, limitation);
-        }
-        return iterator;
-    }
+public abstract class BossBarHudMixin
+{
+	@ModifyExpressionValue(
+			//#if MC >= 26.1
+			method = "extractRenderState",
+			//#else
+			//$$ method = "render",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/Collection;iterator()Ljava/util/Iterator;"
+			)
+	)
+	private Iterator<LerpingBossEvent> tweakerMore_bossBarMaxEntry_checkLimitation(Iterator<LerpingBossEvent> iterator)
+	{
+		int limitation = TweakerMoreConfigs.BOSS_BAR_MAX_ENTRY.getIntegerValue();
+		if (limitation >= 0)
+		{
+			iterator = Iterators.limit(iterator, limitation);
+		}
+		return iterator;
+	}
 
-    @ModifyExpressionValue(
-            method = "render",
-            at = @At(
-                    value = "INVOKE",
-                    //#if MC >= 12001
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiHeight()I"
-                    //#else
-                    //$$ target = "Lnet/minecraft/client/util/Window;getScaledHeight()I"
-                    //#endif
-            ),
-            require = 0
-    )
-    private int tweakerMore_bossBarMaxEntry_skipVanillaCheck(int scaledHeight) {
-        if (TweakerMoreConfigs.BOSS_BAR_MAX_ENTRY.getIntegerValue() >= 0) {
-            scaledHeight = Integer.MAX_VALUE;
-        }
-        return scaledHeight;
-    }
+	@ModifyExpressionValue(
+			//#if MC >= 26.1
+			method = "extractRenderState",
+			//#else
+			//$$ method = "render",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 12001
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;guiHeight()I"
+					//#else
+					//$$ target = "Lcom/mojang/blaze3d/platform/Window;getGuiScaledHeight()I"
+					//#endif
+			),
+			require = 0
+	)
+	private int tweakerMore_bossBarMaxEntry_skipVanillaCheck(int scaledHeight)
+	{
+		if (TweakerMoreConfigs.BOSS_BAR_MAX_ENTRY.getIntegerValue() >= 0)
+		{
+			scaledHeight = Integer.MAX_VALUE;
+		}
+		return scaledHeight;
+	}
 }

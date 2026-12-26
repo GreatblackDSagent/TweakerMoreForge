@@ -36,54 +36,58 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.Consumer;
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "[1.16,)"))
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = ">=1.16"))
 @Mixin(KeyboardHandler.class)
-public abstract class KeyboardMixin {
-    @Shadow
-    @Final
-    private Minecraft minecraft;
+public abstract class KeyboardMixin
+{
+	@Shadow @Final private Minecraft minecraft;
 
-    //#if MC < 11600
-    @SuppressWarnings("MixinAnnotationTarget")
-    //#endif
-    @Inject(
-            method = "handleDebugKeys",
-            slice = @Slice(
-                    from = @At(
-                            value = "INVOKE",
-                            target = "Lnet/minecraft/client/KeyboardHandler;copyRecreateCommand(ZZ)V"
-                    )
-            ),
-            at = @At(
-                    //#if MC >= 11600
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z",
-                    ordinal = 0
-                    //#else
-                    // this mixin will not be applied due to @Restriction annotation
-                    // so just use a dummy target point here
-                    //$$ value = "HEAD"
-                    //#endif
-            ),
-            cancellable = true
-    )
-    private void legacyF3NLogic(CallbackInfoReturnable<Boolean> cir) {
-        if (TweakerMoreConfigs.LEGACY_F3_N_LOGIC.getBooleanValue()) {
-            assert this.minecraft.player != null;
+	//#if MC < 11600
+	//$$ @SuppressWarnings("MixinAnnotationTarget")
+	//#endif
+	@Inject(
+			method = "handleDebugKeys",
+			slice = @Slice(
+					from = @At(
+							value = "INVOKE",
+							target = "Lnet/minecraft/client/KeyboardHandler;copyRecreateCommand(ZZ)V"
+					)
+			),
+			at = @At(
+					//#if MC >= 11600
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z",
+					ordinal = 0
+					//#else
+					//$$ // this mixin will not be applied due to @Restriction annotation
+					//$$ // so just use a dummy target point here
+					//$$ value = "HEAD"
+					//#endif
+			),
+			cancellable = true
+	)
+	private void legacyF3NLogic(CallbackInfoReturnable<Boolean> cir)
+	{
+		if (TweakerMoreConfigs.LEGACY_F3_N_LOGIC.getBooleanValue())
+		{
+			assert this.minecraft.player != null;
 
-            Consumer<String> commandSender =
-                    //#if MC >= 11903
-                    this.minecraft.player.connection::sendCommand;
-            //#else
-            //$$ cmd -> this.minecraft.player.sendChatMessage("/" + cmd);
-            //#endif
+			Consumer<String> commandSender =
+					//#if MC >= 11903
+					this.minecraft.player.connection::sendCommand;
+					//#else
+					//$$ cmd -> this.minecraft.player.chat("/" + cmd);
+					//#endif
 
-            if (this.minecraft.player.isCreative()) {
-                commandSender.accept("gamemode spectator");
-            } else {
-                commandSender.accept("gamemode creative");
-            }
-            cir.setReturnValue(true);
-        }
-    }
+			if (this.minecraft.player.isCreative())
+			{
+				commandSender.accept("gamemode spectator");
+			}
+			else
+			{
+				commandSender.accept("gamemode creative");
+			}
+			cir.setReturnValue(true);
+		}
+	}
 }

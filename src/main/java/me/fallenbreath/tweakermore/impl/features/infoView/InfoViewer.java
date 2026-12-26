@@ -22,48 +22,53 @@ package me.fallenbreath.tweakermore.impl.features.infoView;
 
 import me.fallenbreath.tweakermore.impl.features.infoView.cache.RenderVisitorWorldView;
 import me.fallenbreath.tweakermore.impl.features.infoView.cache.ScanningCache;
-import me.fallenbreath.tweakermore.util.render.context.RenderContext;
+import me.fallenbreath.tweakermore.util.render.context.WorldRenderContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 
-public interface InfoViewer {
-    /**
-     * Enabling state check. Usually it's a config check
-     */
-    boolean isRenderEnabled();
+public interface InfoViewer
+{
+	/**
+	 * Enabling state check. Usually it's a config check
+	 */
+	boolean isRenderEnabled();
 
-    /**
-     * Scan and collect positions to be rendered
-     */
-    Map<BlockPos, Renderer> scanForRender(ScanningCache cache, Vec3 camPos, Vec3 camVec);
+	/**
+	 * Scan and collect positions to be rendered
+	 */
+	Map<BlockPos, Renderer> scanForRender(ScanningCache cache, Vec3 camPos, Vec3 camVec);
 
-    /**
-     * Target filtering: custom checks
-     *
-     * @param world The current world get from {@link fi.dy.masa.malilib.util.WorldUtils#getBestWorld}
-     * @param pos   The block pos the player looking at
-     */
-    boolean shouldRenderFor(RenderVisitorWorldView world, BlockPos pos);
+	/**
+	 * Target filtering: custom checks
+	 *
+	 * @param world    The current world get from {@link fi.dy.masa.malilib.util.WorldUtils#getBestWorld}
+	 * @param pos      The block pos the player looking at
+	 */
+	boolean shouldRenderFor(RenderVisitorWorldView world, BlockPos pos);
 
-    /**
-     * Return trues means it needs block entity data from the server
-     */
-    boolean requireBlockEntitySyncing(RenderVisitorWorldView world, BlockPos pos);
+	/**
+	 * Return trues means it needs block entity data from the server
+	 */
+	boolean requireBlockEntitySyncing(RenderVisitorWorldView world, BlockPos pos);
 
-    interface Renderer {
-        void render(RenderContext context, RenderVisitorWorldView world, BlockPos pos);
-    }
+	interface Renderer
+	{
+		void render(WorldRenderContext context, RenderVisitorWorldView world, BlockPos pos);
+	}
 
-    // ======== Lifecycle hooks ========
+	// ======== Lifecycle hooks ========
 
-    default void onInfoViewStart() {
-    }
+	default void onInfoViewStart()
+	{
+	}
 
-    default void onInfoViewEnd() {
-    }
+	default void onInfoViewEnd()
+	{
+	}
 
-    default void onClientTick() {
-    }
+	default void onClientTick()
+	{
+	}
 }

@@ -20,35 +20,53 @@
 
 package me.fallenbreath.tweakermore.util.render.context;
 
-import me.fallenbreath.tweakermore.util.render.matrix.JomlMatrixStack;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import me.fallenbreath.tweakermore.util.render.matrix.IMatrixStack;
+import org.joml.Matrix4f;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-//#endif
+public class WorldRenderContextImpl implements WorldRenderContext
+{
+	@NotNull
+	private final IMatrixStack matrixStack;
 
-//#if MC >= 12000
-//$$ import net.minecraft.client.gui.DrawContext;
-//$$ import org.jetbrains.annotations.Nullable;
-//#endif
+	public WorldRenderContextImpl(@NotNull IMatrixStack matrixStack)
+	{
+		this.matrixStack = matrixStack;
+	}
 
-// TODO: resolve those inelegant `getMatrixStack().asMcRaw()` spams
-public class WorldRenderContextImpl extends RenderContextImpl {
-    WorldRenderContextImpl(
-            //#if MC >= 12000
-            @Nullable GuiGraphicsExtractor drawContext,
-            //#endif
+	@NotNull
+	protected IMatrixStack getMatrixStack()
+	{
+		return this.matrixStack;
+	}
 
-            //#if MC >= 12006
-            JomlMatrixStack matrixStack
-            //#else
-            //$$ @NotNull McMatrixStack matrixStack
-            //#endif
-    ) {
-        super(
-                //#if MC >= 12000
-                drawContext,
-                //#endif
-                matrixStack
-        );
-    }
+	@Override
+	public void pushMatrix()
+	{
+		this.matrixStack.pushMatrix();
+	}
+
+	@Override
+	public void popMatrix()
+	{
+		this.matrixStack.popMatrix();
+	}
+
+	@Override
+	public void translate(double x, double y, double z)
+	{
+		this.matrixStack.translate(x, y, z);
+	}
+
+	@Override
+	public void scale(double x, double y, double z)
+	{
+		this.matrixStack.scale(x, y, z);
+	}
+
+	@Override
+	public void multMatrix(Matrix4f matrix4f)
+	{
+		this.matrixStack.mul(matrix4f);
+	}
 }

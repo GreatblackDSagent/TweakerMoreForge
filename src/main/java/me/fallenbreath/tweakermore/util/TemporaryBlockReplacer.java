@@ -21,42 +21,50 @@
 package me.fallenbreath.tweakermore.util;
 
 import com.google.common.collect.Lists;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
-public class TemporaryBlockReplacer {
-    private static final int SET_BLOCK_FLAGS = 16;  // no block/state/listener update
+public class TemporaryBlockReplacer
+{
+	private static final int SET_BLOCK_FLAGS = 16;  // no block/state/listener update
 
-    private final Level world;
-    private final List<BlockPos> blockPositions = Lists.newArrayList();
-    private final List<BlockState> targetStates = Lists.newArrayList();
-    private final List<BlockState> originStates = Lists.newArrayList();
+	private final Level world;
+	private final List<BlockPos> blockPositions = Lists.newArrayList();
+	private final List<BlockState> targetStates = Lists.newArrayList();
+	private final List<BlockState> originStates = Lists.newArrayList();
 
-    public TemporaryBlockReplacer(Level world) {
-        this.world = world;
-    }
+	public TemporaryBlockReplacer(Level world)
+	{
+		this.world = world;
+	}
 
-    public void add(BlockPos pos, BlockState blockState) {
-        this.blockPositions.add(pos);
-        this.targetStates.add(blockState);
-    }
+	public void add(BlockPos pos, BlockState blockState)
+	{
+		this.blockPositions.add(pos);
+		this.targetStates.add(blockState);
+	}
 
-    public void removeBlocks() {
-        this.originStates.clear();
-        for (BlockPos pos : this.blockPositions) {
-            this.originStates.add(this.world.getBlockState(pos));
-        }
-        for (int i = 0; i < this.blockPositions.size(); i++) {
-            this.world.setBlock(this.blockPositions.get(i), this.targetStates.get(i), SET_BLOCK_FLAGS);
-        }
-    }
+	public void removeBlocks()
+	{
+		this.originStates.clear();
+		for (BlockPos pos : this.blockPositions)
+		{
+			this.originStates.add(this.world.getBlockState(pos));
+		}
+		for (int i = 0; i < this.blockPositions.size(); i++)
+		{
+			this.world.setBlock(this.blockPositions.get(i), this.targetStates.get(i), SET_BLOCK_FLAGS);
+		}
+	}
 
-    public void restoreBlocks() {
-        for (int i = 0; i < this.blockPositions.size(); i++) {
-            this.world.setBlock(this.blockPositions.get(i), this.originStates.get(i), SET_BLOCK_FLAGS);
-        }
-    }
+	public void restoreBlocks()
+	{
+		for (int i = 0; i < this.blockPositions.size(); i++)
+		{
+			this.world.setBlock(this.blockPositions.get(i), this.originStates.get(i), SET_BLOCK_FLAGS);
+		}
+	}
 }

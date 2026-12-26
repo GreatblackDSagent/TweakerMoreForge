@@ -26,7 +26,6 @@ import me.fallenbreath.tweakermore.TweakerMoreMod;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -37,47 +36,57 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.UUID;
 
 //#if MC >= 12002
-//$$ import net.minecraft.client.util.SkinTextures;
+import net.minecraft.world.entity.player.PlayerSkin;
 //#endif
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "[1.19.3,)"))
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = ">=1.19.3"))
 @Mixin(DefaultPlayerSkin.class)
-public abstract class DefaultSkinHelperMixin {
-    @Shadow
-    @Final
-    //#if MC >= 12002
-    private static PlayerSkin[] DEFAULT_SKINS;
-    //#else
-    //$$ private static DefaultSkinHelper.Skin[] SKINS;
-    //#endif
+public abstract class DefaultSkinHelperMixin
+{
+	@Shadow @Final
+	//#if MC >= 12002
+	private static PlayerSkin[] DEFAULT_SKINS;
+	//#else
+	//$$ private static DefaultPlayerSkin.SkinType[] DEFAULT_SKINS;
+	//#endif
 
-    @Inject(
-            //#if MC >= 12002
-            method = "get(Ljava/util/UUID;)Lnet/minecraft/client/resources/PlayerSkin;",
-            //#else
-            //$$ method = "getSkin",
-            //#endif
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private static void steveAlexOnlyDefaultSkins_overrideAlgorithm(
-            UUID uuid,
-            //#if MC >= 12002
-            CallbackInfoReturnable<PlayerSkin> cir
-            //#else
-            //$$ CallbackInfoReturnable<DefaultSkinHelper.Skin> cir
-            //#endif
-    ) {
-        if (TweakerMoreConfigs.STEVE_ALEX_ONLY_DEFAULT_SKINS.getBooleanValue()) {
-            boolean shouldUseSlimModel = (uuid.hashCode() & 1) == 1;
-            String keyword = shouldUseSlimModel ? "/alex.png" : "/steve.png";
-            for (var skin : DEFAULT_SKINS) {
-                if (skin.texture().getPath().endsWith(keyword)) {
-                    cir.setReturnValue(skin);
-                    return;
-                }
-            }
-            TweakerMoreMod.LOGGER.warn("Cannot locate default skin with suffix {}", keyword);
-        }
-    }
+	@Inject(
+			//#if MC >= 12002
+			method = "get(Ljava/util/UUID;)Lnet/minecraft/world/entity/player/PlayerSkin;",
+			//#else
+			//$$ method = "getSkinType",
+			//#endif
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private static void steveAlexOnlyDefaultSkins_overrideAlgorithm(
+			UUID uuid,
+			//#if MC >= 12002
+			CallbackInfoReturnable<PlayerSkin> cir
+			//#else
+			//$$ CallbackInfoReturnable<DefaultPlayerSkin.SkinType> cir
+			//#endif
+	)
+	{
+		if (TweakerMoreConfigs.STEVE_ALEX_ONLY_DEFAULT_SKINS.getBooleanValue())
+		{
+			boolean shouldUseSlimModel = (uuid.hashCode() & 1) == 1;
+			String keyword = shouldUseSlimModel ? "/alex.png" : "/steve.png";
+			for (var skin : DEFAULT_SKINS)
+			{
+
+				//#if MC >= 1.21.9
+				var path = skin.body().texturePath().getPath();
+				//#else
+				//$$ var path = skin.texture().getPath();
+				//#endif
+				if (path.endsWith(keyword))
+				{
+					cir.setReturnValue(skin);
+					return;
+				}
+			}
+			TweakerMoreMod.LOGGER.warn("Cannot locate default skin with suffix {}", keyword);
+		}
+	}
 }

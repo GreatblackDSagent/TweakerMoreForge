@@ -30,56 +30,69 @@ import java.io.IOException;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-public class OverrideDefinition {
-    private final Supplier<OptifineExtraModelRenderStrategy> strategySupplier;
-    private byte @Nullable [] cfg;
-    private byte @Nullable [] model;
-    private byte @Nullable [] texture;
+public class OverrideDefinition
+{
+	private final Supplier<OptifineExtraModelRenderStrategy> strategySupplier;
+	private byte @Nullable [] cfg;
+	private byte @Nullable [] model;
+	private byte @Nullable [] texture;
 
-    private OverrideDefinition(Supplier<OptifineExtraModelRenderStrategy> strategySupplier) {
-        this.strategySupplier = strategySupplier;
-        this.cfg = null;
-        this.model = null;
-        this.texture = null;
-    }
+	private OverrideDefinition(Supplier<OptifineExtraModelRenderStrategy> strategySupplier)
+	{
+		this.strategySupplier = strategySupplier;
+		this.cfg = null;
+		this.model = null;
+		this.texture = null;
+	}
 
-    public static OverrideDefinition create(TweakerMoreConfigOptionList strategyOption) {
-        return new OverrideDefinition(() -> (OptifineExtraModelRenderStrategy) strategyOption.getOptionListValue());
-    }
+	public static OverrideDefinition create(TweakerMoreConfigOptionList strategyOption)
+	{
+		return new OverrideDefinition(() -> (OptifineExtraModelRenderStrategy) strategyOption.getOptionListValue());
+	}
 
-    private static Optional<byte[]> readResource(String resourcePath) {
-        try {
-            return Optional.ofNullable(FileUtils.readResourceFileAsBytes(resourcePath));
-        } catch (IOException e) {
-            TweakerMoreMod.LOGGER.error("Failed to read resource from {}: {}", resourcePath, e);
-        }
-        return Optional.empty();
-    }
+	private static Optional<byte[]> readResource(String resourcePath)
+	{
+		try
+		{
+			return Optional.ofNullable(FileUtils.readResourceFileAsBytes(resourcePath));
+		}
+		catch (IOException e)
+		{
+			TweakerMoreMod.LOGGER.error("Failed to read resource from {}: {}", resourcePath, e);
+		}
+		return Optional.empty();
+	}
 
-    public OverrideDefinition cfg(String cfgPath) {
-        readResource(cfgPath).ifPresent(b -> this.cfg = b);
-        return this;
-    }
+	public OverrideDefinition cfg(String cfgPath)
+	{
+		readResource(cfgPath).ifPresent(b -> this.cfg = b);
+		return this;
+	}
 
 
-    public OverrideDefinition model(String modelPath) {
-        readResource(modelPath).ifPresent(b -> this.model = b);
-        return this;
-    }
+	public OverrideDefinition model(String modelPath)
+	{
+		readResource(modelPath).ifPresent(b -> this.model = b);
+		return this;
+	}
 
-    public OverrideDefinition texture(String texturePngPath) {
-        readResource(texturePngPath).ifPresent(b -> this.texture = b);
-        return this;
-    }
+	public OverrideDefinition texture(String texturePngPath)
+	{
+		readResource(texturePngPath).ifPresent(b -> this.texture = b);
+		return this;
+	}
 
-    public OptifineExtraModelRenderStrategy getStrategy() {
-        return this.strategySupplier.get();
-    }
+	public OptifineExtraModelRenderStrategy getStrategy()
+	{
+		return this.strategySupplier.get();
+	}
 
-    public OverrideImpl getImpl() {
-        if (this.cfg == null) {
-            throw new RuntimeException("cfg unset");
-        }
-        return new OverrideImpl(this.cfg, this.model, this.texture);
-    }
+	public OverrideImpl getImpl()
+	{
+		if (this.cfg == null)
+		{
+			throw new RuntimeException("cfg unset");
+		}
+		return new OverrideImpl(this.cfg, this.model, this.texture);
+	}
 }

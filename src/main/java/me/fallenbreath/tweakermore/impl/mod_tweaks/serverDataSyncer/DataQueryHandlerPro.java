@@ -25,67 +25,82 @@ import me.fallenbreath.tweakermore.mixins.tweaks.mod_tweaks.serverDataSyncer.Dat
 import me.fallenbreath.tweakermore.util.collection.ExpiringMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQueryPacket;
 import net.minecraft.network.protocol.game.ServerboundEntityTagQueryPacket;
+import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
 
-public class DataQueryHandlerPro {
-    private final Map<Integer, Callback> callbacks = new ExpiringMap<>(Maps.newHashMap(), 30_000);
-    private int idCounter = 0;
+/**
+ * Reference: {@link net.minecraft.client.DebugQueryHandler}
+ * But stores multiple callbacks
+ */
+public class DataQueryHandlerPro
+{
+	private final Map<Integer, Callback> callbacks = new ExpiringMap<>(Maps.newHashMap(), 30_000);
+	private int idCounter = 0;
 
-    private static Optional<ClientPacketListener> getNetworkHandler() {
-        ClientPacketListener clientPacketListener = Minecraft.getInstance().getConnection();
-        return clientPacketListener != null ? Optional.of(clientPacketListener) : Optional.empty();
-    }
+	private static Optional<ClientPacketListener> getNetworkHandler()
+	{
+		return Optional.ofNullable(Minecraft.getInstance().getConnection());
+	}
 
-    public int generateTransactionId(ClientPacketListener networkHandler) {
-        DataQueryHandlerAccessor accessor = (DataQueryHandlerAccessor) networkHandler.getDebugQueryHandler();
-        int id = (accessor.getTransactionId() ^ 0x80000000) + this.idCounter;  // make sure it's far enough from vanilla's id
-        this.idCounter = (this.idCounter + 1) % (1 << 20);  // 10M concurrency is enough
-        return id;
-    }
+	public int generateTransactionId(ClientPacketListener networkHandler)
+	{
+		DataQueryHandlerAccessor accessor = (DataQueryHandlerAccessor)networkHandler.getDebugQueryHandler();
+		int id = (accessor.getExpectedTransactionId() ^ 0x80000000) + this.idCounter;  // make sure it's far enough from vanilla's id
+		this.idCounter = (this.idCounter + 1) % (1 << 20);  // 10M concurrency is enough
+		return id;
+	}
 
-    public boolean handleQueryResponse(int transactionId, @Nullable CompoundTag tag) {
-        Callback callback = this.callbacks.remove(transactionId);
-        if (callback != null) {
-            callback.accept(tag);
-            return true;
-        } else {
-            return false;
-        }
-    }
+	public boolean handleQueryResponse(int transactionId, @Nullable CompoundTag tag)
+	{
+		Callback callback = this.callbacks.remove(transactionId);
+		if (callback != null)
+		{
+			callback.accept(tag);
+			return true;
+		}
+		else
+		{
+			return false;
+		}
+	}
 
-    private int nextQuery(ClientPacketListener networkHandler, Callback callback) {
-        int transactionId = this.generateTransactionId(networkHandler);
-        this.callbacks.put(transactionId, callback);
-        return transactionId;
-    }
+	private int nextQuery(ClientPacketListener networkHandler, Callback callback)
+	{
+		int transactionId = this.generateTransactionId(networkHandler);
+		this.callbacks.put(transactionId, callback);
+		return transactionId;
+	}
 
-    public void clearCallbacks() {
-        this.callbacks.clear();
-    }
+	public void clearCallbacks()
+	{
+		this.callbacks.clear();
+	}
 
-    public void queryEntityNbt(int entityNetworkId, Callback callback) {
-        getNetworkHandler().ifPresent(networkHandler -> {
-            int id = this.nextQuery(networkHandler, callback);
-            networkHandler.send(new ServerboundEntityTagQueryPacket(id, entityNetworkId));
-        });
-    }
+	public void queryEntityNbt(int entityNetworkId, Callback callback)
+	{
+		getNetworkHandler().ifPresent(networkHandler -> {
+			int id = this.nextQuery(networkHandler, callback);
+			networkHandler.send(new ServerboundEntityTagQueryPacket(id, entityNetworkId));
+		});
+	}
 
-    public void queryBlockNbt(BlockPos pos, Callback callback) {
-        getNetworkHandler().ifPresent(networkHandler -> {
-            int id = this.nextQuery(networkHandler, callback);
-            networkHandler.send(new ServerboundBlockEntityTagQueryPacket(id, pos));
-        });
-    }
+	public void queryBlockNbt(BlockPos pos, Callback callback)
+	{
+		getNetworkHandler().ifPresent(networkHandler -> {
+			int id = this.nextQuery(networkHandler, callback);
+			networkHandler.send(new ServerboundBlockEntityTagQueryPacket(id, pos));
+		});
+	}
 
-    @FunctionalInterface
-    public interface Callback {
-        void accept(@Nullable CompoundTag nbt);
-    }
+	@FunctionalInterface
+	public interface Callback
+	{
+		void accept(@Nullable CompoundTag nbt);
+	}
 }

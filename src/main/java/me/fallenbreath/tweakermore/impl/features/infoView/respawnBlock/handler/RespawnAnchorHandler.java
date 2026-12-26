@@ -21,39 +21,62 @@
 package me.fallenbreath.tweakermore.impl.features.infoView.respawnBlock.handler;
 
 import me.fallenbreath.tweakermore.impl.features.infoView.cache.RenderVisitorWorldView;
+import me.fallenbreath.tweakermore.util.PositionUtils;
 import me.fallenbreath.tweakermore.util.TemporaryBlockReplacer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
-public class RespawnAnchorHandler extends AbstractBlockHandler {
-    public RespawnAnchorHandler(RenderVisitorWorldView world, BlockPos blockPos, BlockState blockState) {
-        super(world, blockPos, blockState);
-    }
+//#if MC >= 1.21.11
+import net.minecraft.world.attribute.EnvironmentAttributes;
+//#endif
 
-    @Override
-    public boolean isValid() {
-        // mc1.16+ only
-        return false;
-    }
+public class RespawnAnchorHandler extends AbstractBlockHandler
+{
+	public RespawnAnchorHandler(RenderVisitorWorldView world, BlockPos blockPos, BlockState blockState)
+	{
+		super(world, blockPos, blockState);
+	}
 
-    @Override
-    public Vec3 getExplosionCenter() {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public boolean isValid()
+	{
+		// ref: net.minecraft.world.level.block.RespawnAnchorBlock#use
+		if (this.blockState.getBlock() instanceof RespawnAnchorBlock)
+		{
+			// XXX: check if clientlevel works too since RespawnAnchorBlock.canSetSpawn uses serverlevel
+			//#if MC >= 1.21.11
+			return !this.world.getBestWorld().environmentAttributes().getValue(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, blockPos);
+			//#else
+			//$$ return !RespawnAnchorBlock.canSetSpawn(this.world.getBestWorld());
+			//#endif
+		}
+		return false;
+	}
 
-    @Override
-    public BlockPos getDeduplicationKey() {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public Vec3 getExplosionCenter()
+	{
+		return PositionUtils.centerOf(this.blockPos);
+	}
 
-    @Override
-    public void addBlocksToRemove(TemporaryBlockReplacer replacer) {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public BlockPos getDeduplicationKey()
+	{
+		return this.blockPos;
+	}
 
-    @Override
-    public float getExplosionPower() {
-        throw new UnsupportedOperationException();
-    }
+	@Override
+	public void addBlocksToRemove(TemporaryBlockReplacer replacer)
+	{
+		replacer.add(this.blockPos, Blocks.AIR.defaultBlockState());
+	}
+
+	@Override
+	public float getExplosionPower()
+	{
+		return 5.0F;
+	}
 }

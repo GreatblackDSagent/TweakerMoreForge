@@ -21,11 +21,13 @@
 package me.fallenbreath.tweakermore.util.mixin.testers;
 
 import me.fallenbreath.conditionalmixin.api.mixin.ConditionTester;
-import me.fallenbreath.tweakermore.util.PlatformUtils;
+import me.fallenbreath.tweakermore.util.FabricUtils;
 
-public class DevelopmentEnvironmentTester implements ConditionTester {
-    @Override
-    public boolean isSatisfied(String mixinClassName) {
-        return PlatformUtils.isDevelopmentEnvironment();
-    }
+public class DevelopmentEnvironmentTester implements ConditionTester
+{
+	@Override
+	public boolean isSatisfied(String mixinClassName)
+	{
+		return FabricUtils.isDevelopmentEnvironment();
+	}
 }

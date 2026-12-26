@@ -24,7 +24,7 @@ import com.google.common.collect.Sets;
 import fi.dy.masa.itemscroller.util.InventoryUtils;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.InfoUtils;
-import fi.dy.masa.malilib.util.ItemType;
+import fi.dy.masa.malilib.util.data.ItemType;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.config.options.TweakerMoreConfigBooleanHotkeyed;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -35,38 +35,45 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Set;
 
-public class ContainerItemPutBackProcessor implements IContainerProcessor {
-    @Override
-    public TweakerMoreConfigBooleanHotkeyed getConfig() {
-        return TweakerMoreConfigs.AUTO_PUT_BACK_EXISTED_ITEM;
-    }
+public class ContainerItemPutBackProcessor implements IContainerProcessor
+{
+	@Override
+	public TweakerMoreConfigBooleanHotkeyed getConfig()
+	{
+		return TweakerMoreConfigs.AUTO_PUT_BACK_EXISTED_ITEM;
+	}
 
-    @Override
-    public ProcessResult process(LocalPlayer player, AbstractContainerScreen<?> containerScreen, List<Slot> allSlots, List<Slot> playerInvSlots, List<Slot> containerInvSlots) {
-        Set<ItemType> inventoryItems = Sets.newHashSet();
-        for (Slot containerInvSlot : containerInvSlots) {
-            inventoryItems.add(new ItemType(containerInvSlot.getItem(), true, true));
-        }
+	@Override
+	public ProcessResult process(LocalPlayer player, AbstractContainerScreen<?> containerScreen, List<Slot> allSlots, List<Slot> playerInvSlots, List<Slot> containerInvSlots)
+	{
+		Set<ItemType> inventoryItems = Sets.newHashSet();
+		for (Slot containerInvSlot : containerInvSlots)
+		{
+			inventoryItems.add(new ItemType(containerInvSlot.getItem(), true, true));
+		}
 
-        int matchedCount = 0, movedCount = 0;
-        for (Slot playerInvSlot : playerInvSlots) {
-            ItemStack stack = playerInvSlot.getItem();
-            if (!stack.isEmpty() && inventoryItems.contains(new ItemType(stack, false, true))) {
-                matchedCount++;
-                InventoryUtils.shiftClickSlot(containerScreen, playerInvSlot.index);
-                if (!playerInvSlot.hasItem()) {
-                    movedCount++;
-                }
-            }
-        }
+		int matchedCount = 0, movedCount = 0;
+		for (Slot playerInvSlot : playerInvSlots)
+		{
+			ItemStack stack = playerInvSlot.getItem();
+			if (!stack.isEmpty() && inventoryItems.contains(new ItemType(stack, false, true)))
+			{
+				matchedCount++;
+				InventoryUtils.shiftClickSlot(containerScreen, playerInvSlot.index);
+				if (!playerInvSlot.hasItem())
+				{
+					movedCount++;
+				}
+			}
+		}
 
-        String color = matchedCount > 0 ? (movedCount == matchedCount ? GuiBase.TXT_GREEN : GuiBase.TXT_GOLD) : GuiBase.TXT_RED;
-        String percentage = String.format("%s%d/%d%s", color, movedCount, matchedCount, GuiBase.TXT_RST);
-        InfoUtils.printActionbarMessage(
-                "tweakermore.impl.autoPutBackExistedItem.result",
-                percentage, containerScreen.getTitle()
-        );
+		String color = matchedCount > 0 ? (movedCount == matchedCount ? GuiBase.TXT_GREEN : GuiBase.TXT_GOLD) : GuiBase.TXT_RED;
+		String percentage = String.format("%s%d/%d%s", color, movedCount, matchedCount, GuiBase.TXT_RST);
+		InfoUtils.printActionbarMessage(
+				"tweakermore.impl.autoPutBackExistedItem.result",
+				percentage, containerScreen.getTitle()
+		);
 
-        return ProcessResult.terminated();
-    }
+		return ProcessResult.terminated();
+	}
 }

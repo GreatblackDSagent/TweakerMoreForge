@@ -31,29 +31,32 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * The way to submit Runnable in { customskinloader.fake.FakeSkinManager#loadProfileTextures}
- * >=14.15-SNAPSHOT-350: {@code CustomSkinLoader.loadProfileTextures()}, static    <--------
- * >=14.14-SNAPSHOT-336 <14.15-SNAPSHOT-350: {@code CustomSkinLoader.loadProfileTextures()}
- * >14.11 <14.14-SNAPSHOT-336: {@code THREAD_POOL.execute()}
- * <=14.11: {@code THREAD_POOL.submit()}
+ * The way to submit Runnable in {@link customskinloader.fake.FakeSkinManager#loadProfileTextures}
+ *   >=14.15-SNAPSHOT-350: {@code CustomSkinLoader.loadProfileTextures()}, static    <--------
+ *   >=14.14-SNAPSHOT-336 <14.15-SNAPSHOT-350: {@code CustomSkinLoader.loadProfileTextures()}
+ *   >14.11 <14.14-SNAPSHOT-336: {@code THREAD_POOL.execute()}
+ *   <=14.11: {@code THREAD_POOL.submit()}
  */
-@Restriction(require = @Condition(value = ModIds.custom_skin_loader, versionPredicates = "[14.15-SNAPSHOT-350,)"))
+@Restriction(require = @Condition(value = ModIds.custom_skin_loader, versionPredicates = ">=14.15-SNAPSHOT-350"))
 @Pseudo
 @Mixin(targets = "customskinloader.fake.FakeSkinManager")
-public abstract class FakeSkinManagerMixin_Newer {
-    @SuppressWarnings("UnresolvedMixinReference")
-    @ModifyArg(
-            method = "loadProfileTextures",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcustomskinloader/CustomSkinLoader;loadProfileTextures(Ljava/lang/Runnable;)V"
-            ),
-            remap = false
-    )
-    private static Runnable playerSkinBlockingLoading_blockingProfileFetching(Runnable runnable) {
-        if (TweakerMoreConfigs.PLAYER_SKIN_BLOCKING_LOADING.getBooleanValue()) {
-            runnable = TaskSynchronizer.createSyncedTask(runnable);
-        }
-        return runnable;
-    }
+public abstract class FakeSkinManagerMixin_Newer
+{
+	@SuppressWarnings("UnresolvedMixinReference")
+	@ModifyArg(
+			method = "loadProfileTextures",
+			at = @At(
+					value = "INVOKE",
+					target = "Lcustomskinloader/CustomSkinLoader;loadProfileTextures(Ljava/lang/Runnable;)V"
+			),
+			remap = false
+	)
+	private static Runnable playerSkinBlockingLoading_blockingProfileFetching(Runnable runnable)
+	{
+		if (TweakerMoreConfigs.PLAYER_SKIN_BLOCKING_LOADING.getBooleanValue())
+		{
+			runnable = TaskSynchronizer.createSyncedTask(runnable);
+		}
+		return runnable;
+	}
 }

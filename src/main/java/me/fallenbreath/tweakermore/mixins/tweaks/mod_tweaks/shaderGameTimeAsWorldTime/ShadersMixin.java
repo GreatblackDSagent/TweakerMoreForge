@@ -37,35 +37,39 @@ import org.spongepowered.asm.mixin.injection.Slice;
 @Restriction(require = @Condition(ModIds.optifine))
 @Pseudo
 @Mixin(targets = "net.optifine.shaders.Shaders")
-public abstract class ShadersMixin {
-    @Group(min = 1, max = 1)
-    @ModifyArg(
-            method = {
-                    "useProgram",  // optifine < HD U G7 (1.16.4)
-                    "setProgramUniforms",  // optifine >= HD U G7 (1.16.4)
-            },
-            slice = @Slice(
-                    from = @At(
-                            value = "FIELD",
-                            target = "Lnet/optifine/shaders/Shaders;uniform_worldTime:Lnet/optifine/shaders/uniform/ShaderUniform1i;",
-                            remap = false
-                    )
-            ),
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/optifine/shaders/Shaders;setProgramUniform1i(Lnet/optifine/shaders/uniform/ShaderUniform1i;I)V",
-                    ordinal = 0,
-                    remap = false
-            ),
-            remap = false
-    )
-    private static int ofShaderGameTimeAsWorldTime(int worldTime) {
-        if (TweakerMoreConfigs.SHADER_GAME_TIME_AS_WORLD_TIME.getBooleanValue()) {
-            ClientLevel clientWorld = Minecraft.getInstance().level;
-            if (clientWorld != null) {
-                worldTime = (int) (clientWorld.getGameTime() % 24000L);
-            }
-        }
-        return worldTime;
-    }
+public abstract class ShadersMixin
+{
+	@Group(min = 1, max = 1)
+	@ModifyArg(
+			method = {
+					"useProgram",  // optifine < HD U G7 (1.16.4)
+					"setProgramUniforms",  // optifine >= HD U G7 (1.16.4)
+			},
+			slice = @Slice(
+					from = @At(
+							value = "FIELD",
+							target = "Lnet/optifine/shaders/Shaders;uniform_worldTime:Lnet/optifine/shaders/uniform/ShaderUniform1i;",
+							remap = false
+					)
+			),
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/optifine/shaders/Shaders;setProgramUniform1i(Lnet/optifine/shaders/uniform/ShaderUniform1i;I)V",
+					ordinal = 0,
+					remap = false
+			),
+			remap = false
+	)
+	private static int ofShaderGameTimeAsWorldTime(int worldTime)
+	{
+		if (TweakerMoreConfigs.SHADER_GAME_TIME_AS_WORLD_TIME.getBooleanValue())
+		{
+			ClientLevel clientWorld = Minecraft.getInstance().level;
+			if (clientWorld != null)
+			{
+				worldTime = (int)(clientWorld.getGameTime() % 24000L);
+			}
+		}
+		return worldTime;
+	}
 }

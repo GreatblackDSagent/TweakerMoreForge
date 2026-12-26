@@ -21,11 +21,11 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.fixChestMirroring;
 
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.Mirror;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,19 +34,21 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ChestBlock.class)
-public abstract class ChestBlockMixin {
-    @Shadow
-    @Final
-    public static EnumProperty<ChestType> TYPE;
+public abstract class ChestBlockMixin
+{
+	@Shadow @Final public static EnumProperty<ChestType> TYPE;
 
-    @Inject(method = "mirror", at = @At("RETURN"), cancellable = true)
-    private void fixChestMirroring(BlockState state, Mirror mirror, CallbackInfoReturnable<BlockState> cir) {
-        if (TweakerMoreConfigs.FIX_CHEST_MIRRORING.getBooleanValue()) {
-            ChestType chestType = state.getValue(TYPE);
-            if (mirror != Mirror.NONE && chestType != ChestType.SINGLE) {
-                // the chest type is always reverted when mirrored
-                cir.setReturnValue(cir.getReturnValue().setValue(TYPE, chestType.getOpposite()));
-            }
-        }
-    }
+	@Inject(method = "mirror", at = @At("RETURN"), cancellable = true)
+	private void fixChestMirroring(BlockState state, Mirror mirror, CallbackInfoReturnable<BlockState> cir)
+	{
+		if (TweakerMoreConfigs.FIX_CHEST_MIRRORING.getBooleanValue())
+		{
+			ChestType chestType = state.getValue(TYPE);
+			if (mirror != Mirror.NONE && chestType != ChestType.SINGLE)
+			{
+				// the chest type is always reverted when mirrored
+				cir.setReturnValue(cir.getReturnValue().setValue(TYPE, chestType.getOpposite()));
+			}
+		}
+	}
 }

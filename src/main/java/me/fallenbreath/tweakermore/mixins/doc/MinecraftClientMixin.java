@@ -20,27 +20,41 @@
 
 package me.fallenbreath.tweakermore.mixins.doc;
 
-import me.fallenbreath.tweakermore.util.doc.DocumentGenerator;
+import me.fallenbreath.tweakermore.event.TweakerMoreClientEvents;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 26.3
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//#endif
+
 @Mixin(Minecraft.class)
-public abstract class MinecraftClientMixin {
-    @Inject(
-            //#if MC >= 11600
-            method = "onGameLoadFinished",
-            //#elseif MC >= 11500
-            //$$ method = "method_24227",
-            //#else
-            //$$ method = "method_18504",
-            //#endif
-            at = @At("TAIL"),
-            remap = false
-    )
-    private void onClientInitFinished(CallbackInfo ci) {
-        DocumentGenerator.onClientInitFinished();
-    }
+public abstract class MinecraftClientMixin
+{
+	@Inject(
+			//#if MC >= 26.1
+			method = "lambda$new$6",
+			//#elseif MC >= 11600
+			//$$ method = "method_29338",
+			//#elseif MC >= 11500
+			//$$ method = "method_24227",
+			//#else
+			//$$ method = "method_18504",
+			//#endif
+			at = @At("TAIL"),
+			remap = false
+	)
+	private void onClientInitFinished(
+			//#if MC >= 26.3
+			CallbackInfoReturnable<?> cir
+			//#else
+			//$$ CallbackInfo ci
+			//#endif
+	)
+	{
+		TweakerMoreClientEvents.onClientInitFinished();
+	}
 }

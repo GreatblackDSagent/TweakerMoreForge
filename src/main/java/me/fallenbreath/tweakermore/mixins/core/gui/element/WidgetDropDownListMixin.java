@@ -25,37 +25,56 @@ import me.fallenbreath.tweakermore.gui.SelectorDropDownList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+
+//#if MC < 12111
+//$$ import org.spongepowered.asm.mixin.injection.ModifyArgs;
+//$$ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+//#endif
 
 @Mixin(WidgetDropDownList.class)
 public abstract class WidgetDropDownListMixin
 {
-	@SuppressWarnings({"ConstantConditions", "PointlessBitwiseExpression"})
-	@ModifyArgs(
-			method = "render",
-			at = @At(
-					value = "INVOKE",
-					target = "Lfi/dy/masa/malilib/render/RenderUtils;drawRect(IIIII)V",
-					remap = false
-			),
-			remap = false
-	)
-	private void selectorDropDownListMakeOpaque(Args args)
-	{
-		if ((WidgetDropDownList<?>)(Object)this instanceof SelectorDropDownList<?>)
-		{
-			// ensure background is opaque
-			int bgColor = args.get(4);
-			int a = (bgColor >> 24) & 0xFF;
-			bgColor = (0xFF << 24) | (a << 16) | (a << 8) | (a << 0);
-			args.set(4, bgColor);
-
-			// show left box border
-			args.set(0, (int)args.get(0) + 1);
-		}
-	}
+	//#if MC < 12111
+	//$$ @SuppressWarnings({"ConstantConditions", "PointlessBitwiseExpression", "PointlessArithmeticExpression"})
+	//$$ @ModifyArgs(
+	//$$ 		method = "render",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+					//#if MC >= 12106
+					//$$ target = "Lfi/dy/masa/malilib/render/RenderUtils;drawRect(Lnet/minecraft/client/gui/GuiGraphics;IIIII)V",
+					//$$ remap = true
+					//#elseif MC >= 12105
+					//$$ target = "Lfi/dy/masa/malilib/render/RenderUtils;drawRect(IIIIIZ)V",
+					//$$ remap = false
+					//#else
+					//$$ target = "Lfi/dy/masa/malilib/render/RenderUtils;drawRect(IIIII)V",
+					//$$ remap = false
+					//#endif
+	//$$ 		),
+	//$$ 		remap = false
+	//$$ )
+	//$$ private void selectorDropDownListMakeOpaque(Args args)
+	//$$ {
+	//$$ 	if ((WidgetDropDownList<?>)(Object)this instanceof SelectorDropDownList<?>)
+	//$$ 	{
+			//#if MC >= 12106
+			//$$ final int baseIdx = 1;  // the 1st drawContext param
+			//#else
+			//$$ final int baseIdx = 0;
+			//#endif
+	//$$
+	//$$ 		// ensure background is opaque
+	//$$ 		int bgColor = args.get(baseIdx + 4);
+	//$$ 		int a = (bgColor >> 24) & 0xFF;
+	//$$ 		bgColor = (0xFF << 24) | (a << 16) | (a << 8) | (a << 0);
+	//$$ 		args.set(baseIdx + 4, bgColor);
+	//$$
+	//$$ 		// show left box border
+	//$$ 		args.set(baseIdx + 0, (int)args.get(baseIdx + 0) + 1);
+	//$$ 	}
+	//$$ }
+	//#endif
 
 	@SuppressWarnings("ConstantConditions")
 	@Inject(

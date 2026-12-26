@@ -23,47 +23,54 @@ package me.fallenbreath.tweakermore.impl.mod_tweaks.mlShulkerBoxPreviewSupportEn
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.mixins.tweaks.mod_tweaks.mlShulkerBoxPreviewSupportEnderChest.BasicInventoryAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.NonNullList;
 
 import java.util.Optional;
 
-public class EnderChestItemFetcher {
-    public static boolean enableFor(ItemStack itemStack) {
-        return TweakerMoreConfigs.ML_SHULKER_BOX_PREVIEW_SUPPORT_ENDER_CHEST.getBooleanValue() && itemStack.getItem() == Items.ENDER_CHEST;
-    }
+public class EnderChestItemFetcher
+{
+	public static boolean enableFor(ItemStack itemStack)
+	{
+		return TweakerMoreConfigs.ML_SHULKER_BOX_PREVIEW_SUPPORT_ENDER_CHEST.getBooleanValue() && itemStack.getItem() == Items.ENDER_CHEST;
+	}
 
-    // make a copy to ensure the original list is unchanged
-    public static NonNullList<ItemStack> makeCopy(NonNullList<ItemStack> items) {
-        NonNullList<ItemStack> copied = NonNullList.create();
-        items.forEach(itemStack -> copied.add(itemStack.copy()));
-        return copied;
-    }
+	// make a copy to ensure the original list is unchanged
+	public static NonNullList<ItemStack> makeCopy(NonNullList<ItemStack> items)
+	{
+		NonNullList<ItemStack> copied = NonNullList.create();
+		items.forEach(itemStack -> copied.add(itemStack.copy()));
+		return copied;
+	}
 
-    public static Optional<NonNullList<ItemStack>> fetch() {
-        Minecraft mc = Minecraft.getInstance();
-        Player player = mc.player;
-        if (player == null) {
-            return Optional.empty();
-        }
+	public static Optional<NonNullList<ItemStack>> fetch()
+	{
+		Minecraft mc = Minecraft.getInstance();
+		Player player = mc.player;
+		if (player == null)
+		{
+			return Optional.empty();
+		}
 
-        if (mc.getSingleplayerServer() != null) {
-            // single player
-            Player serverPlayer = mc.getSingleplayerServer().getPlayerList().getPlayer(player.getUUID());
-            return Optional.ofNullable(serverPlayer)
-                    .map(p -> ((BasicInventoryAccessor) p.getEnderChestInventory()).getItemList())
-                    .map(EnderChestItemFetcher::makeCopy);
-        }
+		if (mc.getSingleplayerServer() != null)
+		{
+			// single player
+			Player serverPlayer = mc.getSingleplayerServer().getPlayerList().getPlayer(player.getUUID());
+			return Optional.ofNullable(serverPlayer)
+					.map(p -> ((BasicInventoryAccessor)p.getEnderChestInventory()).getStackList())
+					.map(EnderChestItemFetcher::makeCopy);
+		}
 
-        // try fetch
-        return getEntityData(player).map(EnderChestItemFetcher::makeCopy);
-    }
+		// try fetch
+		return getEntityData(player).map(EnderChestItemFetcher::makeCopy);
+	}
 
-    // do hacks here
-    // return empty: nope; not-empty: fetching / fetched
-    private static Optional<NonNullList<ItemStack>> getEntityData(Player player) {
-        return Optional.empty();
-    }
+	// do hacks here
+	// return empty: nope; not-empty: fetching / fetched
+	private static Optional<NonNullList<ItemStack>> getEntityData(Player player)
+	{
+		return Optional.empty();
+	}
 }

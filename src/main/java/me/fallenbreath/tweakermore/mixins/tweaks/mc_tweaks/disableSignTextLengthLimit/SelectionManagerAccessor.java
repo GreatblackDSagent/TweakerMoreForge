@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2023  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -25,18 +25,13 @@ import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.util.ModIds;
 import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
-//#endif
 
-@Restriction(conflict = @Condition(value = ModIds.caxton, versionPredicates = "(, 0.3.0-beta.2)"))
+/**
+ * mc >= 1.16: subproject 1.16.5                 <--------
+ * mc <  1.16: subproject 1.15.2 (main project)
+ */
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "<1.16"))
 @Mixin(DummyClass.class)
-public interface SelectionManagerAccessor {
-/*	// un-used since mc 1.16
-	//#if MC < 11600
-	@Accessor(
-			//#if MC < 11500
-			//$$ "field_16455"
-			//#endif
-	)
-	int getMaxLength();
-	//#endif*/
+public interface SelectionManagerAccessor
+{
 }

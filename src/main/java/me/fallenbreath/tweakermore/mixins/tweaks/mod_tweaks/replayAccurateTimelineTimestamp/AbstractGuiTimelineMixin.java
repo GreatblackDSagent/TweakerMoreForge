@@ -36,11 +36,14 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 @Restriction(require = @Condition(ModIds.replay_mod))
 @Pseudo
 @Mixin(targets = "com.replaymod.lib.de.johni0702.minecraft.gui.element.advanced.AbstractGuiTimeline")
-public abstract class AbstractGuiTimelineMixin {
-    @Inject(method = "getTooltipText", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD, cancellable = true, remap = false)
-    private void replayFlySpeedLimit(@Coerce Object renderInfo, CallbackInfoReturnable<String> cir, int ms, int s, int m) {
-        if (TweakerMoreConfigs.REPLAY_ACCURATE_TIMELINE_TIMESTAMP.getBooleanValue()) {
-            cir.setReturnValue(String.format("%s:%03d", cir.getReturnValue(), ms % 1000));
-        }
-    }
+public abstract class AbstractGuiTimelineMixin
+{
+	@Inject(method = "getTooltipText", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD, cancellable = true, remap = false)
+	private void replayFlySpeedLimit(@Coerce Object renderInfo, CallbackInfoReturnable<String> cir, int ms, int s, int m)
+	{
+		if (TweakerMoreConfigs.REPLAY_ACCURATE_TIMELINE_TIMESTAMP.getBooleanValue())
+		{
+			cir.setReturnValue(String.format("%s:%03d", cir.getReturnValue(), ms % 1000));
+		}
+	}
 }

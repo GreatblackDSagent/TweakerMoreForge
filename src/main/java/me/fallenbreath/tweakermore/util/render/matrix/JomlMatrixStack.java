@@ -1,4 +1,3 @@
-
 /*
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
@@ -21,44 +20,50 @@
 
 package me.fallenbreath.tweakermore.util.render.matrix;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
-public class JomlMatrixStack implements IMatrixStack {
-    private final Matrix4fStack matrixStack;
+public class JomlMatrixStack implements IMatrixStack
+{
+	private final Matrix4fStack matrixStack;
 
-    public JomlMatrixStack(Matrix4fStack matrixStack) {
-        this.matrixStack = matrixStack;
-    }
+	public JomlMatrixStack(Matrix4fStack matrixStack)
+	{
+		this.matrixStack = matrixStack;
+	}
 
-    @Override
-    public PoseStack asMcRaw() {
-        throw new RuntimeException("JomlMatrixStack does not support asMcRaw()");
-    }
+	public Matrix4fStack getRaw()
+	{
+		return this.matrixStack;
+	}
 
-    @Override
-    public void pushMatrix() {
-        this.matrixStack.pushMatrix();
-    }
+	@Override
+	public void pushMatrix()
+	{
+		this.matrixStack.pushMatrix();
+	}
 
-    @Override
-    public void popMatrix() {
-        this.matrixStack.popMatrix();
-    }
+	@Override
+	public void popMatrix()
+	{
+		this.matrixStack.popMatrix();
+	}
 
-    @Override
-    public void translate(double x, double y, double z) {
-        this.matrixStack.translate((float) x, (float) y, (float) z);
-    }
+	@Override
+	public void translate(double x, double y, double z)
+	{
+		this.matrixStack.translate((float)x, (float)y, (float)z);
+	}
 
-    @Override
-    public void scale(double x, double y, double z) {
-        this.matrixStack.scale((float) x, (float) y, (float) z);
-    }
+	@Override
+	public void scale(double x, double y, double z)
+	{
+		this.matrixStack.scale((float)x, (float)y, (float)z);
+	}
 
-    @Override
-    public void mul(Matrix4f matrix4f) {
-        this.matrixStack.mul(matrix4f);
-    }
+	@Override
+	public void mul(Matrix4f matrix4f)
+	{
+		this.matrixStack.mul(matrix4f);
+	}
 }

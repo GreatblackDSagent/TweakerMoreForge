@@ -23,29 +23,62 @@ package me.fallenbreath.tweakermore.util.compat.tweakeroo;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import fi.dy.masa.tweakeroo.config.Configs;
 import fi.dy.masa.tweakeroo.util.CameraEntity;
+import me.fallenbreath.tweakermore.util.FabricUtils;
+import me.fallenbreath.tweakermore.util.ModIds;
 import me.fallenbreath.tweakermore.util.ReflectionUtils;
 import net.minecraft.client.player.LocalPlayer;
 import org.jetbrains.annotations.Nullable;
 
-public class TweakerooAccess {
-    @Nullable
-    public static LocalPlayer getFreecamEntity() {
-        return CameraEntity.getCamera();
-    }
+public class TweakerooAccess
+{
+	public static final boolean TWEAKEROO_LOADED = FabricUtils.isModLoaded(ModIds.tweakeroo);
 
-    // for 1.21+ tweakeroo,
-    // CARPET_ACCURATE_PLACEMENT_PROTOCOL changed to ACCURATE_PLACEMENT_PROTOCOL
-    public static boolean getAccuratePlacementProtocolValue() {
-        Class<?> genericClass = Configs.Generic.class;
-        ReflectionUtils.ValueWrapper<ConfigBoolean> newAccField = ReflectionUtils.getStaticField(genericClass, "ACCURATE_PLACEMENT_PROTOCOL");
-        if (newAccField.isPresent()) {
-            return newAccField.get().getBooleanValue();
-        }
-        ReflectionUtils.ValueWrapper<ConfigBoolean> oldAccField = ReflectionUtils.getStaticField(genericClass, "CARPET_ACCURATE_PLACEMENT_PROTOCOL");
-        if (oldAccField.isPresent()) {
-            return oldAccField.get().getBooleanValue();
-        }
+	@Nullable
+	public static LocalPlayer getFreecamEntity()
+	{
+		if (TWEAKEROO_LOADED)
+		{
+			return Access.getFreecamEntity();
+		}
+		return null;
+	}
 
-        return false;
-    }
+	// for 1.21+ tweakeroo,
+	// CARPET_ACCURATE_PLACEMENT_PROTOCOL changed to ACCURATE_PLACEMENT_PROTOCOL
+	public static boolean getAccuratePlacementProtocolValue()
+	{
+		if (TWEAKEROO_LOADED)
+		{
+			return Access.getAccuratePlacementProtocolValue();
+		}
+		return false;
+	}
+
+	private static class Access
+	{
+		@Nullable
+		public static LocalPlayer getFreecamEntity()
+		{
+			return CameraEntity.getCamera();
+		}
+
+		// for 1.21+ tweakeroo,
+		// CARPET_ACCURATE_PLACEMENT_PROTOCOL changed to ACCURATE_PLACEMENT_PROTOCOL
+		public static boolean getAccuratePlacementProtocolValue()
+		{
+			Class<?> genericClass = Configs.Generic.class;
+			ReflectionUtils.ValueWrapper<ConfigBoolean> newAccField = ReflectionUtils.getStaticField(genericClass, "ACCURATE_PLACEMENT_PROTOCOL");
+			if (newAccField.isPresent())
+			{
+				return newAccField.get().getBooleanValue();
+			}
+			ReflectionUtils.ValueWrapper<ConfigBoolean> oldAccField = ReflectionUtils.getStaticField(genericClass, "CARPET_ACCURATE_PLACEMENT_PROTOCOL");
+			if (oldAccField.isPresent())
+			{
+				return oldAccField.get().getBooleanValue();
+			}
+
+			return false;
+		}
+	}
 }

@@ -27,20 +27,23 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(CommandHistory.class)
-public abstract class CommandHistoryManagerMixin {
-    @ModifyExpressionValue(
-            method = "addCommand",
-            at = @At(
-                    value = "CONSTANT",
-                    args = "intValue=50"
-            ),
-            // in case some other mod use @ModifyConstant
-            require = 0
-    )
-    private int commandHistoryLimit_modify(int limit) {
-        if (TweakerMoreConfigs.COMMAND_HISTORY_LIMIT.isModified()) {
-            limit = TweakerMoreConfigs.COMMAND_HISTORY_LIMIT.getIntegerValue();
-        }
-        return limit;
-    }
+public abstract class CommandHistoryManagerMixin
+{
+	@ModifyExpressionValue(
+			method = "addCommand",
+			at = @At(
+					value = "CONSTANT",
+					args = "intValue=50"
+			),
+			// in case some other mod use @ModifyConstant
+			require = 0
+	)
+	private int commandHistoryLimit_modify(int limit)
+	{
+		if (TweakerMoreConfigs.COMMAND_HISTORY_LIMIT.isModified())
+		{
+			limit = TweakerMoreConfigs.COMMAND_HISTORY_LIMIT.getIntegerValue();
+		}
+		return limit;
+	}
 }

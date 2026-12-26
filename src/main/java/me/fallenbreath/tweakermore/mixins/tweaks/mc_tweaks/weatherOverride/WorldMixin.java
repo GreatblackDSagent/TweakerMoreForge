@@ -34,29 +34,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.function.Function;
 
 @Mixin(Level.class)
-public abstract class WorldMixin {
-    @Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
-    private void weatherOverride_overrideRain(CallbackInfoReturnable<Float> cir) {
-        this.weatherOverride_common(cir, WeatherOverrideValue::getRainGradient);
-    }
+public abstract class WorldMixin
+{
+	@Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
+	private void weatherOverride_overrideRain(CallbackInfoReturnable<Float> cir)
+	{
+		this.weatherOverride_common(cir, WeatherOverrideValue::getRainGradient);
+	}
 
-    @Inject(method = "getThunderLevel", at = @At("HEAD"), cancellable = true)
-    private void weatherOverride_overrideThunder(CallbackInfoReturnable<Float> cir) {
-        this.weatherOverride_common(cir, WeatherOverrideValue::getThunderGradient);
-    }
+	@Inject(method = "getThunderLevel", at = @At("HEAD"), cancellable = true)
+	private void weatherOverride_overrideThunder(CallbackInfoReturnable<Float> cir)
+	{
+		this.weatherOverride_common(cir, WeatherOverrideValue::getThunderGradient);
+	}
 
-    @Unique
-    private void weatherOverride_common(CallbackInfoReturnable<Float> cir, Function<WeatherOverrideValue, Float> overrider) {
-        if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue()) {
-            if (WeatherOverrideHelper.disableOverride.get()) {
-                return;
-            }
+	@Unique
+	private void weatherOverride_common(CallbackInfoReturnable<Float> cir, Function<WeatherOverrideValue, Float> overrider)
+	{
+		if (TweakerMoreConfigs.WEATHER_OVERRIDE.getBooleanValue())
+		{
+			if (WeatherOverrideHelper.disableOverride.get())
+			{
+				return;
+			}
 
-            Level self = (Level) (Object) this;
-            if (self instanceof ClientLevel) {
-                WeatherOverrideValue value = (WeatherOverrideValue) TweakerMoreConfigs.WEATHER_OVERRIDE_VALUE.getOptionListValue();
-                cir.setReturnValue(overrider.apply(value));
-            }
-        }
-    }
+			Level self = (Level)(Object)this;
+			if (self instanceof ClientLevel)
+			{
+				WeatherOverrideValue value = (WeatherOverrideValue) TweakerMoreConfigs.WEATHER_OVERRIDE_VALUE.getOptionListValue();
+				cir.setReturnValue(overrider.apply(value));
+			}
+		}
+	}
 }

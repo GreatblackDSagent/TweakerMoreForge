@@ -36,25 +36,26 @@ import java.util.concurrent.CompletableFuture;
  * So don't apply mixin when that mod is loaded
  * <p>
  * Versions:
- * mc1.19.3 ~ mc1.20.1: subproject 1.15.2 (main project)
- * >= mc1.20.2        : subproject 1.20.2        <--------
+ *   mc1.19.3 ~ mc1.20.1: subproject 1.15.2 (main project)
+ *   >= mc1.20.2        : subproject 1.20.2        <--------
  */
 @Restriction(conflict = @Condition(ModIds.custom_skin_loader))
-@Mixin(targets = "net/minecraft/client/resources/SkinManager$1")
-// the CacheLoader subclass in PlayerSkinProvider's constructor
-public abstract class PlayerSkinProviderMixin {
-    @ModifyExpressionValue(
-            method = "load(Lnet/minecraft/client/resources/SkinManager$CacheKey;)Ljava/util/concurrent/CompletableFuture;",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"
-            )
-    )
-
-    private CompletableFuture<?> playerSkinBlockingLoading_blockingProfileFetching(CompletableFuture<?> completableFuture) {
-        if (TweakerMoreConfigs.PLAYER_SKIN_BLOCKING_LOADING.getBooleanValue()) {
-            completableFuture = TaskSynchronizer.createSyncedFuture(completableFuture);
-        }
-        return completableFuture;
-    }
+@Mixin(targets = "net.minecraft.client.resources.SkinManager$1")  // the CacheLoader subclass in PlayerSkinProvider's constructor
+public abstract class PlayerSkinProviderMixin
+{
+	@ModifyExpressionValue(
+			method = "load(Lnet/minecraft/client/resources/SkinManager$CacheKey;)Ljava/util/concurrent/CompletableFuture;",
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"
+			)
+	)
+	private CompletableFuture<?> playerSkinBlockingLoading_blockingProfileFetching(CompletableFuture<?> completableFuture)
+	{
+		if (TweakerMoreConfigs.PLAYER_SKIN_BLOCKING_LOADING.getBooleanValue())
+		{
+			completableFuture = TaskSynchronizer.createSyncedFuture(completableFuture);
+		}
+		return completableFuture;
+	}
 }

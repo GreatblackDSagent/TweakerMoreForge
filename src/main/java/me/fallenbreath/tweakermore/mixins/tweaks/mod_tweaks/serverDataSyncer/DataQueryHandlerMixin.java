@@ -30,13 +30,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(DebugQueryHandler.class)
-public abstract class DataQueryHandlerMixin {
-    @Inject(method = "handleResponse", at = @At("HEAD"), cancellable = true)
-    private void handle(int transactionId, CompoundTag tag, CallbackInfoReturnable<Boolean> cir) {
-        if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue()) {
-            if (ServerDataSyncer.getInstance().getQueryHandler().handleQueryResponse(transactionId, tag)) {
-                cir.setReturnValue(true);
-            }
-        }
-    }
+public abstract class DataQueryHandlerMixin
+{
+	@Inject(method = "handleResponse", at = @At("HEAD"), cancellable = true)
+	private void handle(int transactionId, CompoundTag tag, CallbackInfoReturnable<Boolean> cir)
+	{
+		if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue())
+		{
+			if (ServerDataSyncer.getInstance().getQueryHandler().handleQueryResponse(transactionId, tag))
+			{
+				cir.setReturnValue(true);
+			}
+		}
+	}
 }

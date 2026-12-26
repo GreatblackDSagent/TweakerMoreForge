@@ -22,55 +22,79 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.disableInventoryScre
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//#if MC >= 26.4
+import net.minecraft.world.entity.Entity;
+//#else
+//$$ import net.minecraft.world.entity.LivingEntity;
+//#endif
+
+//#if MC >= 1.21.11
+import net.minecraft.client.gui.screens.inventory.AbstractMountInventoryScreen;
+//#else
+//$$ import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
+//#endif
+
 //#if MC >= 12000
-//$$ import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#elseif MC >= 11904
-//$$ import net.minecraft.client.util.math.MatrixStack;
+//$$ import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
 
 @Mixin(value = {
-        InventoryScreen.class,
-        CreativeModeInventoryScreen.class,
-        HorseInventoryScreen.class,
+		InventoryScreen.class,
+		CreativeModeInventoryScreen.class,
+		//#if MC >= 1.21.11
+		AbstractMountInventoryScreen.class,
+		//#else
+		//$$ HorseInventoryScreen.class,
+		//#endif
 })
-public abstract class InventoryScreenMixin {
-    @WrapWithCondition(
-            method = "renderBg",
-            at = @At(
-                    value = "INVOKE",
-                    //#if MC >= 12002
-                    target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"
-                    //#elseif MC >= 12000
-                    //$$ target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/DrawContext;IIIFFLnet/minecraft/entity/LivingEntity;)V"
-                    //#elseif MC >= 11904
-                    //$$ target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/util/math/MatrixStack;IIIFFLnet/minecraft/entity/LivingEntity;)V"
-                    //#else
-                    //$$ target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(IIIFFLnet/minecraft/entity/LivingEntity;)V"
-                    //#endif
-            )
-    )
-    private static boolean disableInventoryScreenPlayerModelRendering_cancel(
-            //#if MC >= 12000
-            GuiGraphicsExtractor context,
-            //#elseif MC >= 11904
-            //$$ MatrixStack matrixStack,
-            //#endif
+public abstract class InventoryScreenMixin
+{
+	@WrapWithCondition(
+			//#if MC >= 26.1
+			method = "extractBackground",
+			//#else
+			//$$ method = "renderBg",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 26.4
+					target = "Lnet/minecraft/client/gui/screens/social/EntityPortraitWidget;extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFFLnet/minecraft/world/entity/Entity;)V"
+					//#elseif MC >= 26.1
+					//$$ target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"
+					//#elseif MC >= 12002
+					//$$ target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"
+					//#elseif MC >= 12000
+					//$$ target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/world/entity/LivingEntity;)V"
+					//#elseif MC >= 11904
+					//$$ target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lcom/mojang/blaze3d/vertex/PoseStack;IIIFFLnet/minecraft/world/entity/LivingEntity;)V"
+					//#else
+					//$$ target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventory(IIIFFLnet/minecraft/world/entity/LivingEntity;)V"
+					//#endif
+			)
+	)
+	private static boolean disableInventoryScreenPlayerModelRendering_cancel(
+			//#if MC >= 12000
+			GuiGraphicsExtractor context,
+			//#elseif MC >= 11904
+			//$$ PoseStack matrixStack,
+			//#endif
 
-            //#if MC >= 12002
-            int x1, int y1, int x2, int y2, int size, float f,
-            //#else
-            //$$ int x, int y, int size,
-            //#endif
-            float mouseX, float mouseY, LivingEntity entity
-    ) {
-        return !TweakerMoreConfigs.DISABLE_INVENTORY_SCREEN_PLAYER_MODEL_RENDERING.getBooleanValue();
-    }
+			//#if MC >= 26.4
+			int x1, int y1, int x2, int y2, float size, float offsetY, Entity entity
+			//#elseif MC >= 12002
+			//$$ int x1, int y1, int x2, int y2, int size, float f, float mouseX, float mouseY, LivingEntity entity
+			//#else
+			//$$ int x, int y, int size, float mouseX, float mouseY, LivingEntity entity
+			//#endif
+	)
+	{
+		return !TweakerMoreConfigs.DISABLE_INVENTORY_SCREEN_PLAYER_MODEL_RENDERING.getBooleanValue();
+	}
 }

@@ -22,24 +22,28 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.movingPistonBlockSel
 
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.movingPistonBlockSelectable.MovingPistonBlockSelectableHelper;
-import net.minecraft.world.level.block.piston.PistonHeadBlock;
-import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.block.piston.MovingPistonBlock;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(PistonHeadBlock.class)
-public abstract class PistonExtensionBlockMixin {
-    @Inject(method = "getShape", at = @At("HEAD"), cancellable = true)
-    private void movingPistonBlockSelectable_modifyOutlineShapeToFullCube(CallbackInfoReturnable<VoxelShape> cir) {
-        // Add a check to avoid the TweakerMoreConfigs class being loaded too early (e.g. at Blocks.<clinit>)
-        // since TweakerMoreConfigs.<clinit> might require accessing Minecraft.getInstance()
-        if (MovingPistonBlockSelectableHelper.enabled) {
-            if (TweakerMoreConfigs.MOVING_PISTON_BLOCK_SELECTABLE.getBooleanValue() && MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.get()) {
-                cir.setReturnValue(Shapes.block());
-            }
-        }
-    }
+@Mixin(MovingPistonBlock.class)
+public abstract class PistonExtensionBlockMixin
+{
+	@Inject(method = "getShape", at = @At("HEAD"), cancellable = true)
+	private void movingPistonBlockSelectable_modifyOutlineShapeToFullCube(CallbackInfoReturnable<VoxelShape> cir)
+	{
+		// Add a check to avoid the TweakerMoreConfigs class being loaded too early (e.g. at Blocks.<clinit>)
+		// since TweakerMoreConfigs.<clinit> might require accessing MinecraftClient.getInstance()
+		if (MovingPistonBlockSelectableHelper.enabled)
+		{
+			if (TweakerMoreConfigs.MOVING_PISTON_BLOCK_SELECTABLE.getBooleanValue() && MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.get())
+			{
+				cir.setReturnValue(Shapes.block());
+			}
+		}
+	}
 }

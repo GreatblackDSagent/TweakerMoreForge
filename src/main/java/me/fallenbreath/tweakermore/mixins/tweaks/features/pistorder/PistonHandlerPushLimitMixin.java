@@ -30,22 +30,25 @@ import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Restriction(conflict = @Condition(value = ModIds.pistorder, versionPredicates = "(, 1.6.0]"))
+@Restriction(conflict = @Condition(value = ModIds.pistorder, versionPredicates = "<=1.6.0"))
 @Mixin(PistonStructureResolver.class)
-public abstract class PistonHandlerPushLimitMixin {
-    @ModifyExpressionValue(
-            method = "addBlockLine",
-            at = @At(
-                    value = "CONSTANT",
-                    args = "intValue=12"
-            ),
-            require = 3,
-            allow = 3
-    )
-    private int tkmPistorder_modifyPushLimitPistorderMod(int value) {
-        if (PistorderRenderer.getInstance().isEnabled()) {
-            value = PushLimitManager.getInstance().getPushLimit();
-        }
-        return value;
-    }
+public abstract class PistonHandlerPushLimitMixin
+{
+	@ModifyExpressionValue(
+			method = "addBlockLine",
+			at = @At(
+					value = "CONSTANT",
+					args = "intValue=12"
+			),
+			require = 3,
+			allow = 3
+	)
+	private int tkmPistorder_modifyPushLimitPistorderMod(int value)
+	{
+		if (PistorderRenderer.getInstance().isEnabled())
+		{
+			value = PushLimitManager.getInstance().getPushLimit();
+		}
+		return value;
+	}
 }

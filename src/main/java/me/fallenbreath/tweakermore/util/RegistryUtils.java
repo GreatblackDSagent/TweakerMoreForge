@@ -20,16 +20,19 @@
 
 package me.fallenbreath.tweakermore.util;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.BuiltInRegistries;
 
-public class RegistryUtils {
-    public static String getItemId(Item item) {
-        return String.valueOf(BuiltInRegistries.ITEM.getId(item));
-    }
+public class RegistryUtils
+{
+	public static String getItemId(Item item)
+	{
+		return BuiltInRegistries.ITEM.getKey(item).toString();
+	}
 
-    public static String getBlockId(Block block) {
-        return String.valueOf(BuiltInRegistries.BLOCK.getId(block));
-    }
+	public static String getBlockId(Block block)
+	{
+		return BuiltInRegistries.BLOCK.getKey(block).toString();
+	}
 }

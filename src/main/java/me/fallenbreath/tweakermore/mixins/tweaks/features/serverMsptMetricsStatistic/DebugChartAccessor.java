@@ -1,4 +1,3 @@
-
 /*
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
@@ -25,31 +24,34 @@ import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.util.ModIds;
 import net.minecraft.client.gui.components.debugchart.AbstractDebugChart;
-import net.minecraft.util.debugchart.SampleStorage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
+
+//#if MC >= 12006
+import net.minecraft.util.debugchart.SampleStorage;
+//#else
+//$$ import net.minecraft.util.SampleLogger;
 //#endif
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "[1.20.2,)"))
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = ">=1.20.2"))
 @Mixin(AbstractDebugChart.class)
-public interface DebugChartAccessor {
-    @Accessor("sampleStorage")
-        //#if MC >= 12006
-    SampleStorage
-    //#else
-    //$$ PerformanceLog
+public interface DebugChartAccessor
+{
+	@Accessor("sampleStorage")
+	//#if MC >= 12006
+	SampleStorage
+	//#else
+	//$$ SampleLogger
+	//#endif
+	getLog();
 
-    //#endif
-    getLog();
-
-    @Accessor("sampleStorage")
-    @Mutable
-    void setLog(
-            //#if MC >= 12006
-            SampleStorage log
-            //#else
-            //$$ PerformanceLog log
-            //#endif
-    );
+	@Accessor("sampleStorage") @Mutable
+	void setLog(
+			//#if MC >= 12006
+			SampleStorage log
+			//#else
+			//$$ SampleLogger log
+			//#endif
+	);
 }

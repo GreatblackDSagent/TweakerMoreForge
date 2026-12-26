@@ -22,57 +22,94 @@ package me.fallenbreath.tweakermore.impl.features.copyItemDataToClipBoard;
 
 import fi.dy.masa.malilib.util.InfoUtils;
 import me.fallenbreath.tweakermore.mixins.tweaks.features.copyItemData.ContainerScreenAccessor;
-import net.minecraft.util.Util;
+import me.fallenbreath.tweakermore.util.GameUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.ContainerScreen;
-import net.minecraft.commands.arguments.item.ItemInput;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+
+//#if MC >= 26.1
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+//#endif
 
 //#if MC >= 12100
-//$$ import net.minecraft.component.ComponentChanges;
-//$$ import net.minecraft.util.Util;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.util.Util;
 //#endif
 
 //#if MC >= 12006
-//$$ import net.minecraft.command.argument.ItemStackArgument;
+import net.minecraft.commands.arguments.item.ItemInput;
+import net.minecraft.core.RegistryAccess;
 //#endif
 
-public class ItemDataCopier {
-    public static void copyItemData() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof AbstractContainerScreen) {
-            Slot slot = ((ContainerScreenAccessor) mc.screen).getHoverdSlot();
-            if (slot != null && slot.hasItem() && mc.level != null) {
-                ItemStack itemStack = slot.getItem();
+public class ItemDataCopier
+{
+	public static void copyItemData()
+	{
+		Minecraft mc = Minecraft.getInstance();
+		Screen screen = GameUtils.getCurrentMinecraftScreen(mc);
+		if (screen instanceof AbstractContainerScreen)
+		{
+			//#if MC >= 26.4
+			var widget = ((ContainerScreenAccessor)screen).invokeGetHoveredSlot();
+			Slot slot = widget != null ? widget.slot() : null;
+			//#else
+			//$$ Slot slot = ((ContainerScreenAccessor)screen).getFocusedSlot();
+			//#endif
+			if (slot != null && slot.hasItem() && mc.level != null)
+			{
+				ItemStack itemStack = slot.getItem();
 
-                //#if MC >= 12006
-                var arg = new ItemInput(
-                        itemStack.getItemHolder(),
-                        //#if MC >= 12100
-                        Util.make(() -> {
-                            var builder = DataComponentPatch.builder();
-                            itemStack.getComponents().forEach(builder::set);
-                            return builder.build();
-                        })
-                        //#else
-                        //$$ itemStack.getComponents()
-                        //#endif
-                );
-                String command = String.format("/give @s %s", arg.serialize(mc.level.registryAccess()));
-                //#else
-                //$$ String command = String.format("/give @s %s", itemStack.getItem());
-                //$$ CompoundTag nbt = itemStack.getTag();
-                //$$ if (nbt != null && !nbt.isEmpty()) {
-                //$$     command += nbt.toString();
-                //$$ }
-                //#endif
+				//#if MC >= 12006
+				var arg = new ItemInput(
+						itemStack.typeHolder(),
+						//#if MC >= 12100
+						Util.make(() -> {
+							var builder = DataComponentPatch.builder();
+							itemStack.getComponents().forEach(builder::set);
+							return builder.build();
+						})
+						//#else
+						//$$ itemStack.getComponents()
+						//#endif
+				);
+				String command = String.format("/give @s %s", serializeItemInput(arg, mc.level.registryAccess()));
+				//#else
+				//$$ String command = String.format("/give @s %s", itemStack.getItem());
+				//$$ CompoundTag nbt = itemStack.getTag();
+				//$$ if (nbt != null && !nbt.isEmpty())
+				//$$ {
+				//$$ 	command += nbt.toString();
+				//$$ }
+				//#endif
 
-                mc.keyboardHandler.setClipboard(command);
-                InfoUtils.printActionbarMessage("tweakermore.impl.copyItemDataToClipBoard.item_copied", itemStack.getItemName());
-            }
-        }
-    }
+				mc.keyboardHandler.setClipboard(command);
+				InfoUtils.printActionbarMessage("tweakermore.impl.copyItemDataToClipBoard.item_copied", itemStack.getHoverName());
+			}
+		}
+	}
+
+	//#if MC >= 12006
+	private static String serializeItemInput(ItemInput itemInput, RegistryAccess registryAccess)
+	{
+		//#if MC >= 26.1
+		// copied from ItemInput#serialize from mc1.21.11
+		String itemName = itemInput.item().unwrapKey().map(ResourceKey::identifier).orElseGet(() -> Identifier.parse("unknown[" + itemInput.item() + "]")).toString();
+		StringBuilder stringBuilder = new StringBuilder(itemName);
+		String string = itemInput.components().toString();
+		if (!string.isEmpty())
+		{
+			stringBuilder.append('[');
+			stringBuilder.append(string);
+			stringBuilder.append(']');
+		}
+		return stringBuilder.toString();
+		//#else
+		//$$ return itemInput.serialize(registryAccess);
+		//#endif
+	}
+	//#endif
 }

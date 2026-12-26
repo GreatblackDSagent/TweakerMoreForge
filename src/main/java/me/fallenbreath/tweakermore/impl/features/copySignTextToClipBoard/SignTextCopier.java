@@ -23,92 +23,106 @@ package me.fallenbreath.tweakermore.impl.features.copySignTextToClipBoard;
 import com.google.common.base.Joiner;
 import fi.dy.masa.malilib.util.InfoUtils;
 import me.fallenbreath.tweakermore.util.EntityUtils;
-import me.fallenbreath.tweakermore.util.ModIds;
-import me.fallenbreath.tweakermore.util.PlatformUtils;
 import me.fallenbreath.tweakermore.util.compat.litematica.LitematicaUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
 //#if MC >= 11600
-//$$ import me.fallenbreath.tweakermore.mixins.tweaks.features.copySignTextToClipBoard.SignBlockEntityAccessor;
+import me.fallenbreath.tweakermore.mixins.tweaks.features.copySignTextToClipBoard.SignBlockEntityAccessor;
 //#endif
 
-public class SignTextCopier {
-    public static void copySignText() {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = EntityUtils.getCurrentPlayerOrFreeCameraEntity();
-        if (player != null && mc.level != null) {
-            BlockPos blockPos = null;
-            SignBlockEntity blockEntity = null;
-            String copiedTextKey = null;
-            if (PlatformUtils.isModLoaded(ModIds.litematica) && LitematicaUtils.isRenderingEnabled()) {
-                blockPos = LitematicaUtils.getSchematicWorldCrosshairTargetPos(player);
-                blockEntity = tryGetSignBlockEntity(LitematicaUtils.getSchematicWorld(), blockPos);
-                copiedTextKey = "sign_copied_schematic";
-            }
-            if (blockEntity == null && mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) {
-                blockPos = ((BlockHitResult) mc.hitResult).getBlockPos();
-                blockEntity = tryGetSignBlockEntity(mc.level, blockPos);
-                copiedTextKey = "sign_copied";
-            }
+public class SignTextCopier
+{
+	public static void copySignText()
+	{
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = EntityUtils.getCurrentPlayerOrFreeCameraEntity();
+		if (player != null && mc.level != null)
+		{
+			BlockPos blockPos = null;
+			SignBlockEntity blockEntity = null;
+			String copiedTextKey = null;
+			if (LitematicaUtils.isRenderingEnabled())
+			{
+				blockPos = LitematicaUtils.getSchematicWorldCrosshairTargetPos(player);
+				blockEntity = tryGetSignBlockEntity(LitematicaUtils.getSchematicWorld(), blockPos);
+				copiedTextKey = "sign_copied_schematic";
+			}
+			if (blockEntity == null && mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK)
+			{
+				blockPos = ((BlockHitResult)mc.hitResult).getBlockPos();
+				blockEntity = tryGetSignBlockEntity(mc.level, blockPos);
+				copiedTextKey = "sign_copied";
+			}
 
-            if (blockEntity != null) {
-                BlockState blockState = blockEntity.getBlockState();
-                Component[] texts = getSignTexts(blockEntity, player);
+			if (blockEntity != null)
+			{
+				BlockState blockState = blockEntity.getBlockState();
+				Component[] texts = getSignTexts(blockEntity, player);
 
-                String text = Joiner.on("\n").join(
-                        Arrays.stream(texts).
-                                map(Component::getString).
-                                collect(Collectors.toList())
-                );
-                if (!text.isEmpty()) {
-                    mc.keyboardHandler.setClipboard(text);
-                    InfoUtils.printActionbarMessage("tweakermore.impl.copySignTextToClipBoard." + copiedTextKey, blockState.getBlock().getName());
-                } else {
-                    InfoUtils.printActionbarMessage("tweakermore.impl.copySignTextToClipBoard.empty_sign", blockState.getBlock().getName());
-                }
-                return;
-            }
-        }
-        InfoUtils.printActionbarMessage("tweakermore.impl.copySignTextToClipBoard.no_sign");
-    }
+				String text = Joiner.on("\n").join(
+						Arrays.stream(texts).
+								map(Component::getString).
+								collect(Collectors.toList())
+				);
+				if (!text.isEmpty())
+				{
+					mc.keyboardHandler.setClipboard(text);
+					InfoUtils.printActionbarMessage("tweakermore.impl.copySignTextToClipBoard." + copiedTextKey, blockState.getBlock().getName());
+				}
+				else
+				{
+					InfoUtils.printActionbarMessage("tweakermore.impl.copySignTextToClipBoard.empty_sign", blockState.getBlock().getName());
+				}
+				return;
+			}
+		}
+		InfoUtils.printActionbarMessage("tweakermore.impl.copySignTextToClipBoard.no_sign");
+	}
 
-    private static Component[] getSignTexts(SignBlockEntity blockEntity, LocalPlayer player) {
-        //#if MC >= 12004
-        return blockEntity.getText((blockEntity).isFacingFrontText(player)).getMessages(false);
-        //#elseif MC >= 12000
-        //$$ return blockEntity.getTextFacing(player).getMessages(false);
-        //#elseif MC >= 11600
-        //$$ return ((SignBlockEntityAccessor)blockEntity).getTexts();
-        //#else
-        //$$ return blockEntity.text;
-        //#endif
-    }
+	private static Component[] getSignTexts(SignBlockEntity blockEntity, LocalPlayer player)
+	{
+		//#if MC >= 26.3
+		return blockEntity.getText(blockEntity.getSlotPlayerIsFacing(player)).getMessages(false).toArray(Component[]::new);
+		//#elseif MC >= 12004
+		//$$ return blockEntity.getText((blockEntity).isFacingFrontText(player)).getMessages(false);
+		//#elseif MC >= 12000
+		//$$ return blockEntity.getTextFacingPlayer(player).getMessages(false);
+		//#elseif MC >= 11600
+		//$$ return ((SignBlockEntityAccessor)blockEntity).getTexts();
+		//#else
+		//$$ return blockEntity.messages;
+		//#endif
+	}
 
-    @Nullable
-    private static SignBlockEntity tryGetSignBlockEntity(@Nullable Level world, @Nullable BlockPos pos) {
-        if (world != null && pos != null) {
-            BlockState blockState = world.getBlockState(pos);
-            if (blockState.getBlock() instanceof SignBlock) {
-                BlockEntity blockEntity = world.getBlockEntity(pos);
-                if (blockEntity instanceof SignBlockEntity) {
-                    return (SignBlockEntity) blockEntity;
-                }
-            }
-        }
-        return null;
-    }
+	@Nullable
+	private static SignBlockEntity tryGetSignBlockEntity(@Nullable Level world, @Nullable BlockPos pos)
+	{
+		if (world != null && pos != null)
+		{
+			BlockState blockState = world.getBlockState(pos);
+			if (blockState.getBlock() instanceof SignBlock)
+			{
+				BlockEntity blockEntity = world.getBlockEntity(pos);
+				if (blockEntity instanceof SignBlockEntity)
+				{
+					return (SignBlockEntity)blockEntity;
+				}
+			}
+		}
+		return null;
+	}
 }

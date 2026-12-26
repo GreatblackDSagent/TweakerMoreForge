@@ -28,9 +28,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
-public abstract class ClientPlayNetworkHandlerMixin {
-    @Inject(method = "handleRespawn", at = @At("TAIL"))
-    private void resetserverDataSyncerSyncLimiter(CallbackInfo ci) {
-        TweakerMoreEventsImpl.onDimensionChanged();
-    }
+public abstract class ClientPlayNetworkHandlerMixin
+{
+	@Inject(method = "handleRespawn", at = @At("TAIL"))
+	private void resetserverDataSyncerSyncLimiter(CallbackInfo ci)
+	{
+		TweakerMoreEventsImpl.onDimensionChanged();
+	}
 }

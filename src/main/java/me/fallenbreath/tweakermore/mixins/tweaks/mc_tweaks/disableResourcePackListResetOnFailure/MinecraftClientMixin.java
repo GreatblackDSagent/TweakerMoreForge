@@ -30,23 +30,23 @@ import java.util.List;
 
 // impl in mc1.15+
 @Mixin(Minecraft.class)
-public abstract class MinecraftClientMixin {
-    @WrapWithCondition(
-            //#if MC >= 11700
-            method = "clearResourcePacksOnError",
-            //#elseif MC >= 11600
-            //$$ method = "method_31186",
-            //#else
-            //$$ method = "handleResourceReloadExecption",
-            //#endif
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/List;clear()V"
-            ),
-            require = 2,
-            allow = 2
-    )
-    private boolean disableResourcePackListResetOnFailure_doNotClearTheList(List<?> instance) {
-        return !TweakerMoreConfigs.DISABLE_RESOURCE_PACK_LIST_RESET_ON_FAILURE.getBooleanValue();
-    }
+public abstract class MinecraftClientMixin
+{
+	@WrapWithCondition(
+			//#if MC >= 11600
+			method = "clearResourcePacksOnError",
+			//#else
+			//$$ method = "rollbackResourcePacks",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/List;clear()V"
+			),
+			require = 2,
+			allow = 2
+	)
+	private boolean disableResourcePackListResetOnFailure_doNotClearTheList(List<?> instance)
+	{
+		return !TweakerMoreConfigs.DISABLE_RESOURCE_PACK_LIST_RESET_ON_FAILURE.getBooleanValue();
+	}
 }

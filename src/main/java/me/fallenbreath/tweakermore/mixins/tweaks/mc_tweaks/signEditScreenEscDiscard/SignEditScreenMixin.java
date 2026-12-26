@@ -22,7 +22,6 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.signEditScreenEscDis
 
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.signEditScreenCancelCommon.ClientSignTextRollbacker;
-import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,62 +30,87 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+//#if MC >= 26.4
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import net.minecraft.client.input.KeyEvent;
+//#endif
+
+//#if MC >= 11903
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+//#else
+//$$ import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 //#endif
 
 @Mixin(
-        //#if MC >= 11903
-        AbstractSignEditScreen.class
-        //#else
-        //$$ SignEditScreen.class
-        //#endif
+		//#if MC >= 11903
+		AbstractSignEditScreen.class
+		//#else
+		//$$ SignEditScreen.class
+		//#endif
 )
-public abstract class SignEditScreenMixin {
-    //#if MC >= 11903
-    @Shadow
-    @Final
-    protected SignBlockEntity sign;
-    //#else
-    //$$ @Shadow
-    //$$ @Final
-    //$$ private SignBlockEntity sign;
-    //#endif
+public abstract class SignEditScreenMixin
+{
+	@Shadow @Final private SignBlockEntity sign;
 
-    @Unique
-    private boolean isClosedByEsc = false;
-    @Unique
-    private ClientSignTextRollbacker clientSignTextRollbacker = null;
+	@Unique private boolean isClosedByEsc = false;
+	@Unique private ClientSignTextRollbacker clientSignTextRollbacker = null;
 
-    @Inject(
-            //#if MC >= 12001
-            method = "<init>(Lnet/minecraft/world/level/block/entity/SignBlockEntity;ZZLnet/minecraft/network/chat/Component;)V",
-            //#elseif MC >= 11903
-            //$$ method = "<init>(Lnet/minecraft/block/entity/SignBlockEntity;ZLnet/minecraft/text/Text;)V",
-            //#else
-            //$$ method = "<init>",
-            //#endif
-            at = @At("TAIL")
-    )
-    private void signEditScreenEscDiscard_memorizeSignTexts(CallbackInfo ci) {
-        this.clientSignTextRollbacker = new ClientSignTextRollbacker(
-                //#if MC >= 11903
-                (AbstractSignEditScreen) (Object) this, this.sign
-                //#else
-                //$$ (SignEditScreen) (Object) this, this.sign
-                //#endif
-        );
-    }
+	@Inject(
+			//#if MC >= 26.3
+			method = "<init>(Lnet/minecraft/world/level/block/entity/SignBlockEntity;Lnet/minecraft/world/level/block/entity/SignTextSlot;ZLnet/minecraft/network/chat/Component;)V",
+			//#elseif MC >= 12001
+			//$$ method = "<init>(Lnet/minecraft/world/level/block/entity/SignBlockEntity;ZZLnet/minecraft/network/chat/Component;)V",
+			//#elseif MC >= 11903
+			//$$ method = "<init>(Lnet/minecraft/world/level/block/entity/SignBlockEntity;ZLnet/minecraft/network/chat/Component;)V",
+			//#else
+			//$$ method = "<init>",
+			//#endif
+			at = @At("TAIL")
+	)
+	private void signEditScreenEscDiscard_memorizeSignTexts(CallbackInfo ci)
+	{
+		this.clientSignTextRollbacker = new ClientSignTextRollbacker(
+				//#if MC >= 11903
+				(AbstractSignEditScreen)(Object)this, this.sign
+				//#else
+				//$$ (SignEditScreen)(Object)this, this.sign
+				//#endif
+		);
+	}
 
-    @Inject(method = "onClose", at = @At("HEAD"))
-    private void signEditScreenEscDiscard_rememberDontSyncOnEsc(CallbackInfo ci) {
-        this.isClosedByEsc = true;
-    }
+	//#if MC >= 26.4
+	@WrapMethod(method = "keyPressed")
+	private boolean signEditScreenEscDiscard_trackEscapeKey(KeyEvent event, Operation<Boolean> original)
+	{
+		this.isClosedByEsc = event.isEscape();
+		try
+		{
+			return original.call(event);
+		}
+		finally
+		{
+			this.isClosedByEsc = false;
+		}
+	}
+	//#else
+	//$$ @Inject(method = "onClose", at = @At("HEAD"))
+	//$$ private void signEditScreenEscDiscard_rememberDontSyncOnEsc(CallbackInfo ci)
+	//$$ {
+	//$$ 	this.isClosedByEsc = true;
+	//$$ }
+	//#endif
 
-    @Inject(method = "removed", at = @At("HEAD"))
-    private void signEditScreenEscDiscard_rollbackIfFinishEditingDoesNotGetInvoked(CallbackInfo ci) {
-        if (TweakerMoreConfigs.SIGN_EDIT_SCREEN_ESC_DISCARD.getBooleanValue()) {
-            if (this.isClosedByEsc && this.clientSignTextRollbacker != null) {
-                this.clientSignTextRollbacker.rollback();
-            }
-        }
-    }
+	@Inject(method = "removed", at = @At("HEAD"))
+	private void signEditScreenEscDiscard_rollbackIfFinishEditingDoesNotGetInvoked(CallbackInfo ci)
+	{
+		if (TweakerMoreConfigs.SIGN_EDIT_SCREEN_ESC_DISCARD.getBooleanValue())
+		{
+			if (this.isClosedByEsc && this.clientSignTextRollbacker != null)
+			{
+				this.clientSignTextRollbacker.rollback();
+			}
+		}
+	}
 }

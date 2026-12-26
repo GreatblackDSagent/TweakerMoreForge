@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2023  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -25,29 +25,32 @@ import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.Camera;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "[1.19,)"))
-@Mixin(LevelRenderer.class)
-public abstract class WorldRendererMixin {
-    @ModifyExpressionValue(
-            method = "doesMobEffectBlockSky",
-            at = @At(
-                    value = "INVOKE",
-                    //#if MC >= 12006
-                    target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/core/Holder;)Z",
-                    //#else
-                    //$$  target = "Lnet/minecraft/entity/LivingEntity;hasStatusEffect(Lnet/minecraft/entity/effect/StatusEffect;)Z",
-                    //#endif
-                    ordinal = 1
-            )
-    )
-    private boolean disableDarknessEffect_doesNotHaveStatusEffect(boolean hasStatusEffect) {
-        if (TweakerMoreConfigs.DISABLE_DARKNESS_EFFECT.getBooleanValue()) {
-            hasStatusEffect = false;
-        }
-        return hasStatusEffect;
-    }
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = ">=1.19"))
+@Mixin(Camera.class)
+public abstract class WorldRendererMixin
+{
+	@ModifyExpressionValue(
+			method = "extractRenderState",
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 12006
+					target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/core/Holder;)Z",
+					//#else
+					//$$ target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/world/effect/MobEffect;)Z",
+					//#endif
+					ordinal = 1
+			)
+	)
+	private boolean disableDarknessEffect_doesNotHaveStatusEffect(boolean hasStatusEffect)
+	{
+		if (TweakerMoreConfigs.DISABLE_DARKNESS_EFFECT.getBooleanValue())
+		{
+			hasStatusEffect = false;
+		}
+		return hasStatusEffect;
+	}
 }

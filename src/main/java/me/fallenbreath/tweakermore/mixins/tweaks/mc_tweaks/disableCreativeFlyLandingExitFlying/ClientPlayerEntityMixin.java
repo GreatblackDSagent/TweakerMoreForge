@@ -28,25 +28,28 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
 @Mixin(LocalPlayer.class)
-public abstract class ClientPlayerEntityMixin {
-    @ModifyExpressionValue(
-            method = "aiStep",
-            slice = @Slice(
-                    from = @At(
-                            value = "INVOKE",
-                            target = "Lnet/minecraft/client/player/AbstractClientPlayer;aiStep()V"
-                    )
-            ),
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;isAlwaysFlying()Z",
-                    ordinal = 0
-            )
-    )
-    private boolean disableCreativeFlyLandingExit_dontExitFlyingStateOnLanding(boolean cannotExit) {
-        if (TweakerMoreConfigs.DISABLE_CREATIVE_FLY_LANDING_EXIT_FLYING.getBooleanValue()) {
-            cannotExit = true;
-        }
-        return cannotExit;
-    }
+public abstract class ClientPlayerEntityMixin
+{
+	@ModifyExpressionValue(
+			method = "aiStep",
+			slice = @Slice(
+					from = @At(
+							value = "INVOKE",
+							target = "Lnet/minecraft/client/player/AbstractClientPlayer;aiStep()V"
+					)
+			),
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;isSpectator()Z",
+					ordinal = 0
+			)
+	)
+	private boolean disableCreativeFlyLandingExit_dontExitFlyingStateOnLanding(boolean cannotExit)
+	{
+		if (TweakerMoreConfigs.DISABLE_CREATIVE_FLY_LANDING_EXIT_FLYING.getBooleanValue())
+		{
+			cannotExit = true;
+		}
+		return cannotExit;
+	}
 }

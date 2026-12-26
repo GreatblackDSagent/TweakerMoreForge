@@ -23,55 +23,79 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.movingPistonBlockSel
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.movingPistonBlockSelectable.MovingPistonBlockSelectableHelper;
-import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+//#if MC >= 26.1
+import net.minecraft.client.Minecraft;
+//#else
+//$$ import net.minecraft.client.renderer.GameRenderer;
 //#endif
 
-@Mixin(GameRenderer.class)
-public abstract class GameRendererMixin {
-    @Inject(
-            //#if MC >= 12006
-            method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
-            //#else
-            //$$ method = "updateTargetedEntity",
-            //#endif
-            at = @At("HEAD")
-    )
-    private void movingPistonBlockSelectable_clientCrosshairTargetUpdate_start(
-            //#if MC >= 12006
-            CallbackInfoReturnable<?> cir,
-            //#else
-            //$$ CallbackInfo ci,
-            //#endif
-            @Share("") LocalBooleanRef hasSet
-    ) {
-        if (MovingPistonBlockSelectableHelper.shouldEnableFeature()) {
-            MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.set(true);
-            hasSet.set(true);
-        }
-    }
+//#if 12006 <= MC && MC < 12111
+//$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//#else
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//#endif
 
-    @Inject(
-            //#if MC >= 12006
-            method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
-            //#else
-            //$$ method = "updateTargetedEntity",
-            //#endif
-            at = @At("TAIL")
-    )
-    private void movingPistonBlockSelectable_clientCrosshairTargetUpdate_end(
-            //#if MC >= 12006
-            CallbackInfoReturnable<?> cir,
-            //#else
-            //$$ CallbackInfo ci,
-            //#endif
-            @Share("") LocalBooleanRef hasSet
-    ) {
-        if (hasSet.get()) {
-            MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.set(false);
-        }
-    }
+@Mixin(
+		//#if MC >= 26.1
+		Minecraft.class
+		//#else
+		//$$ GameRenderer.class
+		//#endif
+)
+public abstract class GameRendererMixin
+{
+	@Inject(
+			//#if MC >= 12111
+			method = "pick",
+			//#elseif MC >= 12006
+			//$$ method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
+			//#else
+			//$$ method = "pick",
+			//#endif
+			at = @At("HEAD")
+	)
+	private void movingPistonBlockSelectable_clientCrosshairTargetUpdate_start(
+			//#if 12006 <= MC && MC < 12111
+			//$$ CallbackInfoReturnable<?> cir,
+			//#else
+			CallbackInfo ci,
+			//#endif
+			@Share("") LocalBooleanRef hasSet
+	)
+	{
+		if (MovingPistonBlockSelectableHelper.shouldEnableFeature())
+		{
+			MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.set(true);
+			hasSet.set(true);
+		}
+	}
+
+	@Inject(
+			//#if MC >= 12111
+			method = "pick",
+			//#elseif MC >= 12006
+			//$$ method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
+			//#else
+			//$$ method = "pick",
+			//#endif
+			at = @At("TAIL")
+	)
+	private void movingPistonBlockSelectable_clientCrosshairTargetUpdate_end(
+			//#if 12006 <= MC && MC < 12111
+			//$$ CallbackInfoReturnable<?> cir,
+			//#else
+			CallbackInfo ci,
+			//#endif
+			@Share("") LocalBooleanRef hasSet
+	)
+	{
+		if (hasSet.get())
+		{
+			MovingPistonBlockSelectableHelper.applyOutlineShapeOverride.set(false);
+		}
+	}
 }

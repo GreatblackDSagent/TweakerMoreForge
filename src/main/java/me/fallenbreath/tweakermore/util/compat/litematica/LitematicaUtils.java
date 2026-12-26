@@ -24,58 +24,90 @@ import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.util.RayTraceUtils;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import me.fallenbreath.tweakermore.TweakerMoreMod;
+import me.fallenbreath.tweakermore.util.FabricUtils;
 import me.fallenbreath.tweakermore.util.ModIds;
-import me.fallenbreath.tweakermore.util.PlatformUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class LitematicaUtils {
-    private static final boolean LITEMATICA_LOADED = PlatformUtils.isModLoaded(ModIds.litematica);
+public class LitematicaUtils
+{
+	private static final boolean LITEMATICA_LOADED = FabricUtils.isModLoaded(ModIds.litematica);
 
-    @Nullable
-    public static Level getSchematicWorld() {
-        if (LITEMATICA_LOADED) {
-            return SchematicWorldHandler.getSchematicWorld();
-        }
-        return null;
-    }
+	@Nullable
+	public static Level getSchematicWorld()
+	{
+		if (LITEMATICA_LOADED)
+		{
+			return Access.getSchematicWorld();
+		}
+		return null;
+	}
 
-    public static boolean isRenderingEnabled() {
-        if (LITEMATICA_LOADED) {
-            return Configs.Visuals.ENABLE_RENDERING.getBooleanValue();
-        }
-        return false;
-    }
+	public static boolean isRenderingEnabled()
+	{
+		if (LITEMATICA_LOADED)
+		{
+			return Access.isRenderingEnabled();
+		}
+		return false;
+	}
 
-    @Nullable
-    public static BlockPos getSchematicWorldCrosshairTargetPos(Entity cameraEntity) {
-        if (LITEMATICA_LOADED) {
-            // reference: fi.dy.masa.litematica.render.OverlayRenderer.renderHoverInfo
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.level != null) {
-                try {
-                    return Optional.ofNullable(RayTraceUtils.getGenericTrace(
-                                    mc.level, cameraEntity, 10, true
-                                    //#if MC >= 11600
-                                    , Configs.InfoOverlays.INFO_OVERLAYS_TARGET_FLUIDS.getBooleanValue()
-                                    , false  // includeVerifier
-                                    //#endif
-                            ))
-                            .map(RayTraceUtils.RayTraceWrapper::getBlockHitResult)
-                            .map(BlockHitResult::getBlockPos)
-                            .orElse(null);
-                } catch (NoSuchMethodError e) {
-                    TweakerMoreMod.LOGGER.warn("LitematicaUtils.getSchematicWorldCrosshairTargetPos failed: {}", e.toString());
-                    return null;
-                }
-            }
-        }
-        return null;
-    }
+	@Nullable
+	public static BlockPos getSchematicWorldCrosshairTargetPos(Entity cameraEntity)
+	{
+		if (LITEMATICA_LOADED)
+		{
+			return Access.getSchematicWorldCrosshairTargetPos(cameraEntity);
+		}
+		return null;
+	}
+
+	private static class Access
+	{
+		@Nullable
+		public static Level getSchematicWorld()
+		{
+			return SchematicWorldHandler.getSchematicWorld();
+		}
+
+		public static boolean isRenderingEnabled()
+		{
+			return Configs.Visuals.ENABLE_RENDERING.getBooleanValue();
+		}
+
+		@Nullable
+		public static BlockPos getSchematicWorldCrosshairTargetPos(Entity cameraEntity)
+		{
+			// reference: fi.dy.masa.litematica.render.OverlayRenderer.renderHoverInfo
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.level != null)
+			{
+				try
+				{
+					return Optional.ofNullable(RayTraceUtils.getGenericTrace(
+									mc.level, cameraEntity, 10, true
+									//#if MC >= 11600
+									, Configs.InfoOverlays.INFO_OVERLAYS_TARGET_FLUIDS.getBooleanValue()
+									, false  // includeVerifier
+									//#endif
+							))
+							.map(RayTraceUtils.RayTraceWrapper::getBlockHitResult)
+							.map(BlockHitResult::getBlockPos)
+							.orElse(null);
+				}
+				catch (NoSuchMethodError e)
+				{
+					TweakerMoreMod.LOGGER.warn("LitematicaUtils.getSchematicWorldCrosshairTargetPos failed: {}", e.toString());
+					return null;
+				}
+			}
+			return null;
+		}
+	}
 }

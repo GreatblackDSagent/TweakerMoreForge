@@ -26,108 +26,119 @@ import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.config.options.listentries.ServerMsptMetricsStatisticType;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+//#if MC >= 12006
 import net.minecraft.util.debugchart.LocalSampleLogger;
+//#else
+//$$ import net.minecraft.util.SampleLogger;
 //#endif
 
 
 //#if MC >= 12000
-//$$ import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#elseif MC >= 11600
-//$$ import net.minecraft.client.util.math.MatrixStack;
+//$$ import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
 
-public class RichStatisticManager {
-    private final MetricsStatistic statGameTick;
-    private final MetricsStatistic statSecondAvg;
-    private final MetricsStatistic statSecondMax;
-    private final MetricsStatistic statMinuteAvg;
-    private final MetricsStatistic statMinuteMax;
+public class RichStatisticManager
+{
+	private final MetricsStatistic statGameTick;
+	private final MetricsStatistic statSecondAvg;
+	private final MetricsStatistic statSecondMax;
+	private final MetricsStatistic statMinuteAvg;
+	private final MetricsStatistic statMinuteMax;
 
-    public RichStatisticManager() {
-        this.statGameTick = new MetricsStatistic(MetricsStatistic.Type.MAX, 1);
-        this.statSecondAvg = new MetricsStatistic(MetricsStatistic.Type.AVG, 20);  // 20gt -> 1s
-        this.statSecondMax = new MetricsStatistic(MetricsStatistic.Type.MAX, 20);  // 20gt -> 1s
-        this.statMinuteAvg = new MetricsStatistic(MetricsStatistic.Type.AVG, 60);  // 60s -> 1min
-        this.statMinuteMax = new MetricsStatistic(MetricsStatistic.Type.AVG, 60);  // 60s -> 1min
+	public RichStatisticManager()
+	{
+		this.statGameTick = new MetricsStatistic(MetricsStatistic.Type.MAX, 1);
+		this.statSecondAvg = new MetricsStatistic(MetricsStatistic.Type.AVG, 20);  // 20gt -> 1s
+		this.statSecondMax = new MetricsStatistic(MetricsStatistic.Type.MAX, 20);  // 20gt -> 1s
+		this.statMinuteAvg = new MetricsStatistic(MetricsStatistic.Type.AVG, 60);  // 60s -> 1min
+		this.statMinuteMax = new MetricsStatistic(MetricsStatistic.Type.AVG, 60);  // 60s -> 1min
 
-        this.statGameTick.addNewSampleCallback(this.statSecondAvg);
-        this.statGameTick.addNewSampleCallback(this.statSecondMax);
-        this.statSecondAvg.addNewSampleCallback(this.statMinuteAvg);
-        this.statSecondMax.addNewSampleCallback(this.statMinuteMax);
-    }
+		this.statGameTick.addNewSampleCallback(this.statSecondAvg);
+		this.statGameTick.addNewSampleCallback(this.statSecondMax);
+		this.statSecondAvg.addNewSampleCallback(this.statMinuteAvg);
+		this.statSecondMax.addNewSampleCallback(this.statMinuteMax);
+	}
 
-    public void recordGameTickMetrics(long msThisTick) {
-        this.statGameTick.addData(msThisTick);
-    }
+	public void recordGameTickMetrics(long msThisTick)
+	{
+		this.statGameTick.addData(msThisTick);
+	}
 
-    public void recordGameTickMetricsExtra(long ms, int column) {
-        this.statGameTick.addDataExtra(ms, column);
-    }
+	public void recordGameTickMetricsExtra(long ms, int column)
+	{
+		this.statGameTick.addDataExtra(ms, column);
+	}
 
-    public
-        //#if MC >= 12006
-    LocalSampleLogger
-    //#else
-    //$$ MetricsData
-    //#endif
-    modifyServerMsptMetricsStatistic(
-            //#if MC >= 12006
-            LocalSampleLogger metricsData
-            //#else
-            //$$ MetricsData metricsData
-            //#endif
-    ) {
-        switch ((ServerMsptMetricsStatisticType) TweakerMoreConfigs.SERVER_MSPT_METRICS_STATISTIC_TYPE.getOptionListValue()) {
-            case SECOND_AVG:
-                return this.statSecondAvg.getMetricsData();
-            case SECOND_MAX:
-                return this.statSecondMax.getMetricsData();
-            case MINUTE_AVG:
-                return this.statMinuteAvg.getMetricsData();
-            case MINUTE_MAX:
-                return this.statMinuteMax.getMetricsData();
+	public
+	//#if MC >= 12006
+	LocalSampleLogger
+	//#else
+	//$$ SampleLogger
+	//#endif
+	modifyServerMsptMetricsStatistic(
+			//#if MC >= 12006
+			LocalSampleLogger metricsData
+			//#else
+			//$$ SampleLogger metricsData
+			//#endif
+	)
+	{
+		switch ((ServerMsptMetricsStatisticType)TweakerMoreConfigs.SERVER_MSPT_METRICS_STATISTIC_TYPE.getOptionListValue())
+		{
+			case SECOND_AVG:
+				return this.statSecondAvg.getMetricsData();
+			case SECOND_MAX:
+				return this.statSecondMax.getMetricsData();
+			case MINUTE_AVG:
+				return this.statMinuteAvg.getMetricsData();
+			case MINUTE_MAX:
+				return this.statMinuteMax.getMetricsData();
 
-            case GAME_TICK:
-            default:
-                return metricsData;
-        }
-    }
+			case GAME_TICK:
+			default:
+				return metricsData;
+		}
+	}
 
-    public void renderExtraOnDebugHud(
-            //#if MC >= 12000
-            GuiGraphicsExtractor drawContext,
-            //#elseif MC >= 11600
-            //$$ MatrixStack matrices,
-            //#endif
-            int x, int width
-    ) {
-        IConfigOptionListEntry value = TweakerMoreConfigs.SERVER_MSPT_METRICS_STATISTIC_TYPE.getOptionListValue();
-        if (value == ServerMsptMetricsStatisticType.USE_VANILLA) {
-            return;
-        }
+	public void renderExtraOnDebugHud(
+			//#if MC >= 12000
+			GuiGraphicsExtractor drawContext,
+			//#elseif MC >= 11600
+			//$$ PoseStack matrices,
+			//#endif
+			int x, int width
+	)
+	{
+		IConfigOptionListEntry value = TweakerMoreConfigs.SERVER_MSPT_METRICS_STATISTIC_TYPE.getOptionListValue();
+		if (value == ServerMsptMetricsStatisticType.USE_VANILLA)
+		{
+			return;
+		}
 
-        String text = StringUtils.translate("tweakermore.impl.serverMsptMetricsStatisticTypeCycle.hint", value.getDisplayName());
-        Minecraft mc = Minecraft.getInstance();
-        int height =
-                //#if MC >= 11500
-                mc.getWindow().getGuiScaledHeight();
-        //#else
-        //$$ mc.window.getScaledHeight();
-        //#endif
+		String text = StringUtils.translate("tweakermore.impl.serverMsptMetricsStatisticTypeCycle.hint", value.getDisplayName());
+		Minecraft mc = Minecraft.getInstance();
+		int height =
+				//#if MC >= 11500
+				mc.getWindow().getGuiScaledHeight();
+				//#else
+				//$$ mc.window.getGuiScaledHeight();
+				//#endif
 
-        //#if MC >= 12000
-        drawContext.drawString(mc.font,
-                //#else
-                //$$ mc.textRenderer.draw(
-                //$$        //#if MC >= 11600
-                //$$ //$$ matrices,
-                //$$  //#endif
-                //$$ //#endif
-                text,
-                x + width - 2 - RenderUtils.getRenderWidth(text),
-                height - 60 + 2,
-                0x00E0E0E0, true
-        );
-    }
+		//#if MC >= 12000
+		drawContext.text(mc.font,
+		//#else
+		//$$ mc.font.draw(
+				//#if MC >= 11600
+				//$$ matrices,
+				//#endif
+		//#endif
+				text,
+				x + width - 2 - RenderUtils.getRenderWidth(text),
+				height - 60 + 2,
+				0x00E0E0E0
+		);
+	}
 }

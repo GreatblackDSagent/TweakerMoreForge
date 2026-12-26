@@ -20,19 +20,24 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.signEditScreenCancelCommon;
 
-import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+
+//#if MC >= 11903
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+//#else
+//$$ import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 //#endif
 
 @Mixin(
-        //#if MC >= 11903
-        AbstractSignEditScreen.class
-        //#else
-        //$$ SignEditScreen.class
-        //#endif
+		//#if MC >= 11903
+		AbstractSignEditScreen.class
+		//#else
+		//$$ SignEditScreen.class
+		//#endif
 )
-public interface SignEditScreenAccessor {
-    @Accessor("messages")
-    String[] getTexts$TKM();
+public interface SignEditScreenAccessor
+{
+	@Accessor("messages")
+	String[] getTexts$TKM();
 }

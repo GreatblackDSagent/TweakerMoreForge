@@ -28,18 +28,18 @@ public class NbtUtils
 	public static boolean getBooleanOrFalse(CompoundTag nbt, String key)
 	{
 		//#if MC >= 12105
-		//$$ return nbt.getBoolean(key).orElse(false);
+		return nbt.getBoolean(key).orElse(false);
 		//#else
-		return nbt.getBoolean(key);
+		//$$ return nbt.getBoolean(key);
 		//#endif
 	}
 
 	public static CompoundTag getNbtOrEmpty(CompoundTag nbt, String key)
 	{
 		//#if MC >= 12105
-		//$$ return nbt.getCompound(key).orElseGet(NbtCompound::new);
+		return nbt.getCompound(key).orElseGet(CompoundTag::new);
 		//#else
-		return nbt.getCompound(key);
+		//$$ return nbt.getCompound(key);
 		//#endif
 	}
 }

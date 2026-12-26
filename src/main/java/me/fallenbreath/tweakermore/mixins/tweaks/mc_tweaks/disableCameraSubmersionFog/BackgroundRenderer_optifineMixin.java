@@ -25,51 +25,58 @@ import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.client.renderer.FogRenderer;
-import net.minecraft.world.level.material.FogType;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+
+//#if MC >= 11700
+import net.minecraft.world.level.material.FogType;
+//#else
+//$$ import net.minecraft.world.level.material.FluidState;
+//$$ import net.minecraft.world.level.material.Fluids;
 //#endif
 
 @Restriction(require = @Condition(ModIds.optifine))
 @Mixin(FogRenderer.class)
-public abstract class BackgroundRenderer_optifineMixin {
-    // @ModifyVariable doesn't work, since mixin will not able to locate method metadata for the "setupFog" method
-    @Dynamic("Added by optifine")
-    @ModifyExpressionValue(
-            method = "setupFog",
-            at = @At(
-                    value = "INVOKE",
-                    //#if MC >= 11700
-                    target = "Lnet/minecraft/client/render/Camera;getSubmersionType()Lnet/minecraft/client/render/CameraSubmersionType;",
-                    //#else
-                    //$$ arget = "Lnet/minecraft/client/render/Camera;getSubmergedFluidState()Lnet/minecraft/fluid/FluidState;",
-                    //#endif
-                    remap = true
-            ),
-            require = 0,
-            remap = false
-    )
-    //#if MC >= 11700
-    private static FogType disableSubmergedFog(FogType cameraSubmersionType)
-    //#elseif MC >= 11500
-    //$$ private static FluidState disableSubmergedFog(FluidState fluidState)
-    //#else
-    //$$ private FluidState disableSubmergedFog(FluidState fluidState)
-    //#endif
-    {
-        if (TweakerMoreConfigs.DISABLE_CAMERA_SUBMERSION_FOG.getBooleanValue()) {
-            //#if MC >= 11700
-            return FogType.NONE;
-            //#else
-            //$$ return Fluids.EMPTY.getDefaultState();
-            //#endif
-        }
-        //#if MC >= 11700
-        return cameraSubmersionType;
-        //#else
-        //$$ return fluidState;
-        //#endif
-    }
+public abstract class BackgroundRenderer_optifineMixin
+{
+	@Dynamic("Added by optifine")
+	@ModifyExpressionValue(
+			// TODO: mc1.21.6 support?
+			method = "setupFog",
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 11700
+					target = "Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;",
+					//#else
+					//$$ target = "Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FluidState;",
+					//#endif
+					remap = true
+			),
+			require = 0,
+			remap = false
+	)
+	//#if MC >= 11700
+	private static FogType disableSubmergedFog(FogType cameraSubmersionType)
+	//#elseif MC >= 11500
+	//$$ private static FluidState disableSubmergedFog(FluidState fluidState)
+	//#else
+	//$$ private FluidState disableSubmergedFog(FluidState fluidState)
+	//#endif
+	{
+		if (TweakerMoreConfigs.DISABLE_CAMERA_SUBMERSION_FOG.getBooleanValue())
+		{
+			//#if MC >= 11700
+			return FogType.NONE;
+			//#else
+			//$$ return Fluids.EMPTY.defaultFluidState();
+			//#endif
+		}
+		//#if MC >= 11700
+		return cameraSubmersionType;
+		//#else
+		//$$ return fluidState;
+		//#endif
+	}
 }

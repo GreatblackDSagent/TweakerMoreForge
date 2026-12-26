@@ -20,8 +20,9 @@
 
 package me.fallenbreath.tweakermore.impl.porting.tkrDisableNauseaEffectPorting;
 
-public interface ClientPlayerEntityWithRealNauseaStrength {
-    float getRealLastNauseaStrength$TKM();
+public interface ClientPlayerEntityWithRealNauseaStrength
+{
+	float getRealLastNauseaStrength$TKM();
 
-    float getRealNextNauseaStrength$TKM();
+	float getRealNextNauseaStrength$TKM();
 }

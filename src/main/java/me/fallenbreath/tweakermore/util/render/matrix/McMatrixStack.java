@@ -23,54 +23,48 @@ package me.fallenbreath.tweakermore.util.render.matrix;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix4f;
 
-//#if MC >= 11600
-//$$ import net.minecraft.client.util.math.MatrixStack;
-//#endif
+// see other impls in subproject 1.14.4, 1.15.2
+public class McMatrixStack implements IMatrixStack
+{
+	private final PoseStack matrixStack;
 
-// see other impls in subproject 1.14.4, 1.17.1
-//#if 11600 <= MC && MC < 11700
-//$$ @SuppressWarnings("deprecation")
-//#endif
-public class McMatrixStack implements IMatrixStack {
-    //#if MC >= 11600
-    private final PoseStack matrixStack;
+	public McMatrixStack(PoseStack matrixStack)
+	{
+		this.matrixStack = matrixStack;
+	}
 
-    public McMatrixStack(PoseStack matrixStack) {
-        this.matrixStack = matrixStack;
-    }
-    //#endif
+	public PoseStack asMcRaw()
+	{
+		return this.matrixStack;
+	}
 
-    @Override
-    public PoseStack asMcRaw() {
-        //#if MC >= 11600
-        return this.matrixStack;
-        //#else
-        //$$ throw new RuntimeException("McMatrixStack < mc1.16 does not support asMcRaw()");
-        //#endif
-    }
+	@Override
+	public void pushMatrix()
+	{
+		this.matrixStack.pushPose();
+	}
 
-    @Override
-    public void pushMatrix() {
-        matrixStack.pushPose();
-    }
+	@Override
+	public void popMatrix()
+	{
+		this.matrixStack.popPose();
+	}
 
-    @Override
-    public void popMatrix() {
-        matrixStack.popPose();
-    }
+	@Override
+	public void translate(double x, double y, double z)
+	{
+		this.matrixStack.translate(x, y, z);
+	}
 
-    @Override
-    public void translate(double x, double y, double z) {
-        matrixStack.translate(x, y, z);
-    }
+	@Override
+	public void scale(double x, double y, double z)
+	{
+		this.matrixStack.scale((float)x, (float)y, (float)z);
+	}
 
-    @Override
-    public void scale(double x, double y, double z) {
-        matrixStack.scale((float) x, (float) y, (float) z);
-    }
-
-    @Override
-    public void mul(Matrix4f matrix4f) {
-        matrixStack.mulPose(matrix4f);
-    }
+	@Override
+	public void mul(Matrix4f matrix4f)
+	{
+		this.matrixStack.mulPose(matrix4f);
+	}
 }

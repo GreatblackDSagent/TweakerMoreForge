@@ -21,14 +21,15 @@
 package me.fallenbreath.tweakermore.impl.features.infoView.growthSpeed.handlers;
 
 import me.fallenbreath.tweakermore.impl.features.infoView.cache.RenderVisitorWorldView;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.core.BlockPos;
 
 import java.util.List;
 
-public interface GrowthSpeedRendererHandler {
-    boolean isTarget(BlockState blockState);
+public interface GrowthSpeedRendererHandler
+{
+	boolean isTarget(BlockState blockState);
 
-    void addInfoLines(RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos, List<MutableComponent> lines);
+	void addInfoLines(RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos, List<MutableComponent> lines);
 }

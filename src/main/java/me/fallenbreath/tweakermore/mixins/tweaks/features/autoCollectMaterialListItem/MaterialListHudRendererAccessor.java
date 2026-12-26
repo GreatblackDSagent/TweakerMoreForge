@@ -30,10 +30,11 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Restriction(require = @Condition(ModIds.litematica))
 @Mixin(MaterialListHudRenderer.class)
-public interface MaterialListHudRendererAccessor {
-    @Accessor(remap = false)
-    void setLastUpdateTime(long value);
+public interface MaterialListHudRendererAccessor
+{
+	@Accessor(remap = false)
+	void setLastUpdateTime(long value);
 
-    @Invoker(remap = false)
-    String invokeGetFormattedCountString(int count, int maxStackSize);
+	@Invoker(remap = false)
+	String invokeGetFormattedCountString(int count, int maxStackSize);
 }

@@ -30,13 +30,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "[1.16,)"))
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = ">=1.16"))
 @Mixin(Minecraft.class)
-public abstract class MinecraftClientMixin {
-    @Inject(method = "isMultiplayerServer ", at = @At("HEAD"), cancellable = true)
-    private void multiplayerForcedEnabled(CallbackInfoReturnable<Boolean> cir) {
-        if (TweakerMoreConfigs.MULTIPLAYER_FORCED_ENABLED.getBooleanValue()) {
-            cir.setReturnValue(true);
-        }
-    }
+public abstract class MinecraftClientMixin
+{
+	@Inject(method = "allowsMultiplayer", at = @At("HEAD"), cancellable = true)
+	private void multiplayerForcedEnabled(CallbackInfoReturnable<Boolean> cir)
+	{
+		if (TweakerMoreConfigs.MULTIPLAYER_FORCED_ENABLED.getBooleanValue())
+		{
+			cir.setReturnValue(true);
+		}
+	}
 }

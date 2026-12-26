@@ -40,9 +40,9 @@ public abstract class RenderVisitorWorldViewMixin
 	{
 		if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue())
 		{
-			if (!Minecraft.getInstance().isSingleplayer() && ServerDataSyncer.hasEnoughPermission())
+			if (!Minecraft.getInstance().hasSingleplayerServer() && ServerDataSyncer.hasEnoughPermission())
 			{
-				ServerDataSyncer.getInstance().syncBlockEntityAt(blockPos);
+				ServerDataSyncer.getInstance().syncBlockEntityToWorldAt(blockPos);
 			}
 		}
 	}

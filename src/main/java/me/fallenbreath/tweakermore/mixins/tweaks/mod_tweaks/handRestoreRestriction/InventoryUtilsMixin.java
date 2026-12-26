@@ -26,35 +26,37 @@ import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.InteractionHand;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
 @Restriction(require = @Condition(ModIds.tweakeroo))
 @Mixin(InventoryUtils.class)
-public abstract class InventoryUtilsMixin {
-    @ModifyExpressionValue(
-            method = "preRestockHand",
-            slice = @Slice(
-                    from = @At(
-                            value = "FIELD",
-                            target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;TWEAK_HAND_RESTOCK:Lfi/dy/masa/tweakeroo/config/FeatureToggle;",
-                            remap = false
-                    )
-            ),
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;getBooleanValue()Z",
-                    ordinal = 0,
-                    remap = false
-            ),
-            remap = false
-    )
-    private static boolean applyHandRestoreRestriction(boolean booleanValue, /* parent method parameters -> */ Player player, InteractionHand hand, boolean allowHotbar) {
-        Item currentItem = player.getItemInHand(hand).getItem();
-        return booleanValue && TweakerMoreConfigs.HAND_RESTORE_RESTRICTION.isAllowed(currentItem);
-    }
+public abstract class InventoryUtilsMixin
+{
+	@ModifyExpressionValue(
+			method = "preRestockHand",
+			slice = @Slice(
+					from = @At(
+							value = "FIELD",
+							target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;TWEAK_HAND_RESTOCK:Lfi/dy/masa/tweakeroo/config/FeatureToggle;",
+							remap = false
+					)
+			),
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/tweakeroo/config/FeatureToggle;getBooleanValue()Z",
+					ordinal = 0,
+					remap = false
+			),
+			remap = false
+	)
+	private static boolean applyHandRestoreRestriction(boolean booleanValue, /* parent method parameters -> */ Player player, InteractionHand hand, boolean allowHotbar)
+	{
+		Item currentItem = player.getItemInHand(hand).getItem();
+		return booleanValue && TweakerMoreConfigs.HAND_RESTORE_RESTRICTION.isAllowed(currentItem);
+	}
 }

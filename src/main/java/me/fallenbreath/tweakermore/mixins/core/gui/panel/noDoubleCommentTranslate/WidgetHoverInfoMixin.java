@@ -28,26 +28,30 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(WidgetHoverInfo.class)
-public abstract class WidgetHoverInfoMixin {
-    @WrapOperation(
-            method = {
-                    "setInfoLines",
-                    "addLines"
-            },
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/malilib/util/StringUtils;translate(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;",
-                    remap = false
-            ),
-            remap = false
-    )
-    private String dontTranslateIfTheFlagIsSet(String translationKey, Object[] args, Operation<String> original) {
-        if (WidgetHoverInfoNoTranslateHelper.dontTranslate.get()) {
-            if (args.length > 0) {
-                throw new RuntimeException("dontTranslate is set to true, but args is still provided");
-            }
-            return translationKey;
-        }
-        return original.call(translationKey, args);
-    }
+public abstract class WidgetHoverInfoMixin
+{
+	@WrapOperation(
+			method = {
+					"setInfoLines",
+					"addLines"
+			},
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/malilib/util/StringUtils;translate(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;",
+					remap = false
+			),
+			remap = false
+	)
+	private String dontTranslateIfTheFlagIsSet(String translationKey, Object[] args, Operation<String> original)
+	{
+		if (WidgetHoverInfoNoTranslateHelper.dontTranslate.get())
+		{
+			if (args.length > 0)
+			{
+				throw new RuntimeException("dontTranslate is set to true, but args is still provided");
+			}
+			return translationKey;
+		}
+		return original.call(translationKey, args);
+	}
 }

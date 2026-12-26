@@ -30,70 +30,79 @@ import me.fallenbreath.tweakermore.impl.features.infoView.cache.RenderVisitorWor
 import me.fallenbreath.tweakermore.impl.features.infoView.cache.ScanningCache;
 import me.fallenbreath.tweakermore.util.PositionUtils;
 import me.fallenbreath.tweakermore.util.render.context.RenderContext;
+import me.fallenbreath.tweakermore.util.render.context.WorldRenderContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.function.Supplier;
 
-public abstract class CommonScannerInfoViewer extends AbstractInfoViewer {
-    protected final Supplier<InfoViewTargetStrategy> targetStrategySupplier;
+public abstract class CommonScannerInfoViewer extends AbstractInfoViewer
+{
+	protected final Supplier<InfoViewTargetStrategy> targetStrategySupplier;
 
-    public CommonScannerInfoViewer(IConfigBoolean switchConfig, Supplier<InfoViewRenderStrategy> renderStrategySupplier, Supplier<InfoViewTargetStrategy> targetStrategySupplier) {
-        super(switchConfig, renderStrategySupplier);
-        this.targetStrategySupplier = targetStrategySupplier;
-    }
+	public CommonScannerInfoViewer(IConfigBoolean switchConfig, Supplier<InfoViewRenderStrategy> renderStrategySupplier, Supplier<InfoViewTargetStrategy> targetStrategySupplier)
+	{
+		super(switchConfig, renderStrategySupplier);
+		this.targetStrategySupplier = targetStrategySupplier;
+	}
+	public CommonScannerInfoViewer(IConfigBoolean switchConfig, TweakerMoreConfigOptionList renderStrategyOption, TweakerMoreConfigOptionList targetStrategyOption)
+	{
+		this(switchConfig, renderStrategyOption, () -> (InfoViewTargetStrategy)targetStrategyOption.getOptionListValue());
+	}
+	public CommonScannerInfoViewer(IConfigBoolean switchConfig, TweakerMoreConfigOptionList renderStrategyOption, Supplier<InfoViewTargetStrategy> targetStrategySupplier)
+	{
+		super(switchConfig, renderStrategyOption);
+		this.targetStrategySupplier = targetStrategySupplier;
+	}
 
-    public CommonScannerInfoViewer(IConfigBoolean switchConfig, TweakerMoreConfigOptionList renderStrategyOption, TweakerMoreConfigOptionList targetStrategyOption) {
-        this(switchConfig, renderStrategyOption, () -> (InfoViewTargetStrategy) targetStrategyOption.getOptionListValue());
-    }
+	@Override
+	public Map<BlockPos, Renderer> scanForRender(ScanningCache cache, Vec3 camPos, Vec3 camVec)
+	{
+		double reach = TweakerMoreConfigs.INFO_VIEW_TARGET_DISTANCE.getDoubleValue();
+		double angle = Math.PI * TweakerMoreConfigs.INFO_VIEW_BEAM_ANGLE.getDoubleValue() / 2 / 180;
 
-    public CommonScannerInfoViewer(IConfigBoolean switchConfig, TweakerMoreConfigOptionList renderStrategyOption, Supplier<InfoViewTargetStrategy> targetStrategySupplier) {
-        super(switchConfig, renderStrategyOption);
-        this.targetStrategySupplier = targetStrategySupplier;
-    }
+		BlockPos crossHairPos = cache.crossHairTargetBlock(reach);
+		Map<BlockPos, Renderer> result = Maps.newHashMap();
+		Runnable addCrossHair = () -> {
+			if (crossHairPos != null)
+			{
+				result.put(crossHairPos, this.getRendererFor(true));
+			}
+		};
 
+		switch (this.targetStrategySupplier.get())
+		{
+			case POINTED:
+				addCrossHair.run();
+				break;
+			case BEAM:
+				Vec3 beamEnd = camPos.add(camVec.normalize().scale(reach));
+				for (BlockPos blockPos : cache.beam(camPos, beamEnd, angle, PositionUtils.BeamMode.BEAM))
+				{
+					result.put(blockPos, this.getRendererFor(false));
+				}
+				addCrossHair.run();
+				break;
+			case RANGE:
+				for (BlockPos pos : cache.sphere(camPos, reach))
+				{
+					// in the same direction of the camera vector
+					if (PositionUtils.centerOf(pos).add(camPos.reverse()).dot(camVec) > 0)
+					{
+						result.put(pos, this.getRendererFor(pos.equals(crossHairPos)));
+					}
+				}
+				break;
+		}
 
-    @Override
-    public Map<BlockPos, Renderer> scanForRender(ScanningCache cache, Vec3 camPos, Vec3 camVec) {
-        double reach = TweakerMoreConfigs.INFO_VIEW_TARGET_DISTANCE.getDoubleValue();
-        double angle = Math.PI * TweakerMoreConfigs.INFO_VIEW_BEAM_ANGLE.getDoubleValue() / 2 / 180;
+		return result;
+	}
 
-        BlockPos crossHairPos = cache.crossHairTargetBlock(reach);
-        Map<BlockPos, Renderer> result = Maps.newHashMap();
-        Runnable addCrossHair = () -> {
-            if (crossHairPos != null) {
-                result.put(crossHairPos, this.getRendererFor(true));
-            }
-        };
+	private Renderer getRendererFor(boolean isCrossHairPos)
+	{
+		return (context, world, pos) -> this.render(context, world, pos, isCrossHairPos);
+	}
 
-        switch (this.targetStrategySupplier.get()) {
-            case POINTED:
-                addCrossHair.run();
-                break;
-            case BEAM:
-                Vec3 beamEnd = camPos.add(camVec.normalize().scale(reach));
-                for (BlockPos blockPos : cache.beam(camPos, beamEnd, angle, PositionUtils.BeamMode.BEAM)) {
-                    result.put(blockPos, this.getRendererFor(false));
-                }
-                addCrossHair.run();
-                break;
-            case RANGE:
-                for (BlockPos pos : cache.sphere(camPos, reach)) {
-                    // in the same direction of the camera vector
-                    if (PositionUtils.centerOf(pos).add(camPos.reverse()).dot(camVec) > 0) {
-                        result.put(pos, this.getRendererFor(pos.equals(crossHairPos)));
-                    }
-                }
-                break;
-        }
-
-        return result;
-    }
-
-    private Renderer getRendererFor(boolean isCrossHairPos) {
-        return (context, world, pos) -> this.render(context, world, pos, isCrossHairPos);
-    }
-
-    protected abstract void render(RenderContext context, RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos);
+	protected abstract void render(WorldRenderContext context, RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos);
 }

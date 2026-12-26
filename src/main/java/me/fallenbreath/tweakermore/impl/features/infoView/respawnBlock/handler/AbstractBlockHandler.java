@@ -22,32 +22,36 @@ package me.fallenbreath.tweakermore.impl.features.infoView.respawnBlock.handler;
 
 import me.fallenbreath.tweakermore.impl.features.infoView.cache.RenderVisitorWorldView;
 import me.fallenbreath.tweakermore.util.TemporaryBlockReplacer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 
-public abstract class AbstractBlockHandler {
-    protected final RenderVisitorWorldView world;
-    protected final BlockPos blockPos;
-    protected final BlockState blockState;
+public abstract class AbstractBlockHandler
+{
+	protected final RenderVisitorWorldView world;
+	protected final BlockPos blockPos;
+	protected final BlockState blockState;
 
-    public AbstractBlockHandler(RenderVisitorWorldView world, BlockPos blockPos, BlockState blockState) {
-        this.world = world;
-        this.blockPos = blockPos;
-        this.blockState = blockState;
-    }
+	public AbstractBlockHandler(RenderVisitorWorldView world, BlockPos blockPos, BlockState blockState)
+	{
+		this.world = world;
+		this.blockPos = blockPos;
+		this.blockState = blockState;
+	}
 
-    public abstract boolean isValid();
+	public abstract boolean isValid();
 
-    public abstract Vec3 getExplosionCenter();
+	public abstract Vec3 getExplosionCenter();
 
-    public abstract BlockPos getDeduplicationKey();
+	public abstract BlockPos getDeduplicationKey();
 
-    public abstract void addBlocksToRemove(TemporaryBlockReplacer replacer);
+	public abstract void addBlocksToRemove(TemporaryBlockReplacer replacer);
 
-    public abstract float getExplosionPower();
+	public abstract float getExplosionPower();
 
-    public Vec3 getTextPosition() {
-        return this.getExplosionCenter();
-    }
+	public Vec3 getTextPosition()
+	{
+		return this.getExplosionCenter();
+	}
 }

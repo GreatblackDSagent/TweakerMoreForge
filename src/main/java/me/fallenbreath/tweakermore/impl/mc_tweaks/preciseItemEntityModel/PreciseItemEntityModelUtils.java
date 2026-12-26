@@ -20,25 +20,28 @@
 
 package me.fallenbreath.tweakermore.impl.mc_tweaks.preciseItemEntityModel;
 
-import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import org.joml.Vector3f;
 
-public class PreciseItemEntityModelUtils {
-    public static final ThreadLocal<Boolean> transformOverrideFlag = ThreadLocal.withInitial(() -> false);
+public class PreciseItemEntityModelUtils
+{
+	public static final ThreadLocal<Boolean> transformOverrideFlag = ThreadLocal.withInitial(() -> false);
 
-    public static ItemTransform modifyTransformation(ItemTransform transformation) {
-        if (transformOverrideFlag.get()) {
-            float len = 0.25f;  // size of the item entity
-            transformation = new ItemTransform(
-                    //#if MC >= 12105
-                    //$$ transformation.rotation(),
-                    //#else
-                    transformation.rotation,
-                    //#endif
-                    new Vec3(0, len / 2.0f, 0).toVector3f(),
-                    new Vec3(len, len, len).toVector3f()
-            );
-        }
-        return transformation;
-    }
+	public static ItemTransform modifyTransformation(ItemTransform transformation)
+	{
+		if (transformOverrideFlag.get())
+		{
+			float len = 0.25f;  // size of the item entity
+			transformation = new ItemTransform(
+					//#if MC >= 12105
+					transformation.rotation(),
+					//#else
+					//$$ transformation.rotation,
+					//#endif
+					new Vector3f(0, len / 2.0f, 0),
+					new Vector3f(len, len, len)
+			);
+		}
+		return transformation;
+	}
 }

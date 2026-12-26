@@ -25,7 +25,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(DebugQueryHandler.class)
-public interface DataQueryHandlerAccessor {
-    @Accessor("transactionId")
-    int getTransactionId();
+public interface DataQueryHandlerAccessor
+{
+	@Accessor("transactionId")
+	int getExpectedTransactionId();
 }

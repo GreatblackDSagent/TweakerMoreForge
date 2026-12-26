@@ -26,107 +26,127 @@ import fi.dy.masa.malilib.gui.widgets.WidgetListConfigOptions;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import me.fallenbreath.tweakermore.gui.TweakerMoreConfigGui;
 import me.fallenbreath.tweakermore.mixins.core.gui.access.WidgetListConfigOptionsAccessor;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//#if MC >= 12000
-//$$ import net.minecraft.client.gui.DrawContext;
+//#if MC >= 12111
+import fi.dy.masa.malilib.render.GuiContext;
+//#elseif MC >= 12000
+//$$ import net.minecraft.client.gui.GuiGraphics;
 //#elseif MC >= 11600
-//$$ import net.minecraft.client.util.math.MatrixStack;
+//$$ import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
 
 @Mixin(WidgetListBase.class)
-public abstract class WidgetListBaseMixin<TYPE, WIDGET extends WidgetListEntryBase<TYPE>> {
-    // to make sure it only once gets rendered
-    @Unique
-    private boolean shouldRenderTweakerMoreConfigGuiDropDownList = false;
+public abstract class WidgetListBaseMixin<TYPE, WIDGET extends WidgetListEntryBase<TYPE>>
+{
+	// to make sure it only once gets rendered
+	@Unique
+	private boolean shouldRenderTweakerMoreConfigGuiDropDownList = false;
 
-    @Inject(method = "drawContents", at = @At("HEAD"), remap = false)
-    private void drawTweakerMoreConfigGuiDropDownListSetFlag(CallbackInfo ci) {
-        shouldRenderTweakerMoreConfigGuiDropDownList = true;
-    }
+	@Inject(method = "drawContents", at = @At("HEAD"), remap = false)
+	private void drawTweakerMoreConfigGuiDropDownListSetFlag(CallbackInfo ci)
+	{
+		shouldRenderTweakerMoreConfigGuiDropDownList = true;
+	}
 
-    //#if MC < 11904
-    //$$ @Inject(
-    //$$    method = "drawContents",
-    //$$    at = @At(
-    //$$            value = "INVOKE",
-    //$$            //#if MC >= 11600
-    //$$            target = "Lfi/dy/masa/malilib/gui/widgets/WidgetListEntryBase;render(IIZLnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
-    //$$            remap = true
-    //$$            //#else
-    //$$            //$$ target = "Lfi/dy/masa/malilib/gui/widgets/WidgetBase;postRenderHovered(IIZ)V",
-    //$$            //$$ remap = false
-    //$$            //#endif
-    //$$    ),
-    //$$    remap = false
-    //$$ )
-    //$$ private void drawTweakerMoreConfigGuiDropDownListAgainBeforeHover(
-    //$$    //#if MC >= 11600
-    //$$    GuiGraphicsExtractor matrixStack,
-    //$$    //#endif
-    //$$    int mouseX, int mouseY, float partialTicks, CallbackInfo ci
-    //$$ ) {
-    //$$ this.drawTweakerMoreConfigGuiDropDownListAgain(
-    //$$        //#if MC >= 11600
-    //$$        matrixStack,
-    //$$        //#endif
-    //$$        mouseX, mouseY
-    //$$ );
-    //$$ }
-    //#endif
+	//#if MC < 11904
+	//$$ @Inject(
+	//$$ 		method = "drawContents",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+					//#if MC >= 11600
+					//$$ target = "Lfi/dy/masa/malilib/gui/widgets/WidgetBase;postRenderHovered(IIZLcom/mojang/blaze3d/vertex/PoseStack;)V",
+					//$$ remap = true
+					//#else
+					//$$ target = "Lfi/dy/masa/malilib/gui/widgets/WidgetBase;postRenderHovered(IIZ)V",
+					//$$ remap = false
+					//#endif
+	//$$ 		),
+	//$$ 		remap = false
+	//$$ )
+	//$$ private void drawTweakerMoreConfigGuiDropDownListAgainBeforeHover(
+			//#if MC >= 11600
+			//$$ PoseStack matrixStack,
+			//#endif
+	//$$ 		int mouseX, int mouseY, float partialTicks, CallbackInfo ci
+	//$$ )
+	//$$ {
+	//$$ 	this.drawTweakerMoreConfigGuiDropDownListAgain(
+				//#if MC >= 11600
+				//$$ matrixStack,
+				//#endif
+	//$$ 			mouseX, mouseY
+	//$$ 	);
+	//$$ }
+	//#endif
 
-    @Inject(method = "drawContents", at = @At("TAIL"), remap = false)
-    private void drawTweakerMoreConfigGuiDropDownListAgainAfterHover(
-            //#if MC >= 12000
-            GuiGraphicsExtractor matrixStackOrDrawContext,
-            //#elseif MC >= 11600
-            //$$ MatrixStack matrixStackOrDrawContext,
-            //#endif
-            int mouseX, int mouseY, float partialTicks, CallbackInfo ci
-    ) {
-        this.drawTweakerMoreConfigGuiDropDownListAgain(
-                //#if MC >= 11600
-                matrixStackOrDrawContext,
-                //#endif
-                mouseX, mouseY
-        );
-    }
+	@Inject(method = "drawContents", at = @At("TAIL"), remap = false)
+	private void drawTweakerMoreConfigGuiDropDownListAgainAfterHover(
+			//#if MC >= 12111
+			GuiContext matrixStackOrDrawContext,
+			//#elseif MC >= 12000
+			//$$ GuiGraphics matrixStackOrDrawContext,
+			//#elseif MC >= 11600
+			//$$ PoseStack matrixStackOrDrawContext,
+			//#endif
+			//#if MC < 26.4
+			//$$ int mouseX, int mouseY, float partialTicks,
+			//#endif
+			CallbackInfo ci
+	)
+	{
+		this.drawTweakerMoreConfigGuiDropDownListAgain(
+				//#if MC >= 11600
+				matrixStackOrDrawContext,
+				//#endif
+				//#if MC >= 26.4
+				matrixStackOrDrawContext.mouseX(), matrixStackOrDrawContext.mouseY()
+				//#else
+				//$$ mouseX, mouseY
+				//#endif
+		);
+	}
 
-    @SuppressWarnings("ConstantConditions")
-    @Unique
-    private boolean isTweakerMoreConfigGui() {
-        if ((WidgetListBase<?, ?>) (Object) this instanceof WidgetListConfigOptions) {
-            GuiConfigsBase guiConfig = ((WidgetListConfigOptionsAccessor) this).getParent();
-            return guiConfig instanceof TweakerMoreConfigGui;
-        }
-        return false;
-    }
+	@SuppressWarnings("ConstantConditions")
+	@Unique
+	private boolean isTweakerMoreConfigGui()
+	{
+		if ((WidgetListBase<?, ?>)(Object)this instanceof WidgetListConfigOptions)
+		{
+			GuiConfigsBase guiConfig = ((WidgetListConfigOptionsAccessor) this).getParent();
+			return guiConfig instanceof TweakerMoreConfigGui;
+		}
+		return false;
+	}
 
-    @Unique
-    private void drawTweakerMoreConfigGuiDropDownListAgain(
-            //#if MC >= 12000
-            GuiGraphicsExtractor matrixStackOrDrawContext,
-            //#elseif MC >= 11600
-            //$$ MatrixStack matrixStackOrDrawContext,
-            //#endif
-            int mouseX, int mouseY
-    ) {
-        if (this.isTweakerMoreConfigGui() && this.shouldRenderTweakerMoreConfigGuiDropDownList) {
-            GuiConfigsBase guiConfig = ((WidgetListConfigOptionsAccessor) this).getParent();
+	@Unique
+	private void drawTweakerMoreConfigGuiDropDownListAgain(
+			//#if MC >= 12111
+			GuiContext matrixStackOrDrawContext,
+			//#elseif MC >= 12000
+			//$$ GuiGraphics matrixStackOrDrawContext,
+			//#elseif MC >= 11600
+			//$$ PoseStack matrixStackOrDrawContext,
+			//#endif
+			int mouseX, int mouseY
+	)
+	{
+		if (this.isTweakerMoreConfigGui() && this.shouldRenderTweakerMoreConfigGuiDropDownList)
+		{
+			GuiConfigsBase guiConfig = ((WidgetListConfigOptionsAccessor) this).getParent();
 
-            // render it again to make sure it's on the top but below hovering widgets
-            ((TweakerMoreConfigGui) guiConfig).renderDropDownList(
-                    //#if MC >= 11600
-                    matrixStackOrDrawContext,
-                    //#endif
-                    mouseX, mouseY
-            );
-            this.shouldRenderTweakerMoreConfigGuiDropDownList = false;
-        }
-    }
+			// render it again to make sure it's on the top but below hovering widgets
+			((TweakerMoreConfigGui)guiConfig).renderDropDownList(
+					//#if MC >= 11600
+					matrixStackOrDrawContext,
+					//#endif
+					mouseX, mouseY
+			);
+			this.shouldRenderTweakerMoreConfigGuiDropDownList = false;
+		}
+	}
 }

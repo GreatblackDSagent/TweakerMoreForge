@@ -33,22 +33,32 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @SuppressWarnings("target")
-@Restriction(require = {@Condition(ModIds.optifine), @Condition(value = ModIds.minecraft, versionPredicates = "[1.15,)")})
+@Restriction(require = {@Condition(ModIds.optifine), @Condition(value = ModIds.minecraft, versionPredicates = ">=1.15")})
 @Mixin(DebugScreenOverlay.class)
-public abstract class DebugHudMixin {
-    @Dynamic("Added by optifine")
-    @Shadow(remap = false)
-    private long updateInfoLeftTimeMs;
+public abstract class DebugHudMixin
+{
+	@Dynamic("Added by optifine")
+	@Shadow(remap = false)
+	private long updateInfoLeftTimeMs;
 
-    @Dynamic("Added by optifine")
-    @Shadow(remap = false)
-    private long updateInfoRightTimeMs;
+	@Dynamic("Added by optifine")
+	@Shadow(remap = false)
+	private long updateInfoRightTimeMs;
 
-    @Inject(method = "render", at = @At("TAIL"))
-    private void cancelOptFpsLimit(CallbackInfo ci) {
-        if (TweakerMoreConfigs.OF_UNLOCK_F3_FPS_LIMIT.getBooleanValue()) {
-            this.updateInfoLeftTimeMs = 0;
-            this.updateInfoRightTimeMs = 0;
-        }
-    }
+	@Inject(
+			//#if MC >= 26.1
+			method = "extractRenderState",
+			//#else
+			//$$ method = "render",
+			//#endif
+			at = @At("TAIL")
+	)
+	private void cancelOptFpsLimit(CallbackInfo ci)
+	{
+		if (TweakerMoreConfigs.OF_UNLOCK_F3_FPS_LIMIT.getBooleanValue())
+		{
+			this.updateInfoLeftTimeMs = 0;
+			this.updateInfoRightTimeMs = 0;
+		}
+	}
 }

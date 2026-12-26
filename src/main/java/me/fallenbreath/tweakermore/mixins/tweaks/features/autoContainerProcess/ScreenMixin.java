@@ -30,17 +30,20 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Restriction(require = @Condition(ModIds.itemscroller))
 @Mixin(Screen.class)
-public abstract class ScreenMixin implements AutoProcessableScreen {
-    @Unique
-    private boolean shouldProcessFlag = false;
+public abstract class ScreenMixin implements AutoProcessableScreen
+{
+	@Unique
+	private boolean shouldProcessFlag = false;
 
-    @Override
-    public void setShouldProcess$TKM(boolean value) {
-        this.shouldProcessFlag = value;
-    }
+	@Override
+	public void setShouldProcess$TKM(boolean value)
+	{
+		this.shouldProcessFlag = value;
+	}
 
-    @Override
-    public boolean shouldProcess$TKM() {
-        return this.shouldProcessFlag;
-    }
+	@Override
+	public boolean shouldProcess$TKM()
+	{
+		return this.shouldProcessFlag;
+	}
 }

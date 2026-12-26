@@ -20,86 +20,105 @@
 
 package me.fallenbreath.tweakermore.util.render;
 
-import com.google.common.collect.Lists;
 import me.fallenbreath.tweakermore.mixins.util.render.TextHandlerAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+
+//#if MC >= 11600
+import com.google.common.collect.Lists;
+import me.fallenbreath.tweakermore.mixins.util.render.TextHandlerAccessor;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.StringDecomposer;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.network.chat.Style;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.tuple.Triple;
-
 import java.util.List;
 //#endif
 
-public class TextRenderingUtil {
-    //#if MC >= 11600
-    public static FormattedCharSequence string2orderedText(String string) {
-        return visitor -> StringDecomposer.iterate(string, Style.EMPTY, visitor);
-    }
+public class TextRenderingUtil
+{
+	//#if MC >= 11600
+	public static FormattedCharSequence string2orderedText(String string)
+	{
+		return visitor -> StringDecomposer.iterateFormatted(string, Style.EMPTY, visitor);
+	}
 
-    public static String orderedText2string(FormattedCharSequence text) {
-        StringBuilder builder = new StringBuilder();
-        text.accept((index, style, codePoint) -> {
-            builder.append((char) codePoint);
-            return true;
-        });
-        return builder.toString();
-    }
+	public static String orderedText2string(FormattedCharSequence text)
+	{
+		StringBuilder builder = new StringBuilder();
+		text.accept((index, style, codePoint) -> {
+			builder.append((char)codePoint);
+			return true;
+		});
+		return builder.toString();
+	}
 
-    //#endif
+	public static FormattedCharSequence trim(FormattedCharSequence text, int maxWidth, PostTrimModifier<FormattedCharSequence> postTrimModifier)
+	{
+		Font textRenderer = Minecraft.getInstance().font;
+		StringSplitter.WidthProvider widthRetriever = ((TextHandlerAccessor)textRenderer.getSplitter()).getWidthRetriever();
 
-    public static FormattedCharSequence trim(FormattedCharSequence text, int maxWidth, PostTrimModifier<FormattedCharSequence> postTrimModifier) {
-        Font textRenderer = Minecraft.getInstance().font;
-        StringSplitter.WidthProvider widthRetriever = ((TextHandlerAccessor) textRenderer.getSplitter()).getWidthRetriever();
+		List<Triple<Integer, Style, Integer>> elements = Lists.newArrayList();
+		MutableFloat width = new MutableFloat(0);
+		boolean hasTrimmed = text.accept((index, style, codePoint) -> {
+			width.add(widthRetriever.getWidth(codePoint, style));
+			boolean ok = width.floatValue() <= maxWidth;
+			if (ok)
+			{
+				elements.add(Triple.of(index, style, codePoint));
+			}
+			return ok;
+		});
 
-        List<Triple<Integer, Style, Integer>> elements = Lists.newArrayList();
-        MutableFloat width = new MutableFloat(0);
-        boolean hasTrimmed = text.accept((index, style, codePoint) -> {
-            width.add(widthRetriever.getWidth(codePoint, style));
-            boolean ok = width.getValue() <= maxWidth;
-            if (ok) {
-                elements.add(Triple.of(index, style, codePoint));
-            }
-            return ok;
-        });
+		FormattedCharSequence trimmedText = visitor ->
+		{
+			for (Triple<Integer, Style, Integer> element : elements)
+			{
+				if (!visitor.accept(element.getLeft(), element.getMiddle(), element.getRight()))
+				{
+					return false;
+				}
+			}
+			return true;
+		};
+		if (hasTrimmed)
+		{
+			trimmedText = postTrimModifier.modify(trimmedText);
+		}
+		return trimmedText;
+	}
+	public static FormattedCharSequence trim(FormattedCharSequence text, int maxWidth)
+	{
+		return trim(text, maxWidth, t -> t);
+	}
+	//#endif
 
-        FormattedCharSequence trimmedText = visitor ->
-        {
-            for (Triple<Integer, Style, Integer> element : elements) {
-                if (!visitor.accept(element.getLeft(), element.getMiddle(), element.getRight())) {
-                    return false;
-                }
-            }
-            return true;
-        };
-        if (hasTrimmed) {
-            trimmedText = postTrimModifier.modify(trimmedText);
-        }
-        return trimmedText;
-    }
+	public static String trim(String text, int maxWidth, PostTrimModifier<String> postTrimModifier)
+	{
+		Minecraft mc = Minecraft.getInstance();
+		String trimmedText = mc.font.
+				//#if MC >= 11600
+				plainSubstrByWidth
+				//#else
+				//$$ substrByWidth
+				//#endif
+						(text, maxWidth);
+		if (trimmedText.length() < text.length())
+		{
+			trimmedText = postTrimModifier.modify(trimmedText);
+		}
+		return trimmedText;
+	}
+	public static String trim(String text, int maxWidth)
+	{
+		return trim(text, maxWidth, t -> t);
+	}
 
-    public static FormattedCharSequence trim(FormattedCharSequence text, int maxWidth) {
-        return trim(text, maxWidth, t -> t);
-    }
-
-    public static String trim(String text, int maxWidth, PostTrimModifier<String> postTrimModifier) {
-        Minecraft mc = Minecraft.getInstance();
-        String trimmedText = mc.font.plainSubstrByWidth(text, maxWidth);
-        if (trimmedText.length() < text.length()) {
-            trimmedText = postTrimModifier.modify(trimmedText);
-        }
-        return trimmedText;
-    }
-
-    public static String trim(String text, int maxWidth) {
-        return trim(text, maxWidth, t -> t);
-    }
-
-    @FunctionalInterface
-    public interface PostTrimModifier<T> {
-        T modify(T trimmedText);
-    }
+	@FunctionalInterface
+	public interface PostTrimModifier<T>
+	{
+		T modify(T trimmedText);
+	}
 }

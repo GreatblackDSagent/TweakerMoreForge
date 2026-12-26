@@ -30,26 +30,32 @@ import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
 
-public class ContainerCleaner implements IContainerProcessor {
-    @Override
-    public TweakerMoreConfigBooleanHotkeyed getConfig() {
-        return TweakerMoreConfigs.AUTO_CLEAN_CONTAINER;
-    }
+public class ContainerCleaner implements IContainerProcessor
+{
+	@Override
+	public TweakerMoreConfigBooleanHotkeyed getConfig()
+	{
+		return TweakerMoreConfigs.AUTO_CLEAN_CONTAINER;
+	}
 
-    @Override
-    public ProcessResult process(LocalPlayer player, AbstractContainerScreen<?> containerScreen, List<Slot> allSlots, List<Slot> playerInvSlots, List<Slot> containerInvSlots) {
-        if (ContainerProcessorUtils.shouldSkipForEnderChest(containerScreen, TweakerMoreConfigs.AUTO_CLEAN_CONTAINER_IGNORE_ENDER_CHEST)) {
-            return ProcessResult.skipped();
-        }
+	@Override
+	public ProcessResult process(LocalPlayer player, AbstractContainerScreen<?> containerScreen, List<Slot> allSlots, List<Slot> playerInvSlots, List<Slot> containerInvSlots)
+	{
+		if (ContainerProcessorUtils.shouldSkipForEnderChest(containerScreen, TweakerMoreConfigs.AUTO_CLEAN_CONTAINER_IGNORE_ENDER_CHEST))
+		{
+			return ProcessResult.skipped();
+		}
 
-        int counter = 0;
-        for (Slot slot : containerInvSlots) {
-            if (slot.hasItem() && TweakerMoreConfigs.AUTO_CLEAN_CONTAINER_RESTRICTION.isAllowed(slot.getItem().getItem())) {
-                InventoryUtils.dropStack(containerScreen, slot.index);
-                counter++;
-            }
-        }
-        InfoUtils.printActionbarMessage("tweakermore.impl.autoCleanContainer.container_cleaned", counter, containerScreen.getTitle());
-        return ProcessResult.terminated();
-    }
+		int counter = 0;
+		for (Slot slot : containerInvSlots)
+		{
+			if (slot.hasItem() && TweakerMoreConfigs.AUTO_CLEAN_CONTAINER_RESTRICTION.isAllowed(slot.getItem().getItem()))
+			{
+				InventoryUtils.dropStack(containerScreen, slot.index);
+				counter++;
+			}
+		}
+		InfoUtils.printActionbarMessage("tweakermore.impl.autoCleanContainer.container_cleaned", counter, containerScreen.getTitle());
+		return ProcessResult.terminated();
+	}
 }

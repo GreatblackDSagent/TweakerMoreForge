@@ -21,13 +21,23 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.features.infoView.commandBlock;
 
 import com.mojang.brigadier.ParseResults;
-import net.minecraft.client.gui.components.CommandSuggestions;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
+
+//#if 1.21.6 <= MC && MC < 26.4
+//$$ import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+//#elseif MC < 1.21.6
+//$$ import net.minecraft.commands.SharedSuggestionProvider;
+//#endif
+
+//#if MC >= 11600
+import net.minecraft.util.FormattedCharSequence;
+//#endif
+
+//#if MC >= 11500
+import net.minecraft.client.gui.components.CommandSuggestions;
 //#else
-//$$ import net.minecraft.client.gui.screen.ChatScreen;
+//$$ import net.minecraft.client.gui.screens.ChatScreen;
 //#endif
 
 /**
@@ -36,26 +46,32 @@ import org.spongepowered.asm.mixin.gen.Invoker;
  * 1.16+: private CommandSuggestor#highlight
  */
 @Mixin(
-        //#if MC >= 11500
-        CommandSuggestions.class
-        //#else
-        //$$ ChatScreen.class
-        //#endif
+		//#if MC >= 11500
+		CommandSuggestions.class
+		//#else
+		//$$ ChatScreen.class
+		//#endif
 )
-public interface CommandSuggestorAccessor {
-    @Invoker(
-            "formatText"
-            //#if MC < 11500
-            //$$ "getRenderText"
-            //#endif
-    )
-    static
-        //#if MC >= 11600
-    FormattedCharSequence
-    //#else
-    //$$ String
-    //#endif
-    invokeHighlight(ParseResults<SharedSuggestionProvider> parse, String original, int firstCharacterIndex) {
-        throw new RuntimeException();
-    }
+public interface CommandSuggestorAccessor
+{
+	@Invoker("formatText")
+	static
+	//#if MC >= 11600
+	FormattedCharSequence
+	//#else
+	//$$ String
+	//#endif
+	invokeHighlight(
+			//#if MC >= 26.4
+			ParseResults<?> parse,
+			//#elseif MC >= 12106
+			//$$ ParseResults<ClientSuggestionProvider> parse,
+			//#else
+			//$$ ParseResults<SharedSuggestionProvider> parse,
+			//#endif
+			String original, int firstCharacterIndex
+	)
+	{
+		throw new RuntimeException();
+	}
 }

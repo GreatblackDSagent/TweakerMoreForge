@@ -21,45 +21,56 @@
 package me.fallenbreath.tweakermore.impl.features.infoView.growthSpeed.handlers;
 
 import me.fallenbreath.tweakermore.impl.features.infoView.cache.RenderVisitorWorldView;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.MushroomBlock;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.MushroomBlock;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
 import static me.fallenbreath.tweakermore.util.Messenger.s;
 
-public class SmallMushroomGrowthSpeedRenderer extends BasicGrowthSpeedRendererHandler {
-    @Override
-    public boolean isTarget(BlockState blockState) {
-        return blockState.getBlock() instanceof MushroomBlock;
-    }
+public class SmallMushroomGrowthSpeedRenderer extends BasicGrowthSpeedRendererHandler
+{
+	@Override
+	public boolean isTarget(BlockState blockState)
+	{
+		return blockState.getBlock() instanceof MushroomBlock;
+	}
 
-    @Override
-    public void addInfoLines(RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos, List<MutableComponent> lines) {
-        int count = countSameBlocks(world, pos);
-        boolean canGrow = countSameBlocks(world, pos) < 5;
-        if (isCrossHairPos) {
-            lines.add(pair(tr("mushroom.count"), s(count, ChatFormatting.GOLD)));
-            lines.add(pair(tr("mushroom.can_grow"), bool(canGrow)));
-        } else {
-            lines.add(bool(canGrow));
-        }
-    }
+	@Override
+	public void addInfoLines(RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos, List<MutableComponent> lines)
+	{
+		int count = countSameBlocks(world, pos);
+		boolean canGrow = countSameBlocks(world, pos) < 5;
+		if (isCrossHairPos)
+		{
+			lines.add(pair(tr("mushroom.count"), s(count, ChatFormatting.GOLD)));
+			lines.add(pair(tr("mushroom.can_grow"), bool(canGrow)));
+		}
+		else
+		{
+			lines.add(bool(canGrow));
+		}
+	}
 
-    private static int countSameBlocks(RenderVisitorWorldView world, BlockPos pos) {
-        Block mushroomBlock = world.getBlockState(pos).getBlock();
+	/**
+	 * Reference: {@link net.minecraft.world.level.block.MushroomBlock#scheduledTick} or {@link net.minecraft.world.level.block.MushroomBlock#randomTick}
+	 */
+	private static int countSameBlocks(RenderVisitorWorldView world, BlockPos pos)
+	{
+		Block mushroomBlock = world.getBlockState(pos).getBlock();
 
-        int count = 0;
-        for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-4, -1, -4), pos.offset(4, 1, 4))) {
-            if (world.getBlockState(blockPos).getBlock() == mushroomBlock) {
-                count++;
-            }
-        }
-        return count;
-    }
+		int count = 0;
+		for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-4, -1, -4), pos.offset(4, 1, 4)))
+		{
+			if (world.getBlockState(blockPos).getBlock() == mushroomBlock)
+			{
+				count++;
+			}
+		}
+		return count;
+	}
 }

@@ -26,111 +26,125 @@ import com.mojang.datafixers.util.Pair;
 import fi.dy.masa.malilib.util.WorldUtils;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.features.infoView.InfoViewer;
-import me.fallenbreath.tweakermore.util.PlatformUtils;
+import me.fallenbreath.tweakermore.util.EntityUtils;
+import me.fallenbreath.tweakermore.util.FabricUtils;
 import me.fallenbreath.tweakermore.util.PositionUtils;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
-import me.fallenbreath.tweakermore.util.render.context.RenderContext;
+import me.fallenbreath.tweakermore.util.render.context.WorldRenderContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 
 import java.util.*;
 import java.util.function.Function;
 
-public class InfoViewCachedRenderer {
-    private long cacheUpdateNs = 0;
-    private CacheData cacheData = null;
+public class InfoViewCachedRenderer
+{
+	private long cacheUpdateNs = 0;
+	private CacheData cacheData = null;
 
-    private boolean isCacheInvalid() {
-        ClientLevel clientWorld = Minecraft.getInstance().level;
-        return clientWorld == null || this.cacheData == null || clientWorld != this.cacheData.clientWorld;
-    }
+	private boolean isCacheInvalid()
+	{
+		ClientLevel clientWorld = Minecraft.getInstance().level;
+		return clientWorld == null || this.cacheData == null || clientWorld != this.cacheData.clientWorld;
+	}
 
-    public void render(RenderContext renderContext, List<InfoViewer> viewers) {
-        Minecraft mc = Minecraft.getInstance();
-        Level world = WorldUtils.getBestWorld(mc);
-        Level clientWorld = mc.level;
-        LocalPlayer cameraPlayer = InfoViewCameraUtils.getCameraEntity();
-        if (world == null || clientWorld == null || cameraPlayer == null) {
-            return;
-        }
+	public void render(WorldRenderContext renderContext, List<InfoViewer> viewers)
+	{
+		Minecraft mc = Minecraft.getInstance();
+		Level world = WorldUtils.getBestWorld(mc);
+		Level clientWorld = mc.level;
+		LocalPlayer cameraPlayer = InfoViewCameraUtils.getCameraEntity();
+		if (world == null || clientWorld == null || cameraPlayer == null)
+		{
+			return;
+		}
 
-        Vec3 camPos = cameraPlayer.getEyePosition(RenderUtils.tickDelta);
-        Vec3 camVec = cameraPlayer.getLookAngle();
+		Vec3 camPos = cameraPlayer.getEyePosition(RenderUtils.tickDelta);
+		Vec3 camVec = cameraPlayer.getViewVector(RenderUtils.tickDelta);
 
-        long now = System.nanoTime();
-        long ups = TweakerMoreConfigs.INFO_VIEW_SCANNING_PER_SECOND.getIntegerValue();
-        if (this.isCacheInvalid() || ups == 0 || this.cacheUpdateNs == 0 || now - this.cacheUpdateNs >= 1e9 / ups) {
-            this.cacheData = new CacheData(world, clientWorld);
-            this.cacheUpdateNs = now;
+		long now = System.nanoTime();
+		long ups = TweakerMoreConfigs.INFO_VIEW_SCANNING_PER_SECOND.getIntegerValue();
+		if (this.isCacheInvalid() || ups == 0 || this.cacheUpdateNs == 0 || now - this.cacheUpdateNs >= 1e9 / ups)
+		{
+			this.cacheData = new CacheData(world, clientWorld);
+			this.cacheUpdateNs = now;
 
-            RenderVisitorWorldView worldView = this.cacheData.worldView;
-            Map<BlockPos, List<InfoViewer.Renderer>> renderingPositions = Maps.newHashMap();
-            for (InfoViewer viewer : viewers) {
-                viewer.scanForRender(this.cacheData.scanningCache, camPos, camVec).forEach((pos, renderer) -> {
-                    if (viewer.shouldRenderFor(worldView, pos)) {
-                        if (!worldView.isBestWorldServerWorld() && viewer.requireBlockEntitySyncing(worldView, pos)) {
-                            worldView.syncBlockEntity(pos);
-                        }
-                        renderingPositions.computeIfAbsent(pos, k -> Lists.newArrayList()).add(renderer);
-                    }
-                });
-            }
+			RenderVisitorWorldView worldView = this.cacheData.worldView;
+			Map<BlockPos, List<InfoViewer.Renderer>> renderingPositions = Maps.newHashMap();
+			for (InfoViewer viewer : viewers)
+			{
+				viewer.scanForRender(this.cacheData.scanningCache, camPos, camVec).forEach((pos, renderer) -> {
+					if (viewer.shouldRenderFor(worldView, pos))
+					{
+						if (!worldView.isBestWorldServerWorld() && viewer.requireBlockEntitySyncing(worldView, pos))
+						{
+							worldView.syncBlockEntity(pos);
+						}
+						renderingPositions.computeIfAbsent(pos, k -> Lists.newArrayList()).add(renderer);
+					}
+				});
+			}
 
-            renderingPositions.keySet().stream().
-                    map(pos -> Pair.of(pos, camPos.distanceToSqr(PositionUtils.centerOf(pos)))).
-                    // sort by distance in descending order, so we render block info from far to near (simulating depth test)
-                            sorted(Collections.reverseOrder(Comparator.comparingDouble(Pair::getSecond))).
-                    forEach(pair -> {
-                        BlockPos pos = pair.getFirst();
-                        this.cacheData.renderingPositions.put(pos, renderingPositions.get(pos));
-                    });
-        }
+			renderingPositions.keySet().stream().
+					map(pos -> Pair.of(pos, camPos.distanceToSqr(PositionUtils.centerOf(pos)))).
+					// sort by distance in descending order, so we render block info from far to near (simulating depth test)
+					sorted(Collections.reverseOrder(Comparator.comparingDouble(Pair::getSecond))).
+					forEach(pair -> {
+						BlockPos pos = pair.getFirst();
+						this.cacheData.renderingPositions.put(pos, renderingPositions.get(pos));
+					});
+		}
 
-        // debug
-        if (TweakerMoreConfigs.TWEAKERMORE_DEBUG_BOOL.getBooleanValue() && PlatformUtils.isDevelopmentEnvironment()) {
-            Function<BlockPos, Double> distanceGetter = pos -> camPos.distanceTo(PositionUtils.centerOf(pos));
-            Collection<BlockPos> positions = this.cacheData.renderingPositions.keySet();
-            double maxDis = positions.stream().map(distanceGetter).mapToDouble(x -> x).max().orElse(1);
-            positions.forEach(pos -> me.fallenbreath.tweakermore.util.render.TextRenderer.create().
-                    color(0xFFFFFF00 | (int) (255.0 * distanceGetter.apply(pos) / maxDis)).
-                    atCenter(pos).text("x").render()
-            );
-        }
+		// debug
+		if (TweakerMoreConfigs.TWEAKERMORE_DEBUG_BOOL.getBooleanValue() && FabricUtils.isDevelopmentEnvironment())
+		{
+			Function<BlockPos, Double> distanceGetter = pos -> camPos.distanceTo(PositionUtils.centerOf(pos));
+			Collection<BlockPos> positions = this.cacheData.renderingPositions.keySet();
+			double maxDis = positions.stream().map(distanceGetter).mapToDouble(x -> x).max().orElse(1);
+			positions.forEach(pos -> me.fallenbreath.tweakermore.util.render.TextRenderer.create().
+					color(0xFFFFFF00 | (int)(255.0 * distanceGetter.apply(pos) / maxDis)).
+					atCenter(pos).text("x").render()
+			);
+		}
 
-        // do the render
-        this.cacheData.renderingPositions.forEach((pos, renderers) -> {
-            for (InfoViewer.Renderer renderer : renderers) {
-                renderer.render(renderContext, this.cacheData.worldView, pos);
-            }
-        });
-    }
+		// do the render
+		this.cacheData.renderingPositions.forEach((pos, renderers) -> {
+			for (InfoViewer.Renderer renderer : renderers)
+			{
+				renderer.render(renderContext, this.cacheData.worldView, pos);
+			}
+		});
+	}
 
-    public void onClientTick() {
-        this.cacheData = null;
-    }
+	public void onClientTick()
+	{
+		this.cacheData = null;
+	}
 
-    private static class CacheData {
-        @SuppressWarnings("FieldCanBeLocal")
-        private final Level bestWorld;  // WorldUtils.getBestWorld()
-        private final Level clientWorld;
-        private final RenderVisitorWorldView worldView;
+	private static class CacheData
+	{
+		@SuppressWarnings("FieldCanBeLocal")
+		private final Level bestWorld;  // WorldUtils.getBestWorld()
+		private final Level clientWorld;
+		private final RenderVisitorWorldView worldView;
 
-        private final ScanningCache scanningCache;
-        private final Map<BlockPos, List<InfoViewer.Renderer>> renderingPositions;
+		private final ScanningCache scanningCache;
+		private final Map<BlockPos, List<InfoViewer.Renderer>> renderingPositions;
 
-        private CacheData(Level bestWorld, Level clientWorld) {
-            this.bestWorld = bestWorld;
-            this.clientWorld = clientWorld;
-            SimpleCachedWorldView cachedBestWorld = new SimpleCachedWorldView(bestWorld);
-            SimpleCachedWorldView cachedClientWorld = clientWorld != bestWorld ? new SimpleCachedWorldView(clientWorld) : cachedBestWorld;
-            this.worldView = new RenderVisitorWorldView(cachedBestWorld, cachedClientWorld);
+		private CacheData(Level bestWorld, Level clientWorld)
+		{
+			this.bestWorld = bestWorld;
+			this.clientWorld = clientWorld;
+			SimpleCachedWorldView cachedBestWorld = new SimpleCachedWorldView(bestWorld);
+			SimpleCachedWorldView cachedClientWorld = clientWorld != bestWorld ? new SimpleCachedWorldView(clientWorld) : cachedBestWorld;
+			this.worldView = new RenderVisitorWorldView(cachedBestWorld, cachedClientWorld);
 
-            this.scanningCache = new ScanningCache();
-            this.renderingPositions = Maps.newLinkedHashMap();
-        }
-    }
+			this.scanningCache = new ScanningCache();
+			this.renderingPositions = Maps.newLinkedHashMap();
+		}
+	}
 }

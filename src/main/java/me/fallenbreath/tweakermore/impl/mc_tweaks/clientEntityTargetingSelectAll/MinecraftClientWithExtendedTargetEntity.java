@@ -23,9 +23,10 @@ package me.fallenbreath.tweakermore.impl.mc_tweaks.clientEntityTargetingSelectAl
 import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.Nullable;
 
-public interface MinecraftClientWithExtendedTargetEntity {
-    @Nullable
-    EntityHitResult getExtendedEntityHitResult$TKM();
+public interface MinecraftClientWithExtendedTargetEntity
+{
+	@Nullable
+	EntityHitResult getExtendedEntityHitResult$TKM();
 
-    void setExtendedEntityHitResult$TKM(@Nullable EntityHitResult entityHitResult);
+	void setExtendedEntityHitResult$TKM(@Nullable EntityHitResult entityHitResult);
 }

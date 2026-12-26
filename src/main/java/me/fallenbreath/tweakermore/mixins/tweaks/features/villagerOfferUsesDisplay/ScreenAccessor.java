@@ -27,7 +27,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 // used in mc1.20+
 @Mixin(Screen.class)
-public interface ScreenAccessor {
-    @Accessor("font")
-    Font getTextRenderer();
+public interface ScreenAccessor
+{
+	@Accessor("font")
+	Font getTextRenderer();
 }

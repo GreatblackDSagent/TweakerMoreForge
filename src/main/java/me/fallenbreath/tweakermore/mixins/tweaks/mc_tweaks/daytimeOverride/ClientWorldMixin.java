@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2023  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,50 +20,14 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.daytimeOverride;
 
-import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-import com.llamalad7.mixinextras.sugar.ref.LocalLongRef;
-import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.client.multiplayer.ClientLevel;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-//#if MC >= 12103
-//$$ import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-//#endif
 
 /**
- * Modify daytime here too,
- * so the logic used when the client received a time update packet can be reused by us (gamerule changing etc.)
+ * mc <  26.1 : subproject 1.15.2 (main project)
+ * mc >= 26.1 : subproject 26.1.2        <--------
  */
-@Mixin(ClientLevel.class)
-public abstract class ClientWorldMixin {
-    @Inject(
-            //#if MC >= 12103
-            method = "setTimeFromServer",
-            //#else
-            //$$ method = "setTimeOfDay",
-            //#endif
-            at = @At("HEAD")
-    )
-    private void overwriteDayTime(
-            CallbackInfo ci,
-            //#if MC >= 12103
-            @Local(argsOnly = true, ordinal = 1) LocalLongRef timeOfDay,
-            @Local(argsOnly = true) LocalBooleanRef shouldTickTimeOfDay
-            //#else
-            //$$ @Local(argsOnly = true) LocalLongRef timeOfDay
-            //#endif
-    ) {
-        if (TweakerMoreConfigs.DAYTIME_OVERRIDE.getBooleanValue()) {
-            //#if MC >= 12103
-            timeOfDay.set(TweakerMoreConfigs.DAYTIME_OVERRIDE_VALUE.getIntegerValue());
-            shouldTickTimeOfDay.set(false);
-            //#else
-            //$$ timeOfDay.set(-TweakerMoreConfigs.DAYTIME_OVERRIDE_VALUE.getIntegerValue());
-            //#endif
-        }
-    }
+@Mixin(DummyClass.class)
+public abstract class ClientWorldMixin
+{
 }

@@ -20,6 +20,7 @@
 
 package me.fallenbreath.tweakermore.impl.mc_tweaks.itemTooltipHideUntilMouseMove;
 
-public class MalilibRenderTooltipLastCancelHelper {
-    public static final ThreadLocal<Boolean> shouldCancel = ThreadLocal.withInitial(() -> false);
+public class MalilibRenderTooltipLastCancelHelper
+{
+	public static final ThreadLocal<Boolean> shouldCancel = ThreadLocal.withInitial(() -> false);
 }

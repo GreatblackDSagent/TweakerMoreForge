@@ -24,33 +24,37 @@ import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.alchemy.PotionContents;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //#if MC >= 12006
-//$$ import net.minecraft.component.DataComponentTypes;
+import net.minecraft.core.component.DataComponents;
 //#endif
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "[1.19.4,)"))
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = ">=1.19.4"))
 @Mixin(ItemStack.class)
-public abstract class ItemStackMixin {
-    @Inject(method = "hasFoil", at = @At("RETURN"), cancellable = true)
-    private void potionItemShouldHaveEnchantmentGlint_alwaysHasGlint(CallbackInfoReturnable<Boolean> cir) {
-        if (TweakerMoreConfigs.POTION_ITEM_SHOULD_HAVE_ENCHANTMENT_GLINT.getBooleanValue()) {
-            var self = (ItemStack) (Object) this;
-            if (self.getItem() instanceof PotionItem) {
-                //#if MC >= 12006
-                boolean hasEffect = self.get(DataComponents.POTION_CONTENTS) != null;
-                //#else
-                //$$ boolean hasEffect = !PotionUtil.getPotionEffects(self).isEmpty();
-                //#endif
-                cir.setReturnValue(cir.getReturnValue() || hasEffect);
-            }
-        }
-    }
+public abstract class ItemStackMixin
+{
+	@Inject(method = "hasFoil", at = @At("RETURN"), cancellable = true)
+	private void potionItemShouldHaveEnchantmentGlint_alwaysHasGlint(CallbackInfoReturnable<Boolean> cir)
+	{
+		if (TweakerMoreConfigs.POTION_ITEM_SHOULD_HAVE_ENCHANTMENT_GLINT.getBooleanValue())
+		{
+			var self = (ItemStack)(Object)this;
+			if (self.getItem() instanceof PotionItem)
+			{
+				//#if MC >= 12006
+				boolean hasEffect = self.get(DataComponents.POTION_CONTENTS) != null;
+				//#else
+				//$$ boolean hasEffect = !PotionUtils.getMobEffects(self).isEmpty();
+				//#endif
+				cir.setReturnValue(cir.getReturnValue() || hasEffect);
+			}
+		}
+	}
 }

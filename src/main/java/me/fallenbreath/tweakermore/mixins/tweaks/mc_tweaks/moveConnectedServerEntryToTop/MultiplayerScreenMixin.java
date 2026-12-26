@@ -32,27 +32,32 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(JoinMultiplayerScreen.class)
-public abstract class MultiplayerScreenMixin {
-    @Shadow
-    private ServerList servers;
+public abstract class MultiplayerScreenMixin
+{
+	@Shadow
+	private ServerList servers;
 
-    @Inject(
-            method = "join",
-            at = @At("HEAD")
-    )
-    private void moveConnectedServerEntryToTop_recordServerInfoIndex(ServerData entry, CallbackInfo ci) {
-        if (!TweakerMoreConfigs.MOVE_CONNECTED_SERVER_ENTRY_TO_TOP.getBooleanValue()) {
-            return;
-        }
+	@Inject(
+			method = "join",
+			at = @At("HEAD")
+	)
+	private void moveConnectedServerEntryToTop_recordServerInfoIndex(ServerData entry, CallbackInfo ci)
+	{
+		if (!TweakerMoreConfigs.MOVE_CONNECTED_SERVER_ENTRY_TO_TOP.getBooleanValue())
+		{
+			return;
+		}
 
-        MoveConnectedServerEntryToTopHelper.selectedIndex = -1;
-        if (this.servers == null) {
-            return;
-        }
+		MoveConnectedServerEntryToTopHelper.selectedIndex = -1;
+		if (this.servers == null)
+		{
+			return;
+		}
 
-        int idx = ((ServerListAccessor) this.servers).getServers().indexOf(entry);
-        if (idx != -1) {
-            MoveConnectedServerEntryToTopHelper.selectedIndex = idx;
-        }
-    }
+		int idx = ((ServerListAccessor)this.servers).getServers().indexOf(entry);
+		if (idx != -1)
+		{
+			MoveConnectedServerEntryToTopHelper.selectedIndex = idx;
+		}
+	}
 }

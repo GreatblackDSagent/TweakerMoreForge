@@ -21,8 +21,8 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.features.pistorder;
 
 import me.fallenbreath.tweakermore.impl.features.pistorder.ImmovableBlockPosRecorder;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
+import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,52 +35,55 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PistonStructureResolver.class)
-public abstract class PistonHandlerMixin implements ImmovableBlockPosRecorder {
-    @Shadow
-    @Final
-    private BlockPos startPos;
+public abstract class PistonHandlerMixin implements ImmovableBlockPosRecorder
+{
+	@Shadow @Final private BlockPos startPos;
 
-    @Unique
-    private BlockPos tweakerMoreForge$immovableBlockPos = null;
+	@Unique
+	private BlockPos immovableBlockPos = null;
 
-    @Inject(method = "resolve", at = @At("HEAD"))
-    private void tkmPistorder_resetImmovableBlockPos(CallbackInfoReturnable<Boolean> cir) {
-        this.tweakerMoreForge$immovableBlockPos = null;
-    }
+	@Inject(method = "resolve", at = @At("HEAD"))
+	private void tkmPistorder_resetImmovableBlockPos(CallbackInfoReturnable<Boolean> cir)
+	{
+		this.immovableBlockPos = null;
+	}
 
-    @Inject(
-            method = "resolve",
-            at = @At(
-                    value = "RETURN",
-                    ordinal = 1
-            )
-    )
-    private void tkmPistorder_recordImmovableBlockPos(CallbackInfoReturnable<Boolean> cir) {
-        this.tweakerMoreForge$immovableBlockPos = this.startPos;
-    }
+	@Inject(
+			method = "resolve",
+			at = @At(
+					value = "RETURN",
+					ordinal = 1
+			)
+	)
+	private void tkmPistorder_recordImmovableBlockPos(CallbackInfoReturnable<Boolean> cir)
+	{
+		this.immovableBlockPos = this.startPos;
+	}
 
-    @ModifyVariable(
-            method = "addBlockLine",
-            slice = @Slice(
-                    from = @At(
-                            value = "INVOKE",
-                            target = "Lnet/minecraft/world/level/block/piston/PistonBaseBlock;isPushable(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;ZLnet/minecraft/core/Direction;)Z",
-                            ordinal = 2
-                    )
-            ),
-            at = @At(
-                    value = "RETURN",
-                    ordinal = 0
-            ),
-            ordinal = 1
-    )
-    private BlockPos tkmPistorder_recordImmovableBlockPos(BlockPos value) {
-        this.tweakerMoreForge$immovableBlockPos = value;
-        return value;
-    }
+	@ModifyVariable(
+			method = "addBlockLine",
+			slice = @Slice(
+					from = @At(
+							value = "INVOKE",
+							target = "Lnet/minecraft/world/level/block/piston/PistonBaseBlock;isPushable(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;ZLnet/minecraft/core/Direction;)Z",
+							ordinal = 2
+					)
+			),
+			at = @At(
+					value = "RETURN",
+					ordinal = 0
+			),
+			ordinal = 1
+	)
+	private BlockPos tkmPistorder_recordImmovableBlockPos(BlockPos blockPos)
+	{
+		this.immovableBlockPos = blockPos;
+		return blockPos;
+	}
 
-    @Override
-    public @Nullable BlockPos getImmovableBlockPos$TKM() {
-        return this.tweakerMoreForge$immovableBlockPos;
-    }
+	@Override
+	public @Nullable BlockPos getImmovableBlockPos$TKM()
+	{
+		return this.immovableBlockPos;
+	}
 }

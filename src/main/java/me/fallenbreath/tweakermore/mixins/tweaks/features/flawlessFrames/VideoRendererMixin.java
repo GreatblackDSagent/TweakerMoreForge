@@ -34,9 +34,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Restriction(require = @Condition(ModIds.replay_mod))
 @Pseudo
 @Mixin(targets = "com.replaymod.render.rendering.VideoRenderer")
-public abstract class VideoRendererMixin {
-    @Inject(method = "finish", at = @At("TAIL"), remap = false)
-    private void flawlessFrames_onVideoRenderFinished(CallbackInfo ci) {
-        FlawlessFramesHandler.refreshHook();
-    }
+public abstract class VideoRendererMixin
+{
+	@Inject(method = "finish", at = @At("TAIL"), remap = false)
+	private void flawlessFrames_onVideoRenderFinished(CallbackInfo ci)
+	{
+		FlawlessFramesHandler.refreshHook();
+	}
 }

@@ -20,38 +20,47 @@
 
 package me.fallenbreath.tweakermore.impl.features.schematicProPlace.restrict;
 
-import me.fallenbreath.tweakermore.util.BlockUtils;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+
+//#if MC >= 12000
+import me.fallenbreath.tweakermore.util.BlockUtils;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
+//#else
+//$$ import net.minecraft.world.level.material.Material;
 //#endif
 
 /**
  * Test if the block is interact-able
  */
-public interface InteractAbleTester {
-    boolean isInteractAble(Player player, BlockState worldState);
+public interface InteractAbleTester
+{
+	boolean isInteractAble(Player player, BlockState worldState);
 
-    default InteractAbleTester and(InteractAbleTester other) {
-        return (player, worldState) -> this.isInteractAble(player, worldState) && other.isInteractAble(player, worldState);
-    }
+	default InteractAbleTester and(InteractAbleTester other)
+	{
+		return (player, worldState) -> this.isInteractAble(player, worldState) && other.isInteractAble(player, worldState);
+	}
 
-    static InteractAbleTester always() {
-        return (player, worldState) -> true;
-    }
+	static InteractAbleTester always()
+	{
+		return (player, worldState) -> true;
+	}
 
-    static InteractAbleTester playerCanModifyWorld() {
-        return (player, worldState) -> player.mayBuild();
-    }
+	static InteractAbleTester playerCanModifyWorld()
+	{
+		return (player, worldState) -> player.mayBuild();
+	}
 
-    /**
-     * For doors / trapdoors
-     */
-    static InteractAbleTester canOpenByHand() {
-        //#if MC >= 12000
-        return (player, worldState) -> BlockUtils.getBlockSetType(worldState.getBlock()).map(BlockSetType::canOpenByHand).orElse(false);
-        //#else
-        //$$ return (player, worldState) -> worldState.getMaterial() != Material.METAL;
-        //#endif
-    }
+	/**
+	 * For doors / trapdoors
+	 */
+	static InteractAbleTester canOpenByHand()
+	{
+		//#if MC >= 12000
+		return (player, worldState) -> BlockUtils.getBlockSetType(worldState.getBlock()).map(BlockSetType::canOpenByHand).orElse(false);
+		//#else
+		//$$ return (player, worldState) -> worldState.getMaterial() != Material.METAL;
+		//#endif
+	}
 }

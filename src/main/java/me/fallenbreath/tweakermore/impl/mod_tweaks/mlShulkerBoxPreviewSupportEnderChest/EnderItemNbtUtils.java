@@ -23,20 +23,28 @@ package me.fallenbreath.tweakermore.impl.mod_tweaks.mlShulkerBoxPreviewSupportEn
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 
-public class EnderItemNbtUtils {
-    public static boolean containsList(CompoundTag nbt, String key) {
-        //#if MC >= 12105
-        //$$ return nbt.getList(key).isPresent();
-        //#else
-        return nbt.contains(key, 9  /* LIST */);
-        //#endif
-    }
+public class EnderItemNbtUtils
+{
+	public static boolean containsList(CompoundTag nbt, String key)
+	{
+		//#if MC >= 12105
+		return nbt.getList(key).isPresent();
+		//#else
+		//$$ return nbt.contains(key, 9  /* LIST */);
+		//#endif
+	}
 
-    public static ListTag getNbtListOrEmpty(CompoundTag nbt, String key) {
-        //#if MC >= 12105
-        //$$ return nbt.getList(key).orElseGet(NbtList::new);
-        //#else
-        return nbt.getList(key, 10  /* NBT */);
-        //#endif
-    }
+	/**
+	 * NOTES: in mc1.21.5+, no "all list items are nbt" check will be made,
+	 * matching the vanilla implementation ${@link net.minecraft.world.entity.player.Player#readAdditionalSaveData}
+	 * to read the "EnderItems" list
+	 */
+	public static ListTag getNbtListOrEmpty(CompoundTag nbt, String key)
+	{
+		//#if MC >= 12105
+		return nbt.getList(key).orElseGet(ListTag::new);
+		//#else
+		//$$ return nbt.getList(key, 10  /* NBT */);
+		//#endif
+	}
 }

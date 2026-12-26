@@ -33,10 +33,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Coerce;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
@@ -46,49 +43,54 @@ import java.util.Optional;
 @Restriction(require = @Condition(ModIds.optifine))
 @Pseudo
 @Mixin(targets = "net.optifine.player.PlayerConfigurationReceiver")
-public abstract class PlayerConfigurationReceiverMixin {
-    @Shadow(remap = false)
-    private String player;
+public abstract class PlayerConfigurationReceiverMixin
+{
+	@Shadow(remap = false)
+	private String player;
 
-    @Unique
-    @Nullable
-    private OverrideImpl currentOverrideImpl = null;
+	@Unique
+	@Nullable
+	private OverrideImpl currentOverrideImpl = null;
 
-    @ModifyVariable(
-            method = "fileDownloadFinished",
-            at = @At("HEAD"),
-            argsOnly = true,
-            remap = false
-    )
-    private byte[] replacePlayerCfgContent$TKM(byte[] bytes) {
-        Optional<OverrideImpl> override = OptifinePlayerExtraModelOverrider.overridePlayerConfig(this.player);
-        this.currentOverrideImpl = null;
+	@ModifyVariable(
+			method = "fileDownloadFinished",
+			at = @At("HEAD"),
+			argsOnly = true,
+			remap = false
+	)
+	private byte[] replacePlayerCfgContent$TKM(byte[] bytes)
+	{
+		Optional<OverrideImpl> override = OptifinePlayerExtraModelOverrider.overridePlayerConfig(this.player);
+		this.currentOverrideImpl = null;
 
-        if (override.isPresent()) {
-            this.currentOverrideImpl = override.get();
-            bytes = override.get().cfg;
-        }
+		if (override.isPresent())
+		{
+			this.currentOverrideImpl = override.get();
+			bytes = override.get().cfg;
+		}
 
-        return bytes;
-    }
+		return bytes;
+	}
 
-    @Inject(
-            method = "fileDownloadFinished",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/optifine/player/PlayerConfigurationParser;parsePlayerConfiguration(Lcom/google/gson/JsonElement;)Lnet/optifine/player/PlayerConfiguration;"
-            ),
-            remap = false,
-            locals = LocalCapture.CAPTURE_FAILSOFT
-    )
-    private void attachOverrideToPlayerConfigParser$TKM(
-            String url, byte[] bytes, Throwable exception,
-            CallbackInfo ci,
-            String s, JsonParser jsonparser, JsonElement jsonelement,
-            @Coerce Object playerconfigurationparser
-    ) {
-        if (this.currentOverrideImpl != null) {
-            ((PlayerConfigurationParserWithOverride) playerconfigurationparser).setOverride$TKM(this.currentOverrideImpl);
-        }
-    }
+	@Inject(
+			method = "fileDownloadFinished",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/optifine/player/PlayerConfigurationParser;parsePlayerConfiguration(Lcom/google/gson/JsonElement;)Lnet/optifine/player/PlayerConfiguration;"
+			),
+			remap = false,
+			locals = LocalCapture.CAPTURE_FAILSOFT
+	)
+	private void attachOverrideToPlayerConfigParser$TKM(
+			String url, byte[] bytes, Throwable exception,
+			CallbackInfo ci,
+			String s, JsonParser jsonparser, JsonElement jsonelement,
+			@Coerce Object playerconfigurationparser
+	)
+	{
+		if (this.currentOverrideImpl != null)
+		{
+			((PlayerConfigurationParserWithOverride)playerconfigurationparser).setOverride$TKM(this.currentOverrideImpl);
+		}
+	}
 }

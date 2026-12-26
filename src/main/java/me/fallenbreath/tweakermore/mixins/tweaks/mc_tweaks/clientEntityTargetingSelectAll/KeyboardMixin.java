@@ -33,26 +33,27 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(KeyboardHandler.class)
-public abstract class KeyboardMixin {
+public abstract class KeyboardMixin
+{
+	@Shadow @Final private Minecraft minecraft;
 
-    @Shadow
-    @Final
-    private Minecraft minecraft;
-
-    @ModifyExpressionValue(
-            method = "copyRecreateCommand",
-            at = @At(
-                    value = "FIELD",
-                    target = "Lnet/minecraft/client/Minecraft;hitResult:Lnet/minecraft/world/phys/HitResult;"
-            )
-    )
-    private HitResult clientEntityTargetingSelectAll_hackF3I(HitResult crosshairTarget) {
-        if (TweakerMoreConfigs.CLIENT_ENTITY_TARGETING_SUPPORT_ALL.getBooleanValue()) {
-            EntityHitResult entityHitResult = ((MinecraftClientWithExtendedTargetEntity) this.minecraft).getExtendedEntityHitResult$TKM();
-            if (entityHitResult != null) {
-                crosshairTarget = entityHitResult;
-            }
-        }
-        return crosshairTarget;
-    }
+	@ModifyExpressionValue(
+			method = "copyRecreateCommand",
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/client/Minecraft;hitResult:Lnet/minecraft/world/phys/HitResult;"
+			)
+	)
+	private HitResult clientEntityTargetingSelectAll_hackF3I(HitResult crosshairTarget)
+	{
+		if (TweakerMoreConfigs.CLIENT_ENTITY_TARGETING_SUPPORT_ALL.getBooleanValue())
+		{
+			EntityHitResult entityHitResult = ((MinecraftClientWithExtendedTargetEntity)this.minecraft).getExtendedEntityHitResult$TKM();
+			if (entityHitResult != null)
+			{
+				crosshairTarget = entityHitResult;
+			}
+		}
+		return crosshairTarget;
+	}
 }

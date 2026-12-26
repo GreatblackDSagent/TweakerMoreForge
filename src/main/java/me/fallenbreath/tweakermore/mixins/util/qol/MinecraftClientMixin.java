@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2023  Fallen_Breath and contributors
+ * Copyright (C) 2024  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,38 +20,11 @@
 
 package me.fallenbreath.tweakermore.mixins.util.qol;
 
-import me.fallenbreath.conditionalmixin.api.annotation.Condition;
-import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.util.mixin.DummyClass;
-import me.fallenbreath.tweakermore.util.mixin.testers.DevelopmentEnvironmentTester;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Restriction(require = @Condition(type = Condition.Type.TESTER, tester = DevelopmentEnvironmentTester.class))
 @Mixin(DummyClass.class)
-public abstract class MinecraftClientMixin {
-/*	// impl in mc [1.16, 1.20.4)
-    @Redirect(
-            //#if MC >= 11800
-            //$$ method = "createUserApiService",
-            //#elseif MC >= 11700
-            //$$ method = "createSocialInteractionsService",
-            //#else
-            method = "method_31382",
-            //#endif
-            at = @At(
-                    value = "INVOKE",
-                    //#if MC >= 11800
-                    //$$ target = "Lorg/slf4j/Logger;error(Ljava/lang/String;Ljava/lang/Throwable;)V",
-                    //#else
-                    target = "Lorg/apache/logging/log4j/Logger;error(Ljava/lang/String;Ljava/lang/Throwable;)V",
-                    //#endif
-                    remap = false
-            ),
-            remap = true,
-            require = 0
-    )
-    private void stopLoggingAuthenticationVerifyFailureInDevelopmentEnvironment(@Coerce Object logger, String s, Throwable throwable)
-    {
-        // do nothing
-    }*/
+public abstract class MinecraftClientMixin
+{
+	// impl in mc [1.16, 1.20.4)
 }

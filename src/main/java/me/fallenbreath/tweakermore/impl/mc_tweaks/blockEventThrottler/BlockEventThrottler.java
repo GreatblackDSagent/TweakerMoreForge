@@ -23,52 +23,59 @@ package me.fallenbreath.tweakermore.impl.mc_tweaks.blockEventThrottler;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.PositionUtils;
 import me.fallenbreath.tweakermore.util.RegistryUtils;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-public class BlockEventThrottler {
-    public static void throttle(Level world, BlockPos pos, Block block, TimedCounter counter, CallbackInfo ci) {
-        if (!TweakerMoreConfigs.BLOCK_EVENT_THROTTLER.getBooleanValue()) {
-            // tweak not enabled, don't throttle
-            return;
-        }
+public class BlockEventThrottler
+{
+	public static void throttle(Level world, BlockPos pos, Block block, TimedCounter counter, CallbackInfo ci)
+	{
+		if (!TweakerMoreConfigs.BLOCK_EVENT_THROTTLER.getBooleanValue())
+		{
+			// tweak not enabled, don't throttle
+			return;
+		}
 
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || world != mc.level) {
-            // unknown world / player state, don't throttle
-            return;
-        }
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || world != mc.level)
+		{
+			// unknown world / player state, don't throttle
+			return;
+		}
 
-        // target block check
-        String blockId = RegistryUtils.getBlockId(block);
-        if (TweakerMoreConfigs.BLOCK_EVENT_THROTTLER_TARGET_BLOCKS.getStrings().
-                stream().noneMatch(target -> target.equals(blockId))
-        ) {
-            // not in target, don't throttle
-            return;
-        }
+		// target block check
+		String blockId = RegistryUtils.getBlockId(block);
+		if (TweakerMoreConfigs.BLOCK_EVENT_THROTTLER_TARGET_BLOCKS.getStrings().
+				stream().noneMatch(target -> target.equals(blockId))
+		)
+		{
+			// not in target, don't throttle
+			return;
+		}
 
-        // reset the counter for new game tick
-        counter.updateTime(world.getGameTime());
+		// reset the counter for new game tick
+		counter.updateTime(world.getGameTime());
 
-        // threshold counter
-        if (++counter.amount <= TweakerMoreConfigs.BLOCK_EVENT_THROTTLER_THRESHOLD.getIntegerValue()) {
-            // still within the threshold, don't throttle
-            return;
-        }
+		// threshold counter
+		if (++counter.amount <= TweakerMoreConfigs.BLOCK_EVENT_THROTTLER_THRESHOLD.getIntegerValue())
+		{
+			// still within the threshold, don't throttle
+			return;
+		}
 
-        // whitelist range
-        double disSqr = mc.player.distanceToSqr(PositionUtils.centerOf(pos));
-        double whitelistRange = TweakerMoreConfigs.BLOCK_EVENT_THROTTLER_WHITELIST_RANGE.getDoubleValue();
-        if (disSqr < whitelistRange * whitelistRange) {
-            // in whitelist range, don't throttle
-            return;
-        }
+		// whitelist range
+		double disSqr = mc.player.distanceToSqr(PositionUtils.centerOf(pos));
+		double whitelistRange = TweakerMoreConfigs.BLOCK_EVENT_THROTTLER_WHITELIST_RANGE.getDoubleValue();
+		if (disSqr < whitelistRange * whitelistRange)
+		{
+			// in whitelist range, don't throttle
+			return;
+		}
 
-        // cancel the block event, do throttle
-        ci.cancel();
-    }
+		// cancel the block event, do throttle
+		ci.cancel();
+	}
 }

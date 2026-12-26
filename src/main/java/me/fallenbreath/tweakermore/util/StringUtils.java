@@ -24,30 +24,36 @@ import fi.dy.masa.malilib.gui.GuiBase;
 import me.fallenbreath.tweakermore.config.options.TweakerMoreIConfigBase;
 import net.minecraft.ChatFormatting;
 
-public class StringUtils {
-    public static String removeFormattingCode(String string) {
-        return ChatFormatting.stripFormatting(string);
-    }
+public class StringUtils
+{
+	public static String removeFormattingCode(String string)
+	{
+		return ChatFormatting.stripFormatting(string);
+	}
 
-    public static String configsToListLines(Iterable<? extends TweakerMoreIConfigBase> configs) {
-        StringBuilder builder = new StringBuilder();
-        boolean isFirst = true;
-        for (TweakerMoreIConfigBase config : configs) {
-            String id = config.getName();
-            String name = config.getConfigGuiDisplayName();
+	public static String configsToListLines(Iterable<? extends TweakerMoreIConfigBase> configs)
+	{
+		StringBuilder builder = new StringBuilder();
+		boolean isFirst = true;
+		for (TweakerMoreIConfigBase config : configs)
+		{
+			String id = config.getName();
+			String name = config.getConfigGuiDisplayName();
 
-            if (!isFirst) {
-                builder.append("\n");
-            }
-            isFirst = false;
+			if (!isFirst)
+			{
+				builder.append("\n");
+			}
+			isFirst = false;
 
-            builder.append(GuiBase.TXT_GRAY).append("- ");
-            builder.append(GuiBase.TXT_RST).append(name);
+			builder.append(GuiBase.TXT_GRAY).append("- ");
+			builder.append(GuiBase.TXT_RST).append(name);
 
-            if (!id.equals(name)) {
-                builder.append(GuiBase.TXT_GRAY).append(" (").append(id).append(")").append(GuiBase.TXT_RST);
-            }
-        }
-        return builder.toString();
-    }
+			if (!id.equals(name))
+			{
+				builder.append(GuiBase.TXT_GRAY).append(" (").append(id).append(")").append(GuiBase.TXT_RST);
+			}
+		}
+		return builder.toString();
+	}
 }

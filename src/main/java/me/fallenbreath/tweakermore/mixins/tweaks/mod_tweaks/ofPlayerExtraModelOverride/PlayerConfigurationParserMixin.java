@@ -39,59 +39,66 @@ import java.net.Proxy;
 @Restriction(require = @Condition(ModIds.optifine))
 @Pseudo
 @Mixin(targets = "net.optifine.player.PlayerConfigurationParser")
-public abstract class PlayerConfigurationParserMixin implements PlayerConfigurationParserWithOverride {
-    @Unique
-    private OverrideImpl override = null;
+public abstract class PlayerConfigurationParserMixin implements PlayerConfigurationParserWithOverride
+{
+	@Unique
+	private OverrideImpl override = null;
 
-    @Override
-    public void setOverride$TKM(OverrideImpl override) {
-        this.override = override;
-    }
+	@Override
+	public void setOverride$TKM(OverrideImpl override)
+	{
+		this.override = override;
+	}
 
-    @Redirect(
-            method = "downloadModel",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/optifine/http/HttpPipeline;get(Ljava/lang/String;Ljava/net/Proxy;)[B"
-            ),
-            require = 0,
-            remap = false
-    )
-    private byte[] downloadModelOverride$TKM(String urlStr, Proxy proxy) {
-        if (this.override != null && this.override.model != null) {
-            return this.override.model;
-        }
+	@Redirect(
+			method = "downloadModel",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/optifine/http/HttpPipeline;get(Ljava/lang/String;Ljava/net/Proxy;)[B"
+			),
+			require = 0,
+			remap = false
+	)
+	private byte[] downloadModelOverride$TKM(String urlStr, Proxy proxy)
+	{
+		if (this.override != null && this.override.model != null)
+		{
+			return this.override.model;
+		}
 
-        // original logic
-        return invokeHttpPipelineGet(urlStr, proxy);
-    }
+		// original logic
+		return invokeHttpPipelineGet(urlStr, proxy);
+	}
 
-    @Redirect(
-            method = "downloadTextureImage",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/optifine/http/HttpPipeline;get(Ljava/lang/String;Ljava/net/Proxy;)[B"
-            ),
-            require = 0,
-            remap = false
-    )
-    private byte[] downloadTextureOverride$TKM(String urlStr, Proxy proxy) {
-        if (this.override != null && this.override.texture != null) {
-            return this.override.texture;
-        }
+	@Redirect(
+			method = "downloadTextureImage",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/optifine/http/HttpPipeline;get(Ljava/lang/String;Ljava/net/Proxy;)[B"
+			),
+			require = 0,
+			remap = false
+	)
+	private byte[] downloadTextureOverride$TKM(String urlStr, Proxy proxy)
+	{
+		if (this.override != null && this.override.texture != null)
+		{
+			return this.override.texture;
+		}
 
-        // original logic
-        return invokeHttpPipelineGet(urlStr, proxy);
-    }
+		// original logic
+		return invokeHttpPipelineGet(urlStr, proxy);
+	}
 
-    @Unique
-    private static byte[] invokeHttpPipelineGet(String urlStr, Proxy proxy) {
-        // HttpPipeline.get(urlStr, proxy)
-        MutableObject<byte[]> ret = new MutableObject<>();
-        ReflectionUtils.getClass("net.optifine.http.HttpPipeline").ifPresent(clazz -> {
-            byte[] b = ReflectionUtils.<byte[]>invoke(clazz, "get", null, urlStr, proxy).get();
-            ret.setValue(b);
-        });
-        return ret.getValue();
-    }
+	@Unique
+	private static byte[] invokeHttpPipelineGet(String urlStr, Proxy proxy)
+	{
+		// HttpPipeline.get(urlStr, proxy)
+		MutableObject<byte[]> ret = new MutableObject<>();
+		ReflectionUtils.getClass("net.optifine.http.HttpPipeline").ifPresent(clazz -> {
+			byte[] b = ReflectionUtils.<byte[]>invoke(clazz, "get", null, urlStr, proxy).get();
+			ret.setValue(b);
+		});
+		return ret.get();
+	}
 }

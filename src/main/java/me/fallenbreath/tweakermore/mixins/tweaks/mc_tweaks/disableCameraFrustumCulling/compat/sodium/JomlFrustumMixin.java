@@ -31,33 +31,48 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Restriction(require = {@Condition(ModIds.sodium)})
+@Restriction(require = {
+		@Condition(value = ModIds.sodium, versionPredicates = ">0.3.3 <0.5.0")
+})
 @Pseudo
-@Mixin(targets = "me.jellysquid.mods.sodium.client.render.viewport.frustum.SimpleFrustum")
-public abstract class JomlFrustumMixin implements CouldBeAlwaysVisibleFrustum {
-    @Unique
-    private boolean alwaysVisible = false;
+@Mixin(targets = "me.jellysquid.mods.sodium.client.util.frustum.JomlFrustum")
+public abstract class JomlFrustumMixin implements CouldBeAlwaysVisibleFrustum
+{
+	@Unique
+	private boolean alwaysVisible = false;
 
-    @Override
-    public void setAlwaysVisible$TKM(boolean alwaysVisible) {
-        this.alwaysVisible = alwaysVisible;
-    }
+	@Override
+	public void setAlwaysVisible$TKM(boolean alwaysVisible)
+	{
+		this.alwaysVisible = alwaysVisible;
+	}
 
-    @Override
-    public boolean getAlwaysVisible$TKM() {
-        return this.alwaysVisible;
-    }
+	@Override
+	public boolean getAlwaysVisible$TKM()
+	{
+		return this.alwaysVisible;
+	}
 
-    @SuppressWarnings({"rawtypes", "unchecked", "UnresolvedMixinReference"})
-    @Inject(
-            method = "testAab",
-            at = @At("HEAD"),
-            remap = false,
-            cancellable = true
-    )
-    private void disableCameraFrustumCulling_implementAlwaysVisible(float minX, float minY, float minZ, float maxX, float maxY, float maxZ, CallbackInfoReturnable cir) {
-        if (this.alwaysVisible) {
-            cir.setReturnValue(true);
-        }
-    }
+	@SuppressWarnings({"rawtypes", "unchecked", "UnresolvedMixinReference"})
+	@Inject(
+			method = "testBox",
+			at = @At("HEAD"),
+			remap = false,
+			cancellable = true
+	)
+	private void disableCameraFrustumCulling_implementAlwaysVisible(float minX, float minY, float minZ, float maxX, float maxY, float maxZ, CallbackInfoReturnable cir)
+	{
+		if (this.alwaysVisible)
+		{
+			try
+			{
+				Class visibilityClass = Class.forName("me.jellysquid.mods.sodium.client.util.frustum.Frustum$Visibility");
+				Object inside = Enum.valueOf(visibilityClass, "INSIDE");
+				cir.setReturnValue(inside);
+			}
+			catch (Exception ignored)
+			{
+			}
+		}
+	}
 }

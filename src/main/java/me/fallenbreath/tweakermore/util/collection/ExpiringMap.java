@@ -31,26 +31,32 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
-public class ExpiringMap<K, V> implements Map<K, V> {
+public class ExpiringMap<K, V> implements Map<K, V>
+{
     private final Map<K, V> delegate;
     private final Map<K, Long> times = Maps.newLinkedHashMap();
     private final int lifespanMs;
 
-    public ExpiringMap(Map<K, V> map, int lifespanMs) {
+    public ExpiringMap(Map<K, V> map, int lifespanMs)
+    {
         this.delegate = map;
         this.lifespanMs = lifespanMs;
     }
 
-    private static long getCurrentMs() {
-        return Util.getEpochMillis();
+    private static long getCurrentMs()
+    {
+        return Util.getMillis();
     }
 
-    private void cleanTimeoutEntries() {
+    private void cleanTimeoutEntries()
+    {
         long currentMs = getCurrentMs();
         Iterator<Entry<K, Long>> iterator = this.times.entrySet().iterator();
-        while (iterator.hasNext()) {
+        while (iterator.hasNext())
+        {
             Entry<K, Long> timeEntry = iterator.next();
-            if (currentMs - timeEntry.getValue() <= this.lifespanMs) {
+            if (currentMs - timeEntry.getValue() <= this.lifespanMs)
+            {
                 break;
             }
             iterator.remove();
@@ -59,78 +65,92 @@ public class ExpiringMap<K, V> implements Map<K, V> {
     }
 
     // keep alive the given key, if the given key exists in the map
-    public void keepAlive(K key) {
-        if (this.delegate.containsKey(key)) {
+    public void keepAlive(K key)
+    {
+        if (this.delegate.containsKey(key))
+        {
             this.times.put(key, getCurrentMs());
         }
     }
 
     @Override
-    public int size() {
+    public int size()
+    {
         return this.delegate.size();
     }
 
     @Override
-    public boolean isEmpty() {
+    public boolean isEmpty()
+    {
         return this.delegate.isEmpty();
     }
 
     @Override
-    public boolean containsKey(Object key) {
+    public boolean containsKey(Object key)
+    {
         return this.delegate.containsKey(key);
     }
 
     @Override
-    public boolean containsValue(Object value) {
+    public boolean containsValue(Object value)
+    {
         return this.delegate.containsValue(value);
     }
 
     @Override
-    public V get(Object key) {
+    public V get(Object key)
+    {
         this.cleanTimeoutEntries();
         return this.delegate.get(key);
     }
 
     @Nullable
     @Override
-    public V put(K key, V value) {
+    public V put(K key, V value)
+    {
         this.cleanTimeoutEntries();
         this.times.put(key, getCurrentMs());
         return this.delegate.put(key, value);
     }
 
     @Override
-    public V remove(Object key) {
+    public V remove(Object key)
+    {
         this.cleanTimeoutEntries();
         return this.delegate.remove(key);
     }
 
     @Override
-    public void putAll(@NotNull Map<? extends K, ? extends V> m) {
+    public void putAll(@NotNull Map<? extends K, ? extends V> m)
+    {
         throw new NotImplementedException("Not implemented");
     }
 
     @Override
-    public void clear() {
+    public void clear()
+    {
         this.delegate.clear();
         this.times.clear();
     }
 
     @NotNull
     @Override
-    public Set<K> keySet() {
+    public Set<K> keySet()
+    {
         throw new NotImplementedException("Not implemented");
     }
 
     @NotNull
     @Override
-    public Collection<V> values() {
+    public Collection<V> values()
+    {
         throw new NotImplementedException("Not implemented");
     }
 
     @NotNull
     @Override
-    public Set<Entry<K, V>> entrySet() {
+    public Set<Entry<K, V>> entrySet()
+    {
         throw new NotImplementedException("Not implemented");
     }
 }

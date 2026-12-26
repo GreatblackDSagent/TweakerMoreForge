@@ -35,46 +35,65 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
-public class ProPlaceImpl {
-    private static final List<TweakerMoreConfigBooleanHotkeyed> PRO_PLACE_CONFIGS = Lists.newArrayList(
-            TweakerMoreConfigs.AUTO_PICK_SCHEMATIC_BLOCK,
-            TweakerMoreConfigs.SCHEMATIC_BLOCK_PLACEMENT_RESTRICTION
-    );
+public class ProPlaceImpl
+{
+	private static final List<TweakerMoreConfigBooleanHotkeyed> PRO_PLACE_CONFIGS = Lists.newArrayList(
+			TweakerMoreConfigs.AUTO_PICK_SCHEMATIC_BLOCK,
+			TweakerMoreConfigs.SCHEMATIC_BLOCK_PLACEMENT_RESTRICTION
+	);
 
-    public static String modifyComment(String comment) {
-        String lines = StringUtils.configsToListLines(PRO_PLACE_CONFIGS);
-        return comment.replaceFirst("##CONFIGS##", lines);
-    }
+	public static String modifyComment(String comment)
+	{
+		String lines = StringUtils.configsToListLines(PRO_PLACE_CONFIGS);
+		return comment.replaceFirst("##CONFIGS##", lines);
+	}
 
-    public static void handleRightClick(PlacementContextProvider contextProvider, CallbackInfoReturnable<InteractionResult> cir) {
-        if (Configs.Generic.EASY_PLACE_MODE.getBooleanValue()) {
-            return;
-        }
+	public static void tryAutoPickSchematicBlock(BlockPlaceContext ctx)
+	{
+		boolean proPlace = TweakerMoreConfigs.SCHEMATIC_PRO_PLACE.getBooleanValue();
+		boolean autoPick = proPlace || TweakerMoreConfigs.AUTO_PICK_SCHEMATIC_BLOCK.getBooleanValue();
 
-        Minecraft mc = Minecraft.getInstance();
+		if (!Configs.Generic.EASY_PLACE_MODE.getBooleanValue() && autoPick)
+		{
+			SchematicBlockPicker.doSchematicWorldPickBlock(Minecraft.getInstance(), ctx.getClickedPos(), ctx.getHand());
+		}
+	}
 
-        boolean proPlace = TweakerMoreConfigs.SCHEMATIC_PRO_PLACE.getBooleanValue();
-        boolean autoPick = proPlace || TweakerMoreConfigs.AUTO_PICK_SCHEMATIC_BLOCK.getBooleanValue();
-        boolean restrict = proPlace || TweakerMoreConfigs.SCHEMATIC_BLOCK_PLACEMENT_RESTRICTION.getBooleanValue();
+	public static void handleRightClick(PlacementContextProvider contextProvider, CallbackInfoReturnable<InteractionResult> cir)
+	{
+		if (Configs.Generic.EASY_PLACE_MODE.getBooleanValue())
+		{
+			return;
+		}
 
-        if (autoPick) {
-            BlockPlaceContext ctx = contextProvider.provide().getSecond();
-            SchematicBlockPicker.doSchematicWorldPickBlock(mc, ctx.getClickedPos(), ctx.getHand());
-        }
+		Minecraft mc = Minecraft.getInstance();
 
-        if (restrict) {
-            // for some tweakeroo stuffs
-            Pair<BlockHitResult, BlockPlaceContext> pair = contextProvider.provide();
+		boolean proPlace = TweakerMoreConfigs.SCHEMATIC_PRO_PLACE.getBooleanValue();
+		boolean autoPick = proPlace || TweakerMoreConfigs.AUTO_PICK_SCHEMATIC_BLOCK.getBooleanValue();
+		boolean restrict = proPlace || TweakerMoreConfigs.SCHEMATIC_BLOCK_PLACEMENT_RESTRICTION.getBooleanValue();
 
-            if (!PlacementRestrictor.canDoBlockPlacement(mc, pair.getFirst(), pair.getSecond())) {
-                // return fail so no more further actions that might cause issues e.g. water bucket using
-                cir.setReturnValue(InteractionResult.FAIL);
-            }
-        }
-    }
+		if (autoPick)
+		{
+			BlockPlaceContext ctx = contextProvider.provide().getSecond();
+			tryAutoPickSchematicBlock(ctx);
+		}
 
-    @FunctionalInterface
-    public interface PlacementContextProvider {
-        Pair<BlockHitResult, BlockPlaceContext> provide();
-    }
+		if (restrict)
+		{
+			// for some tweakeroo stuffs
+			Pair<BlockHitResult, BlockPlaceContext> pair = contextProvider.provide();
+
+			if (!PlacementRestrictor.canDoBlockPlacement(mc, pair.getFirst(), pair.getSecond()))
+			{
+				// return fail so no more further actions that might cause issues e.g. water bucket using
+				cir.setReturnValue(InteractionResult.FAIL);
+			}
+		}
+	}
+
+	@FunctionalInterface
+	public interface PlacementContextProvider
+	{
+		Pair<BlockHitResult, BlockPlaceContext> provide();
+	}
 }

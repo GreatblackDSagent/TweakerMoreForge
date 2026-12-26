@@ -23,19 +23,23 @@ package me.fallenbreath.tweakermore.impl.features.autoContainerProcess.processor
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import me.fallenbreath.tweakermore.mixins.tweaks.features.autoContainerProcess.EnderChestBlockAccessor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.network.chat.Component;
 
-class ContainerProcessorUtils {
-    @SuppressWarnings("RedundantIfStatement")
-    public static boolean shouldSkipForEnderChest(AbstractContainerScreen<?> containerScreen, ConfigBoolean ignoreSwitch) {
-        if (ignoreSwitch.getBooleanValue()) {
-            Component enderChestTitle = EnderChestBlockAccessor.getContainerTItle();
-            // 9x3 container + title is "container.enderchest" == ender chest
-            if (containerScreen.getMenu().getType() == MenuType.GENERIC_9x3 && enderChestTitle.equals(containerScreen.getTitle())) {
-                return true;
-            }
-        }
-        return false;
-    }
+class ContainerProcessorUtils
+{
+	@SuppressWarnings("RedundantIfStatement")
+	public static boolean shouldSkipForEnderChest(AbstractContainerScreen<?> containerScreen, ConfigBoolean ignoreSwitch)
+	{
+		if (ignoreSwitch.getBooleanValue())
+		{
+			Component enderChestTitle = EnderChestBlockAccessor.getContainerName();
+			// 9x3 container + title is "container.enderchest" == ender chest
+			if (containerScreen.getMenu().getType() == MenuType.GENERIC_9x3 && enderChestTitle.equals(containerScreen.getTitle()))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
 }

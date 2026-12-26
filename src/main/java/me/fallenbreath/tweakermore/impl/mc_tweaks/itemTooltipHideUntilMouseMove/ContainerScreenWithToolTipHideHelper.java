@@ -20,6 +20,7 @@
 
 package me.fallenbreath.tweakermore.impl.mc_tweaks.itemTooltipHideUntilMouseMove;
 
-public interface ContainerScreenWithToolTipHideHelper {
-    ItemTooltipHideUntilMouseMoveHelper getToolTipHideHelper$TKM();
+public interface ContainerScreenWithToolTipHideHelper
+{
+	ItemTooltipHideUntilMouseMoveHelper getToolTipHideHelper$TKM();
 }

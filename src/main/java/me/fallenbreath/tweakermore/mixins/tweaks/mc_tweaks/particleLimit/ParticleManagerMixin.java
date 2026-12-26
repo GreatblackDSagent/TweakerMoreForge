@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2024  Fallen_Breath and contributors
+ * Copyright (C) 2025  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,26 +20,13 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.particleLimit;
 
-import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import net.minecraft.client.particle.ParticleEngine;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 
+/**
+ * See {@link ParticleRendererMixin} in mc >= 1.21.9
+ */
 @Mixin(ParticleEngine.class)
-public abstract class ParticleManagerMixin {
-    @ModifyArg(
-            method = "lambda$tick$9",  // lambda method in tick
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/google/common/collect/EvictingQueue;create(I)Lcom/google/common/collect/EvictingQueue;",
-                    remap = false
-            )
-    )
-    private static int particleLimit_modifyQueueSize(int limit) {
-        if (TweakerMoreConfigs.PARTICLE_LIMIT.isModified()) {
-            limit = TweakerMoreConfigs.PARTICLE_LIMIT.getIntegerValue();
-        }
-        return limit;
-    }
+public abstract class ParticleManagerMixin
+{
 }

@@ -20,24 +20,17 @@
 
 package me.fallenbreath.tweakermore.util.render.matrix;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
-//#endif
 
-// TODO: split by RenderContextImpl (e.g. WorldImpl, GuiImpl)
-public interface IMatrixStack {
-    //#if MC >= 11500
-    PoseStack asMcRaw();
-    //#endif
+public interface IMatrixStack
+{
+	void pushMatrix();
 
-    void pushMatrix();
+	void popMatrix();
 
-    void popMatrix();
+	void translate(double x, double y, double z);
 
-    void translate(double x, double y, double z);
+	void scale(double x, double y, double z);
 
-    void scale(double x, double y, double z);
-
-    void mul(Matrix4f matrix4f);
+	void mul(Matrix4f matrix4f);
 }

@@ -24,29 +24,32 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.playerSkinBlockingLoading.TaskSynchronizer;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.concurrent.CompletableFuture;
 
 /**
- * <  mc1.21.3: subproject 1.15.2 (main project)
- * >= mc1.21.4: subproject 1.21.4        <--------
+ *  <  mc1.21.3: subproject 1.15.2 (main project)
+ *  >= mc1.21.4: subproject 1.21.4        <--------
  */
 @Mixin(SkinTextureDownloader.class)
-public abstract class PlayerSkinTextureMixin {
-    @ModifyExpressionValue(
-            method = "downloadAndRegisterSkin",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"
-            )
-    )
-    private static CompletableFuture<ResourceLocation> playerSkinBlockingLoading_blockingTextureDownloading(CompletableFuture<ResourceLocation> future) {
-        if (TweakerMoreConfigs.PLAYER_SKIN_BLOCKING_LOADING.getBooleanValue()) {
-            future = TaskSynchronizer.createSyncedFuture(future);
-        }
-        return future;
-    }
+public abstract class PlayerSkinTextureMixin
+{
+	@ModifyExpressionValue(
+			method = "downloadAndRegisterSkin",
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"
+			)
+	)
+	private static CompletableFuture<Identifier> playerSkinBlockingLoading_blockingTextureDownloading(CompletableFuture<Identifier> future)
+	{
+		if (TweakerMoreConfigs.PLAYER_SKIN_BLOCKING_LOADING.getBooleanValue())
+		{
+			future = TaskSynchronizer.createSyncedFuture(future);
+		}
+		return future;
+	}
 }

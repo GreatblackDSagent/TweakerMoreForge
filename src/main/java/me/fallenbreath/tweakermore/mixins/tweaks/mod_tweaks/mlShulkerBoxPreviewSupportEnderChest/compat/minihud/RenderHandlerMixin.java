@@ -33,30 +33,31 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Restriction(require = @Condition(ModIds.minihud))
 @Mixin(RenderHandler.class)
-public abstract class RenderHandlerMixin {
-    // impl in mc 1.20.6+
+public abstract class RenderHandlerMixin
+{
+	// at least sakura-ryoko's fork adds these extra checks
 
-    // at least sakura-ryoko's fork adds these extra checks
+	@ModifyExpressionValue(
+			method = "onRenderTooltipLast",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/core/component/DataComponentMap;has(Lnet/minecraft/core/component/DataComponentType;)Z"
+			)
+	)
+	private boolean mlShulkerBoxPreviewSupportEnderChest_minihudSkipCheck1(boolean contains, @Local(argsOnly = true) ItemStack stack)
+	{
+		return contains || EnderChestItemFetcher.enableFor(stack);
+	}
 
-    @ModifyExpressionValue(
-            method = "onRenderTooltipLast",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/core/component/DataComponentMap;has(Lnet/minecraft/core/component/DataComponentType;)Z"
-            )
-    )
-    private boolean mlShulkerBoxPreviewSupportEnderChest_minihudSkipCheck1(boolean contains, @Local(argsOnly = true) ItemStack stack) {
-        return contains || EnderChestItemFetcher.enableFor(stack);
-    }
-
-    @ModifyExpressionValue(
-            method = "onRenderTooltipLast",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/malilib/util/InventoryUtils;shulkerBoxHasItems(Lnet/minecraft/world/item/ItemStack;)Z"
-            )
-    )
-    private boolean mlShulkerBoxPreviewSupportEnderChest_minihudSkipCheck2(boolean contains, @Local(argsOnly = true) ItemStack stack) {
-        return contains || EnderChestItemFetcher.enableFor(stack);
-    }
+	@ModifyExpressionValue(
+			method = "onRenderTooltipLast",
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/malilib/util/InventoryUtils;shulkerBoxHasItems(Lnet/minecraft/world/item/ItemStack;)Z"
+			)
+	)
+	private boolean mlShulkerBoxPreviewSupportEnderChest_minihudSkipCheck2(boolean contains, @Local(argsOnly = true) ItemStack stack)
+	{
+		return contains || EnderChestItemFetcher.enableFor(stack);
+	}
 }

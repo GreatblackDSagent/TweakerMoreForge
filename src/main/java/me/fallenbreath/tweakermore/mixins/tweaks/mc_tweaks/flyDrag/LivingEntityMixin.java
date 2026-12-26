@@ -32,43 +32,52 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin extends Entity {
-    public LivingEntityMixin(EntityType<?> type, Level world) {
-        super(type, world);
-    }
+public abstract class LivingEntityMixin extends Entity
+{
+	public LivingEntityMixin(EntityType<?> type, Level world)
+	{
+		super(type, world);
+	}
 
-    @ModifyVariable(
-            //#if MC >= 12103
-            method = "travelInAir",
-            //#else
-            //$$ method = "travel",
-            //#endif
-            at = @At(
-                    value = "INVOKE",
-                    //#if MC >= 11700
-                    target = "Lnet/minecraft/world/entity/LivingEntity;handleRelativeFrictionAndCalculateMovement(Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;"
-                    //#elseif MC >= 11600
-                    //$$ target = "Lnet/minecraft/entity/LivingEntity;method_26318(Lnet/minecraft/util/math/Vec3d;F)Lnet/minecraft/util/math/Vec3d;"
-                    //#elseif MC >= 11500
-                    //$$ target = "Lnet/minecraft/entity/LivingEntity;applyClimbingSpeed(Lnet/minecraft/util/math/Vec3d;)Lnet/minecraft/util/math/Vec3d;"
-                    //#else
-                    //$$ target = "Lnet/minecraft/entity/LivingEntity;method_18801(Lnet/minecraft/util/math/Vec3d;)Lnet/minecraft/util/math/Vec3d;"
-                    //#endif
-            ),
-            ordinal = 1
-    )
-    private float creativeFlyDrag(float dragFactor) {
-        LivingEntity self = (LivingEntity) (Object) this;
-        if (self == Minecraft.getInstance().player && TweakerMoreConfigs.FLY_DRAG.isModified()) {
-            //#if MC >= 12000
-            boolean onGround = this.onGround();
-            //#else
-            //$$ boolean onGround = this.onGround;
-            //#endif
-            if (EntityUtils.isFlyingCreativePlayer(self) && !onGround) {
-                dragFactor = (float) (1.0 - TweakerMoreConfigs.FLY_DRAG.getDoubleValue());
-            }
-        }
-        return dragFactor;
-    }
+	@ModifyVariable(
+			//#if MC >= 12103
+			method = "travelInAir",
+			//#else
+			//$$ method = "travel",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 11700
+					target = "Lnet/minecraft/world/entity/LivingEntity;handleRelativeFrictionAndCalculateMovement(Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;"
+					//#elseif MC >= 11600
+					//$$ target = "Lnet/minecraft/world/entity/LivingEntity;handleRelativeFrictionAndCalculateMovement(Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;"
+					//#elseif MC >= 11500
+					//$$ target = "Lnet/minecraft/world/entity/LivingEntity;handleOnClimbable(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"
+					//#else
+					//$$ target = "Lnet/minecraft/world/entity/LivingEntity;handleOnClimbable(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"
+					//#endif
+			),
+			//#if MC >= 26.2
+			ordinal = 0
+			//#else
+			//$$ ordinal = 1
+			//#endif
+	)
+	private float creativeFlyDrag_modifyDragFactor(float dragFactor)
+	{
+		LivingEntity self = (LivingEntity)(Object)this;
+		if (self == Minecraft.getInstance().player && TweakerMoreConfigs.FLY_DRAG.isModified())
+		{
+			//#if MC >= 12000
+			boolean onGround = this.onGround();
+			//#else
+			//$$ boolean onGround = this.onGround;
+			//#endif
+			if (EntityUtils.isFlyingCreativePlayer(self) && !onGround)
+			{
+				dragFactor = (float)(1.0 - TweakerMoreConfigs.FLY_DRAG.getDoubleValue());
+			}
+		}
+		return dragFactor;
+	}
 }

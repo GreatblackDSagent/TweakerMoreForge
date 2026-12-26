@@ -28,18 +28,21 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Minecraft.class)
-public abstract class MinecraftClient_extendedTargetMixin implements MinecraftClientWithExtendedTargetEntity {
-    @Unique
-    private EntityHitResult extendedEntityHitResult = null;
+public abstract class MinecraftClient_extendedTargetMixin implements MinecraftClientWithExtendedTargetEntity
+{
+	@Unique
+	private EntityHitResult extendedEntityHitResult = null;
 
-    @Nullable
-    @Override
-    public EntityHitResult getExtendedEntityHitResult$TKM() {
-        return this.extendedEntityHitResult;
-    }
+	@Nullable
+	@Override
+	public EntityHitResult getExtendedEntityHitResult$TKM()
+	{
+		return this.extendedEntityHitResult;
+	}
 
-    @Override
-    public void setExtendedEntityHitResult$TKM(@Nullable EntityHitResult entityHitResult) {
-        this.extendedEntityHitResult = entityHitResult;
-    }
+	@Override
+	public void setExtendedEntityHitResult$TKM(@Nullable EntityHitResult entityHitResult)
+	{
+		this.extendedEntityHitResult = entityHitResult;
+	}
 }

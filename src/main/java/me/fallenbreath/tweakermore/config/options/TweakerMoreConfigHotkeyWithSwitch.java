@@ -23,7 +23,7 @@ package me.fallenbreath.tweakermore.config.options;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fi.dy.masa.malilib.hotkeys.KeybindSettings;
-import fi.dy.masa.malilib.util.JsonUtils;
+import fi.dy.masa.malilib.util.data.json.JsonUtils;
 import me.fallenbreath.tweakermore.TweakerMoreMod;
 
 public class TweakerMoreConfigHotkeyWithSwitch extends TweakerMoreConfigHotkey implements IHotkeyWithSwitch

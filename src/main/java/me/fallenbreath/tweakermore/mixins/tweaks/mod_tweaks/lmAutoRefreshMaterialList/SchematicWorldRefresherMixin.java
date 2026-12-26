@@ -22,6 +22,7 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mod_tweaks.lmAutoRefreshMateri
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.materials.MaterialListBase;
+import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.util.BlockInfoListType;
 import fi.dy.masa.litematica.util.SchematicWorldRefresher;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
@@ -38,23 +39,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Restriction(require = @Condition(ModIds.litematica))
 @Mixin(SchematicWorldRefresher.class)
-public abstract class SchematicWorldRefresherMixin {
-    @Inject(
-            method = {
-                    "updateBetweenX",
-                    "updateBetweenY",
-                    "updateBetweenZ"
-            },
-            at = @At("HEAD"),
-            remap = false
-    )
-    private void lmAutoRefreshMaterialList_triggerRefresh(CallbackInfo ci) {
-        if (TweakerMoreConfigs.LM_AUTO_REFRESH_MATERIAL_LIST.getBooleanValue()) {
-            WorldSchematic world = SchematicWorldHandler.getSchematicWorld();
-            MaterialListBase materialList = DataManager.getMaterialList();
-            if (world != null && materialList != null && materialList.getMaterialListType() == BlockInfoListType.RENDER_LAYERS) {
-                LitematicaAutoRefreshMaterialListHelper.getInstance().addRefreshTask(materialList::reCreateMaterialList);
-            }
-        }
-    }
+public abstract class SchematicWorldRefresherMixin
+{
+	@Inject(
+			method = {
+					"updateBetweenX",
+					"updateBetweenY",
+					"updateBetweenZ"
+			},
+			at = @At("HEAD"),
+			remap = false
+	)
+	private void lmAutoRefreshMaterialList_triggerRefresh(CallbackInfo ci)
+	{
+		if (TweakerMoreConfigs.LM_AUTO_REFRESH_MATERIAL_LIST.getBooleanValue())
+		{
+			WorldSchematic world = SchematicWorldHandler.getSchematicWorld();
+			MaterialListBase materialList = DataManager.getMaterialList();
+			if (world != null && materialList != null && materialList.getMaterialListType() == BlockInfoListType.RENDER_LAYERS)
+			{
+				LitematicaAutoRefreshMaterialListHelper.getInstance().addRefreshTask(materialList::reCreateMaterialList);
+			}
+		}
+	}
 }

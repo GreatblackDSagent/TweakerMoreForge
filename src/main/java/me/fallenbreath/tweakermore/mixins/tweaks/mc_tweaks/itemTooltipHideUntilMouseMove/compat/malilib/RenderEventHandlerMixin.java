@@ -37,18 +37,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Restriction(require = @Condition(value = ModIds.malilib, versionPredicates = ">=0.22.0-sakura.4"))
 @Mixin(value = RenderEventHandler.class, priority = 2000)
-public abstract class RenderEventHandlerMixin {
-    @Inject(
-            method = "onRenderTooltipLast",
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false
-    )
-    private void itemTooltipHideUntilMouseMove_cancelMalilibRenderTooltipLastCall(CallbackInfo ci) {
-        if (TweakerMoreConfigs.ITEM_TOOLTIP_HIDE_UNTIL_MOUSE_MOVE.getBooleanValue()) {
-            if (MalilibRenderTooltipLastCancelHelper.shouldCancel.get()) {
-                ci.cancel();
-            }
-        }
-    }
+public abstract class RenderEventHandlerMixin
+{
+	@Inject(
+			method = "onRenderTooltipLast",
+			at = @At("HEAD"),
+			cancellable = true,
+			remap = false
+	)
+	private void itemTooltipHideUntilMouseMove_cancelMalilibRenderTooltipLastCall(CallbackInfo ci)
+	{
+		if (TweakerMoreConfigs.ITEM_TOOLTIP_HIDE_UNTIL_MOUSE_MOVE.getBooleanValue())
+		{
+			if (MalilibRenderTooltipLastCancelHelper.shouldCancel.get())
+			{
+				ci.cancel();
+			}
+		}
+	}
 }

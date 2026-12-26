@@ -20,65 +20,38 @@
 
 package me.fallenbreath.tweakermore.util.damage;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.Difficulty;
 
-public class DamageUtil {
+public class DamageUtil
+{
+	/**
+	 * Reference: {@link net.minecraft.world.entity.player.Player#damage}
+	 * Make sure {@link net.minecraft.world.damagesource.DamageSource#isScaledWithDifficulty} is true
+	 */
+	public static float modifyDamageForDifficulty(float amount, Difficulty difficulty)
+	{
+		switch (difficulty)
+		{
+			case PEACEFUL:
+				amount = 0.0F;
+				break;
+			case EASY:
+				amount = Math.min(amount / 2.0F + 1.0F, amount);
+				break;
+			case HARD:
+				amount = amount * 3.0F / 2.0F;
+				break;
+		}
+		return amount;
+	}
 
-    public static float modifyDamageForDifficulty(float amount, Difficulty difficulty) {
-        switch (difficulty) {
-            case PEACEFUL:
-                amount = 0.0F;
-                break;
-            case EASY:
-                amount = Math.min(amount / 2.0F + 1.0F, amount);
-                break;
-            case HARD:
-                amount = amount * 3.0F / 2.0F;
-                break;
-        }
-        return amount;
-    }
-
-    public static float modifyDamageForDifficulty(float amount, Difficulty difficulty, DamageSource damageSource) {
-        if (damageSource.scalesWithDifficulty()) {
-            amount = modifyDamageForDifficulty(amount, difficulty);
-        }
-        return amount;
-    }
-
-    public static float getDamageLeft(LivingEntity armorWearer, float damageAmount, DamageSource damageSource, float armor, float armorToughness) {
-        float i;
-        label:
-        {
-            float f = 2.0F + armorToughness / 4.0F;
-
-            float g = Mth.clamp(armor - damageAmount / f, armor * 0.2F, 20.0F);
-            float h = g / 25.0F;
-            ItemStack itemStack = damageSource.getWeaponItem();
-            if (itemStack != null) {
-                Level world = armorWearer.level();
-                if (world instanceof ServerLevel serverWorld) {
-                    i = Mth.clamp(EnchantmentHelper.getDamageProtection(serverWorld, armorWearer, damageSource), 0.0F, 1.0F);
-                    break label;
-                }
-            }
-
-            i = h;
-        }
-
-        float j = 1.0F - i;
-        return damageAmount * j;
-    }
-
-    public static float getInflictedDamage(float damageDealt, float protection) {
-        float f = Mth.clamp(protection, 0.0F, 20.0F);
-        return damageDealt * (1.0F - f / 25.0F);
-    }
+	public static float modifyDamageForDifficulty(float amount, Difficulty difficulty, DamageSource damageSource)
+	{
+		if (damageSource.scalesWithDifficulty())
+		{
+			amount = modifyDamageForDifficulty(amount, difficulty);
+		}
+		return amount;
+	}
 }

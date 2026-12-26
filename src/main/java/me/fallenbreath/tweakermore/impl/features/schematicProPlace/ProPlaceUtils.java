@@ -21,33 +21,37 @@
 package me.fallenbreath.tweakermore.impl.features.schematicProPlace;
 
 import fi.dy.masa.litematica.materials.MaterialCache;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BubbleColumnBlock;
-import net.minecraft.world.level.block.state.BlockState;
 
-public class ProPlaceUtils {
-    /**
-     * BlockState -> ItemStack via litematica's MaterialCache
-     */
-    public static ItemStack getItemForState(BlockState state, Level world, BlockPos pos) {
-        ItemStack result = MaterialCache.getInstance().
-                //#if MC >= 11500
-                        getRequiredBuildItemForState
-                //#else
-                //$$ getItemForState
-                //#endif
-                        (state, world, pos);
+public class ProPlaceUtils
+{
+	/**
+	 * BlockState -> ItemStack via litematica's MaterialCache
+	 */
+	public static ItemStack getItemForState(BlockState state, Level world, BlockPos pos)
+	{
+		ItemStack result = MaterialCache.getInstance().
+					//#if MC >= 11500
+					getRequiredBuildItemForState
+					//#else
+					//$$ getItemForState
+					//#endif
+					(state, world, pos);
 
-        // apply our more overrides if MaterialCache cannot provide a good result
-        if (result.isEmpty()) {
-            if (state.getBlock() instanceof BubbleColumnBlock) {
-                result = new ItemStack(Items.WATER_BUCKET);
-            }
-        }
+		// apply our more overrides if MaterialCache cannot provide a good result
+		if (result.isEmpty())
+		{
+			if (state.getBlock() instanceof BubbleColumnBlock)
+			{
+				result = new ItemStack(Items.WATER_BUCKET);
+			}
+		}
 
-        return result;
-    }
+		return result;
+	}
 }

@@ -22,74 +22,88 @@ package me.fallenbreath.tweakermore.mixins.tweaks.features.shulkerTooltipHints;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.shulkerBoxTooltipHints.ShulkerBoxToolTipEnhancer;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.ShulkerBoxBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Slice;
+
+//#if MC >= 12105
+import net.minecraft.world.item.component.ItemContainerContents;
+//#else
+//$$ import net.minecraft.world.level.block.ShulkerBoxBlock;
+//#endif
+
+//#if MC >= 12006
+import net.minecraft.world.item.Item;
+//#endif
+
+//#if MC >= 11600
+import net.minecraft.network.chat.MutableComponent;
+//#else
+//$$ import net.minecraft.network.chat.Component;
 //#endif
 
 @Mixin(
-        //#if MC >= 12105
-        //$$ ContainerComponent.class
-        //#else
-        ShulkerBoxBlock.class
-        //#endif
+		//#if MC >= 12105
+		ItemContainerContents.class
+		//#else
+		//$$ ShulkerBoxBlock.class
+		//#endif
 )
-public abstract class ShulkerBoxBlockMixin {
-    @ModifyArg(
-            //#if MC >= 11600
-            method = "appendHoverText",
-            //#else
-            //$$ method = "buildTooltip",
-            //#endif
-            slice = @Slice(
-                    from = @At(
-                            value = "CONSTANT",
-                            //#if MC >= 12105
-                            //$$ args = "stringValue=item.container.item_count"
-                            //#elseif MC >= 12002
-                            args = "stringValue=container.shulkerBox.itemCount"
-                            //#else
-                            //$$ args = "stringValue= x"
-                            //#endif
-                    )
-            ),
-            at = @At(
-                    value = "INVOKE",
-                    //#if MC >= 12105
-                    //$$ target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V",
-                    //#else
-                    target = "Ljava/util/List;add(Ljava/lang/Object;)Z",
-                    //#endif
-                    ordinal = 0
-            )
-    )
-    private Object shulkerTooltipHints_addHints(
-            Object textObj,
-            @Local(
-                    //#if MC < 12105
-                    ordinal = 1
-                    //#endif
-            ) ItemStack stackInTheContainer
-            //#if MC >= 12006
-            , @Local(argsOnly = true) Item.TooltipContext context
-            //#endif
-    ) {
-        //#if MC >= 11600
-        MutableComponent text = (MutableComponent) textObj;
-        //#else
-        //$$ Component text = (Component) textObj;
-        //#endif
-        ShulkerBoxToolTipEnhancer.appendContentHints(
-                //#if MC >= 12006
-                context,
-                //#endif
-                stackInTheContainer, text
-        );
-        return textObj;
-    }
+public abstract class ShulkerBoxBlockMixin
+{
+	@ModifyArg(
+			//#if MC >= 12105
+			method = "addToTooltip",
+			//#else
+			//$$ method = "appendHoverText",
+			//#endif
+			slice = @Slice(
+					from = @At(
+							value = "CONSTANT",
+							//#if MC >= 12105
+							args = "stringValue=item.container.item_count"
+							//#elseif MC >= 12002
+							//$$ args = "stringValue=container.shulkerBox.itemCount"
+							//#else
+							//$$ args = "stringValue= x"
+							//#endif
+					)
+			),
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 12105
+					target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V",
+					//#else
+					//$$ target = "Ljava/util/List;add(Ljava/lang/Object;)Z",
+					//#endif
+					ordinal = 0
+			)
+	)
+	private Object shulkerTooltipHints_addHints(
+			Object textObj,
+			@Local(
+					//#if MC < 12105
+					//$$ ordinal = 1
+					//#endif
+			) ItemStack stackInTheContainer
+			//#if MC >= 12006
+			, @Local(argsOnly = true) Item.TooltipContext context
+			//#endif
+	)
+	{
+		//#if MC >= 11600
+		MutableComponent text = (MutableComponent)textObj;
+		//#else
+		//$$ Component text = (Component)textObj;
+		//#endif
+		ShulkerBoxToolTipEnhancer.appendContentHints(
+				//#if MC >= 12006
+				context,
+				//#endif
+				stackInTheContainer, text
+		);
+		return textObj;
+	}
 }

@@ -29,18 +29,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = {
-        "net/minecraft/network/Connection$1",  // anonymous class in connect
-        "net/minecraft/network/Connection$" +  // anonymous class in connectLocal
-                //#if MC >= 12006
-                "3"
-        //#else
-        //$$ "2"
-        //#endif
+		"net/minecraft/network/Connection$1",  // anonymous class in connect
+		"net/minecraft/network/Connection$" +  // anonymous class in connectLocal
+				//#if MC >= 12006
+				"3"
+				//#else
+				//$$ "2"
+				//#endif
 })
-public abstract class ClientConnection_ChannelInitializerMixin {
-    @Inject(method = "initChannel", at = @At("HEAD"))
-    private void connectionSimulatedDelay(Channel channel, CallbackInfo ci) {
-        channel.pipeline().addLast(new ChannelInboundDelayer());
-        channel.pipeline().addLast(new ChannelOutboundDelayer());
-    }
+public abstract class ClientConnection_ChannelInitializerMixin
+{
+	@Inject(method = "initChannel(Lio/netty/channel/Channel;)V", at = @At("HEAD"))
+	private void connectionSimulatedDelay(Channel channel, CallbackInfo ci)
+	{
+		channel.pipeline().addLast(new ChannelInboundDelayer());
+		channel.pipeline().addLast(new ChannelOutboundDelayer());
+	}
 }

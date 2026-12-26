@@ -27,65 +27,93 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public class SafeAfkHelper {
-    private static long lastHurtMs = 0;
-    private static final long MAX_TIME_WAIT = 15 * 1000;  // 15s
+//#if MC >= 12106
+import net.minecraft.network.chat.Component;
+//#endif
 
-    public static void resetHurtTime() {
-        lastHurtMs = -MAX_TIME_WAIT;
-    }
+public class SafeAfkHelper
+{
+	private static long lastHurtMs = 0;
+	private static final long MAX_TIME_WAIT = 15 * 1000;  // 15s
 
-    public static void recordHurtTime() {
-        lastHurtMs = System.currentTimeMillis();
-    }
+	public static void resetHurtTime()
+	{
+		lastHurtMs = -MAX_TIME_WAIT;
+	}
 
-    public static boolean hasRecord() {
-        return System.currentTimeMillis() - lastHurtMs <= MAX_TIME_WAIT;
-    }
+	public static void recordHurtTime()
+	{
+		lastHurtMs = System.currentTimeMillis();
+	}
 
-    public static void onHealthUpdate(Minecraft mc) {
-        if (TweakerMoreConfigs.SAFE_AFK.getBooleanValue()) {
-            if (mc.player != null && mc.level != null && hasRecord()) {
-                float health = mc.player.getHealth();
-                float maxHealth = mc.player.getMaxHealth();
-                if (maxHealth > 0 && health < TweakerMoreConfigs.SAFE_AFK_HEALTH_THRESHOLD.getDoubleValue()) {
-                    Component title = Messenger.s(TweakerMoreMod.MOD_NAME + " " + TweakerMoreConfigs.SAFE_AFK.getPrettyName());
-                    Component reason = Messenger.tr(
-                            "tweakermore.impl.safeAfk.received_damage",
-                            new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()),
-                            String.format("%.1f / %.1f (%.0f%%)", health, maxHealth, health / maxHealth * 100)
-                    );
-                    resetHurtTime();
-                    mc.execute(() -> {
-                        mc.level.disconnect();
-                        mc.disconnect();
-                        mc.setScreen(new DisconnectedScreen(
-                                new JoinMultiplayerScreen(new TitleScreen()),
-                                //#if MC >= 11600
-                                title,
-                                //#else
-                                //$$ title.getString(),
-                                //#endif
-                                reason
-                        ));
-                    });
-                }
-            }
-        }
-    }
+	public static boolean hasRecord()
+	{
+		return System.currentTimeMillis() - lastHurtMs <= MAX_TIME_WAIT;
+	}
 
-    public static void onEntityEnterDamageStatus(LivingEntity livingEntity) {
-        if (TweakerMoreConfigs.SAFE_AFK.getBooleanValue()) {
-            Minecraft mc = Minecraft.getInstance();
-            if (livingEntity == mc.player && mc.level != null) {
-                recordHurtTime();
-            }
-        }
-    }
+	public static void onHealthUpdate(Minecraft mc)
+	{
+		if (TweakerMoreConfigs.SAFE_AFK.getBooleanValue())
+		{
+			if (mc.player != null && mc.level != null && hasRecord())
+			{
+				float health = mc.player.getHealth();
+				float maxHealth = mc.player.getMaxHealth();
+				if (maxHealth > 0 && health < TweakerMoreConfigs.SAFE_AFK_HEALTH_THRESHOLD.getDoubleValue())
+				{
+					MutableComponent title = Messenger.s(TweakerMoreMod.MOD_NAME + " " + TweakerMoreConfigs.SAFE_AFK.getPrettyName());
+					MutableComponent reason = Messenger.tr(
+							"tweakermore.impl.safeAfk.received_damage",
+							new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()),
+							String.format("%.1f / %.1f (%.0f%%)", health, maxHealth, health / maxHealth * 100)
+					);
+					resetHurtTime();
+					mc.execute(() -> {
+						//#if MC >= 12106
+						// ref: mc1.21.5 net.minecraft.client.multiplayer.ClientLevel#disconnect
+						mc.level.disconnect(Component.translatable("multiplayer.status.quitting"));
+						mc.disconnectWithProgressScreen();
+						//#else
+						//$$ mc.level.disconnect();
+						//$$ mc.disconnect();
+						//#endif
+
+						//#if MC >= 26.2
+						mc.gui.setScreen(
+						//#else
+						//$$ mc.setScreen(
+						//#endif
+								new DisconnectedScreen(
+										new JoinMultiplayerScreen(new TitleScreen()),
+										//#if MC >= 11600
+										title,
+										//#else
+										//$$ title.getString(),
+										//#endif
+										reason
+								)
+						);
+					});
+				}
+			}
+		}
+	}
+
+	public static void onEntityEnterDamageStatus(LivingEntity livingEntity)
+	{
+		if (TweakerMoreConfigs.SAFE_AFK.getBooleanValue())
+		{
+			Minecraft mc = Minecraft.getInstance();
+			if (livingEntity == mc.player && mc.level != null)
+			{
+				recordHurtTime();
+			}
+		}
+	}
 }

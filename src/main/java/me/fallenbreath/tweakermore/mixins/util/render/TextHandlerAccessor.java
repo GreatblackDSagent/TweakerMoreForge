@@ -25,8 +25,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(StringSplitter.class)
-public interface TextHandlerAccessor {
-    // impl in 1.16+
-    @Accessor("widthProvider")
-    StringSplitter.WidthProvider getWidthRetriever();
+public interface TextHandlerAccessor
+{
+	@Accessor("widthProvider")
+	StringSplitter.WidthProvider getWidthRetriever();
 }

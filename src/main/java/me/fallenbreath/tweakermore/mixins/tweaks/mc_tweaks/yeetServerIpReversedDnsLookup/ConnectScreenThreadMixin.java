@@ -20,31 +20,11 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.yeetServerIpReversedDnsLookup;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import me.fallenbreath.tweakermore.impl.mc_tweaks.yeetServerIpReversedDnsLookup.InetAddressPatcher;
-import net.minecraft.client.gui.screens.ConnectScreen;
-import net.minecraft.client.gui.screens.Screen;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-
-// used in mc < 1.17
-@Mixin(targets = "net.minecraft.client.gui.screens.ConnectScreen$1")
+@Mixin(DummyClass.class)
 public abstract class ConnectScreenThreadMixin
 {
-/*	@WrapOperation(
-			method = "run",
-			at = @At(
-					value = "INVOKE",
-					target = "Ljava/net/InetAddress;getByName(Ljava/lang/String;)Ljava/net/InetAddress;"
-			),
-			remap = false
-	)
-	private InetAddress setHostnameToIpAddressToAvoidReversedDnsLookupOnGetHostname_connect(String hostName, Operation<InetAddress> original) throws UnknownHostException
-	{
-		return InetAddressPatcher.patch(hostName, original.call(hostName));
-	}*/
+	// used in mc < 1.17
 }

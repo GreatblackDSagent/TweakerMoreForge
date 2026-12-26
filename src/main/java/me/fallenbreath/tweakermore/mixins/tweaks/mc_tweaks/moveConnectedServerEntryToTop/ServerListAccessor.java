@@ -28,7 +28,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import java.util.List;
 
 @Mixin(ServerList.class)
-public interface ServerListAccessor {
-    @Accessor("serverList")
-    List<ServerData> getServers();
+public interface ServerListAccessor
+{
+	@Accessor("serverList")
+	List<ServerData> getServers();
 }

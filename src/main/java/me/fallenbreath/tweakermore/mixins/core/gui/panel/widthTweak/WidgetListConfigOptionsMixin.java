@@ -34,29 +34,31 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(WidgetListConfigOptions.class)
-public abstract class WidgetListConfigOptionsMixin extends WidgetListConfigOptionsBase<GuiConfigsBase.ConfigOptionWrapper, WidgetConfigOption> {
-    @Shadow(remap = false)
-    @Final
-    protected GuiConfigsBase parent;
+public abstract class WidgetListConfigOptionsMixin extends WidgetListConfigOptionsBase<GuiConfigsBase.ConfigOptionWrapper, WidgetConfigOption>
+{
+	@Shadow(remap = false) @Final protected GuiConfigsBase parent;
 
-    public WidgetListConfigOptionsMixin(int x, int y, int width, int height, int configWidth) {
-        super(x, y, width, height, configWidth);
-    }
+	public WidgetListConfigOptionsMixin(int x, int y, int width, int height, int configWidth)
+	{
+		super(x, y, width, height, configWidth);
+	}
 
-    @Inject(
-            method = "reCreateListEntryWidgets",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lfi/dy/masa/malilib/gui/widgets/WidgetListConfigOptionsBase;reCreateListEntryWidgets()V",
-                    remap = false
-            ),
-            remap = false
-    )
-    private void adjustConfigAndOptionPanelWidth(CallbackInfo ci) {
-        if (this.parent instanceof TweakerMoreConfigGui) {
-            Pair<Integer, Integer> result = ((TweakerMoreConfigGui) this.parent).adjustWidths(this.totalWidth, this.maxLabelWidth);
-            this.maxLabelWidth = result.getFirst();
-            this.configWidth = result.getSecond();
-        }
-    }
+	@Inject(
+			method = "reCreateListEntryWidgets",
+			at = @At(
+					value = "INVOKE",
+					target = "Lfi/dy/masa/malilib/gui/widgets/WidgetListConfigOptionsBase;reCreateListEntryWidgets()V",
+					remap = false
+			),
+			remap = false
+	)
+	private void adjustConfigAndOptionPanelWidth(CallbackInfo ci)
+	{
+		if (this.parent instanceof TweakerMoreConfigGui)
+		{
+			Pair<Integer, Integer> result = ((TweakerMoreConfigGui)this.parent).adjustWidths(this.totalWidth, this.maxLabelWidth);
+			this.maxLabelWidth = result.getFirst();
+			this.configWidth = result.getSecond();
+		}
+	}
 }

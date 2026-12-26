@@ -23,6 +23,7 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.yeetServerIpReversed
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.yeetServerIpReversedDnsLookup.InetAddressPatcher;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import net.minecraft.client.multiplayer.resolver.ServerAddressResolver;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,16 +33,22 @@ import java.net.UnknownHostException;
 
 // used in mc >= 1.17
 @Mixin(ServerAddressResolver.class)
-public interface AddressResolverMixin {
-    @WrapOperation(
-            method = "lambda$static$0",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/net/InetAddress;getByName(Ljava/lang/String;)Ljava/net/InetAddress;"
-            ),
-            remap = false
-    )
-    private static InetAddress setHostnameToIpAddressToAvoidReversedDnsLookupOnGetHostname(String hostName, Operation<InetAddress> original) throws UnknownHostException {
-        return InetAddressPatcher.patch(hostName, original.call(hostName));
-    }
+public interface AddressResolverMixin
+{
+	@WrapOperation(
+			//#if MC >= 26.1
+			method = "lambda$static$0",
+			//#else
+			//$$ method = "method_36903",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/net/InetAddress;getByName(Ljava/lang/String;)Ljava/net/InetAddress;"
+			),
+			remap = false
+	)
+	private static InetAddress setHostnameToIpAddressToAvoidReversedDnsLookupOnGetHostname(String hostName, Operation<InetAddress> original) throws UnknownHostException
+	{
+		return InetAddressPatcher.patch(hostName, original.call(hostName));
+	}
 }

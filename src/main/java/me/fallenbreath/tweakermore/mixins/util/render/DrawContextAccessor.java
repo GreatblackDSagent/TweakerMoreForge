@@ -20,17 +20,28 @@
 
 package me.fallenbreath.tweakermore.mixins.util.render;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.joml.Matrix4fStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
+//#if MC >= 12106
+import org.joml.Matrix3x2fStack;
+//#else
+//$$ import com.mojang.blaze3d.vertex.PoseStack;
+//#endif
+
 // used in mc1.20+
 @Mixin(GuiGraphicsExtractor.class)
-public interface DrawContextAccessor {
-    @Mutable
-    @Accessor("pose")
-    void setPose(PoseStack pose);
+public interface DrawContextAccessor
+{
+	@Mutable
+	@Accessor("pose")
+	void setMatrices(
+			//#if MC >= 12106
+			Matrix3x2fStack matrices
+			//#else
+			//$$ PoseStack matrices
+			//#endif
+	);
 }

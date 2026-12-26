@@ -37,32 +37,37 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Restriction(require = @Condition(ModIds.litematica))
 @Mixin(DataManager.class)
-public abstract class DataManagerMixin {
-    @Shadow(remap = false)
-    @Nullable
-    private MaterialListBase materialList;
+public abstract class DataManagerMixin
+{
+	@Shadow(remap = false) @Nullable
+	private MaterialListBase materialList;
 
-    @Inject(
-            method = "loadPerDimensionData",
-            at = @At("HEAD"),
-            remap = false
-    )
-    private void lmKeepMaterialListCrossDimension_saveMaterialList(CallbackInfo ci, @Share("") LocalRef<MaterialListBase> lv) {
-        if (TweakerMoreConfigs.LM_KEEP_MATERIAL_LIST_CROSS_DIMENSION.getBooleanValue()) {
-            lv.set(this.materialList);
-        }
-    }
+	@Inject(
+			method = "loadPerDimensionData",
+			at = @At("HEAD"),
+			remap = false
+	)
+	private void lmKeepMaterialListCrossDimension_saveMaterialList(CallbackInfo ci, @Share("") LocalRef<MaterialListBase> lv)
+	{
+		if (TweakerMoreConfigs.LM_KEEP_MATERIAL_LIST_CROSS_DIMENSION.getBooleanValue())
+		{
+			lv.set(this.materialList);
+		}
+	}
 
-    @Inject(
-            method = "loadPerDimensionData",
-            at = @At("TAIL"),
-            remap = false
-    )
-    private void lmKeepMaterialListCrossDimension_restoreMaterialList(CallbackInfo ci, @Share("") LocalRef<MaterialListBase> lv) {
-        if (TweakerMoreConfigs.LM_KEEP_MATERIAL_LIST_CROSS_DIMENSION.getBooleanValue()) {
-            if (this.materialList == null && lv.get() != null) {
-                this.materialList = lv.get();
-            }
-        }
-    }
+	@Inject(
+			method = "loadPerDimensionData",
+			at = @At("TAIL"),
+			remap = false
+	)
+	private void lmKeepMaterialListCrossDimension_restoreMaterialList(CallbackInfo ci, @Share("") LocalRef<MaterialListBase> lv)
+	{
+		if (TweakerMoreConfigs.LM_KEEP_MATERIAL_LIST_CROSS_DIMENSION.getBooleanValue())
+		{
+			if (this.materialList == null && lv.get() != null)
+			{
+				this.materialList = lv.get();
+			}
+		}
+	}
 }

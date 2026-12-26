@@ -25,7 +25,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(PistonBaseBlock.class)
-public interface PistonBlockAccessor {
-    @Accessor("isSticky")
-    boolean getIsSticky();
+public interface PistonBlockAccessor
+{
+	@Accessor("isSticky")
+	boolean getIsSticky();
 }

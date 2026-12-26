@@ -20,28 +20,35 @@
 
 package me.fallenbreath.tweakermore.impl.mc_tweaks.clientEntityTargetingSelectAll;
 
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
-public class EntityItemPickHelper {
-    @Nullable
-    public static ItemStack pickItem(Entity entity) {
-        if (entity instanceof ItemEntity) {
-            return ((ItemEntity) entity).getItem().copy();
-        } else if (entity instanceof ExperienceOrb) {
-            return new ItemStack(Items.EXPERIENCE_BOTTLE);
-        } else if (entity instanceof FallingBlockEntity) {
-            Block block = ((FallingBlockEntity) entity).getBlockState().getBlock();
-            ItemStack itemStack = new ItemStack(block);
-            return itemStack.isEmpty() ? null : itemStack;
-        }
+public class EntityItemPickHelper
+{
+	@Nullable
+	public static ItemStack pickItem(Entity entity)
+	{
+		if (entity instanceof ItemEntity)
+		{
+			return ((ItemEntity)entity).getItem().copy();
+		}
+		else if (entity instanceof ExperienceOrb)
+		{
+			return new ItemStack(Items.EXPERIENCE_BOTTLE);
+		}
+		else if (entity instanceof FallingBlockEntity)
+		{
+			Block block = ((FallingBlockEntity)entity).getBlockState().getBlock();
+			ItemStack itemStack = new ItemStack(block);
+			return itemStack.isEmpty() ? null : itemStack;
+		}
 
-        return null;
-    }
+		return null;
+	}
 }

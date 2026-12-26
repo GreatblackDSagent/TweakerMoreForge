@@ -32,21 +32,24 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Restriction(require = @Condition(ModIds.optifine))
 @Mixin(ItemFrameRenderer.class)
-public abstract class ItemFrameEntityRendererMixin {
-    @Dynamic("Added by optifine")
-    @ModifyExpressionValue(
-            method = "isRenderItem",
-            at = @At(
-                    value = "FIELD",
-                    target = "Lnet/minecraft/client/render/entity/ItemFrameEntityRenderer;itemRenderDistanceSq:D",
-                    remap = true
-            ),
-            remap = false
-    )
-    private double ofDisableItemFrameItemRenderDistance(double itemRenderDistance) {
-        if (TweakerMoreConfigs.OF_REMOVE_ITEM_FRAME_ITEM_RENDER_DISTANCE.getBooleanValue()) {
-            itemRenderDistance = Double.MAX_VALUE;
-        }
-        return itemRenderDistance;
-    }
+public abstract class ItemFrameEntityRendererMixin
+{
+	@Dynamic("Added by optifine")
+	@ModifyExpressionValue(
+			method = "isRenderItem",
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/client/renderer/entity/ItemFrameRenderer;itemRenderDistanceSq:D",
+					remap = true
+			),
+			remap = false
+	)
+	private double ofDisableItemFrameItemRenderDistance(double itemRenderDistance)
+	{
+		if (TweakerMoreConfigs.OF_REMOVE_ITEM_FRAME_ITEM_RENDER_DISTANCE.getBooleanValue())
+		{
+			itemRenderDistance = Double.MAX_VALUE;
+		}
+		return itemRenderDistance;
+	}
 }

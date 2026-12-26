@@ -20,12 +20,12 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mod_tweaks.xmapWaypointFreecamCompact;
 
+import fi.dy.masa.tweakeroo.util.CameraEntity;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
 import me.fallenbreath.tweakermore.util.mixin.testers.XaeroCommonMinimapWaypointsIngameRendererTester;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,69 +36,75 @@ import org.spongepowered.asm.mixin.injection.Group;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Restriction(
-        require = {
-                @Condition(ModIds.tweakeroo),
-                @Condition(type = Condition.Type.TESTER, tester = XaeroCommonMinimapWaypointsIngameRendererTester.class),
-        },
-        // No more freecam issue with xaero's mod >= 24.6
-        conflict = {
-                @Condition(value = ModIds.xaero_betterpvp, versionPredicates = "[24.6,)"),
-                @Condition(value = ModIds.xaero_minimap, versionPredicates = "[24.6,)")
-        }
+		require = {
+				@Condition(ModIds.tweakeroo),
+				@Condition(type = Condition.Type.TESTER, tester = XaeroCommonMinimapWaypointsIngameRendererTester.class),
+		},
+		// No more freecam issue with xaero's mod >= 24.6
+		conflict = {
+				@Condition(value = ModIds.xaero_betterpvp, versionPredicates = ">=24.6"),
+				@Condition(value = ModIds.xaero_minimap, versionPredicates = ">=24.6")
+		}
 )
 @Pseudo
 @Mixin(targets = "xaero.common.minimap.waypoints.render.WaypointsIngameRenderer", remap = false)
-public abstract class WaypointsIngameRendererMixin {
-    /**
-     * The most accurate injection position
-     */
-    @Dynamic
-    @Group(min = 1, max = 2)
-    @ModifyVariable(
-            method = "render",
-            at = @At(
-                    value = "INVOKE_ASSIGN",
-                    target = "Lnet/minecraft/client/Minecraft;getCameraEntity()Lnet/minecraft/entity/Entity;",
-                    remap = true
-            ),
-            require = 0,
-            remap = false
-    )
-    private Entity adjustCameraEntityForFreecam1(Entity cameraEntity) {
-        return adjustCameraEntityForFreecamImpl(cameraEntity);
-    }
+public abstract class WaypointsIngameRendererMixin
+{
+	/**
+	 * The most accurate injection position
+	 */
+	@Dynamic
+	@Group(min = 1, max = 2)
+	@ModifyVariable(
+			method = "render",
+			at = @At(
+					value = "INVOKE_ASSIGN",
+					target = "Lnet/minecraft/client/Minecraft;getCameraEntity()Lnet/minecraft/world/entity/Entity;",
+					remap = true
+			),
+			require = 0,
+			remap = false
+	)
+	private Entity adjustCameraEntityForFreecam1(Entity cameraEntity)
+	{
+		return adjustCameraEntityForFreecamImpl(cameraEntity);
+	}
 
-    /**
-     * {@link #adjustCameraEntityForFreecam1} may fail if xmap choose to directly access field {@link net.minecraft.client.Minecraft#cameraEntity}
-     * here comes a possible fallback
-     * <p>
-     * Since function {@link #adjustCameraEntityForFreecamImpl} is reentrant, it's ok to do ModifyVariable twice
-     */
-    @Dynamic
-    @Group(min = 1, max = 2)
-    @ModifyVariable(
-            method = "render",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/render/GameRenderer;getCamera()Lnet/minecraft/client/render/Camera;",
-                    ordinal = 0,
-                    remap = true
-            ),
-            require = 0,
-            remap = false
-    )
-    private Entity adjustCameraEntityForFreecam2(Entity cameraEntity) {
-        return adjustCameraEntityForFreecamImpl(cameraEntity);
-    }
+	/**
+	 * {@link #adjustCameraEntityForFreecam1} may fail if xmap choose to directly access field {@link net.minecraft.client.Minecraft#cameraEntity}
+	 * here comes a possible fallback
+	 * <p>
+	 * Since function {@link #adjustCameraEntityForFreecamImpl} is reentrant, it's ok to do ModifyVariable twice
+	 */
+	@Dynamic
+	@Group(min = 1, max = 2)
+	@ModifyVariable(
+			method = "render",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/renderer/GameRenderer;mainCamera()Lnet/minecraft/client/Camera;",
+					ordinal = 0,
+					remap = true
+			),
+			require = 0,
+			remap = false
+	)
+	private Entity adjustCameraEntityForFreecam2(Entity cameraEntity)
+	{
+		return adjustCameraEntityForFreecamImpl(cameraEntity);
+	}
 
-    @Unique
-    private Entity adjustCameraEntityForFreecamImpl(Entity cameraEntity) {
-        if (TweakerMoreConfigs.XMAP_WAYPOINT_FREECAM_COMPACT.getBooleanValue()) {
-            Entity freecam = Minecraft.getInstance().cameraEntity;
-            if (freecam != null) {
-                cameraEntity = freecam;
-            }
-        }
-        return cameraEntity;
-    }
+	@Unique
+	private Entity adjustCameraEntityForFreecamImpl(Entity cameraEntity)
+	{
+		if (TweakerMoreConfigs.XMAP_WAYPOINT_FREECAM_COMPACT.getBooleanValue())
+		{
+			Entity freecam = CameraEntity.getCamera();
+			if (freecam != null)
+			{
+				cameraEntity = freecam;
+			}
+		}
+		return cameraEntity;
+	}
 }

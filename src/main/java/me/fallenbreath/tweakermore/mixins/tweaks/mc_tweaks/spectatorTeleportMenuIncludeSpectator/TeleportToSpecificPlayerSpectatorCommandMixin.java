@@ -21,11 +21,11 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.spectatorTeleportMenuIncludeSpectator;
 
 import me.fallenbreath.tweakermore.impl.mc_tweaks.spectatorTeleportMenuIncludeSpectator.CommandEntryWithSpectatorMark;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.spectator.PlayerMenuItem;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,33 +33,37 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerMenuItem.class)
-public abstract class TeleportToSpecificPlayerSpectatorCommandMixin implements CommandEntryWithSpectatorMark {
-    @Unique
-    private boolean isSpectator = false;
+public abstract class TeleportToSpecificPlayerSpectatorCommandMixin implements CommandEntryWithSpectatorMark
+{
+	@Unique
+	private boolean isSpectator = false;
 
-    @Override
-    public void setIsSpectator$TKM(boolean value) {
-        this.isSpectator = value;
-    }
+	@Override
+	public void setIsSpectator$TKM(boolean value)
+	{
+		this.isSpectator = value;
+	}
 
-    /**
-     * Make the spectator name have style like in player list hud (gray italic)
-     */
-    @Inject(method = "getName", at = @At("TAIL"))
-    private void spectatorTeleportMenuIncludeSpectator_modifyEntryNameForSpectator(CallbackInfoReturnable<Component> cir) {
-        if (this.isSpectator) {
-            MutableComponent text = (MutableComponent) cir.getReturnValue();
-            Style style = text.getStyle();
+	/**
+	 * Make the spectator name have style like in player list hud (gray italic)
+	 */
+	@Inject(method = "getName", at = @At("TAIL"))
+	private void spectatorTeleportMenuIncludeSpectator_modifyEntryNameForSpectator(CallbackInfoReturnable<Component> cir)
+	{
+		if (this.isSpectator)
+		{
+			MutableComponent text = (MutableComponent)cir.getReturnValue();
+			Style style = text.getStyle();
 
-            //#if MC >= 11600
-            style = style.withColor(ChatFormatting.GRAY);
-            style = style.withItalic(true);
-            //#else
-            //$$ style.setColor(ChatFormatting.GRAY);
-            //$$ style.setItalic(true);
-            //#endif
+			//#if MC >= 11600
+			style = style.withColor(ChatFormatting.GRAY);
+			style = style.withItalic(true);
+			//#else
+			//$$ style.setColor(ChatFormatting.GRAY);
+			//$$ style.setItalic(true);
+			//#endif
 
-            text.setStyle(style);
-        }
-    }
+			text.setStyle(style);
+		}
+	}
 }

@@ -20,17 +20,19 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.windowSize;
 
-import com.mojang.blaze3d.platform.Window;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.windowSize.WindowSizeHelper;
+import com.mojang.blaze3d.platform.Window;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Window.class)
-public abstract class WindowMixin {
-    @Inject(method = "onFramebufferResize", at = @At("TAIL"))
-    private void onWindowSizeChanged_windowSize(CallbackInfo ci) {
-        WindowSizeHelper.onWindowSizeChanged((Window) (Object) this);
-    }
+public abstract class WindowMixin
+{
+	@Inject(method = "onResize", at = @At("TAIL"))
+	private void onWindowSizeChanged_windowSize(CallbackInfo ci)
+	{
+		WindowSizeHelper.onWindowSizeChanged((Window)(Object)this);
+	}
 }

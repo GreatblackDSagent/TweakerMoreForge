@@ -26,13 +26,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import org.jetbrains.annotations.Nullable;
 
-class InfoViewCameraUtils {
-    @Nullable
-    public static LocalPlayer getCameraEntity() {
-        if (TweakerMoreConfigs.INFO_VIEW_FOLLOW_FREECAM.getBooleanValue()) {
-            return EntityUtils.getCurrentPlayerOrFreeCameraEntity();
-        } else {
-            return Minecraft.getInstance().player;
-        }
-    }
+class InfoViewCameraUtils
+{
+	@Nullable
+	public static LocalPlayer getCameraEntity()
+	{
+		if (TweakerMoreConfigs.INFO_VIEW_FOLLOW_FREECAM.getBooleanValue())
+		{
+			return EntityUtils.getCurrentPlayerOrFreeCameraEntity();
+		}
+		else
+		{
+			return Minecraft.getInstance().player;
+		}
+	}
 }

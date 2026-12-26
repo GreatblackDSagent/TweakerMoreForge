@@ -21,92 +21,110 @@
 package me.fallenbreath.tweakermore.impl.features.infoView.cache;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class RenderVisitorWorldView implements SimpleWorldView {
-    private final SimpleCachedWorldView bestWorldView;
-    private final SimpleCachedWorldView clientWorldView;
-    private final LongOpenHashSet syncBlockEntityPositions = new LongOpenHashSet();
+import java.util.Objects;
 
-    public RenderVisitorWorldView(SimpleCachedWorldView bestWorld, SimpleCachedWorldView clientWorld) {
-        this.bestWorldView = bestWorld;
-        this.clientWorldView = clientWorld;
-    }
+public class RenderVisitorWorldView implements SimpleWorldView
+{
+	private final SimpleCachedWorldView bestWorldView;
+	private final SimpleCachedWorldView clientWorldView;
+	private final LongOpenHashSet syncBlockEntityPositions = new LongOpenHashSet();
 
-    public Level getBestWorld() {
-        return this.bestWorldView.getLevel();
-    }
+	public RenderVisitorWorldView(SimpleCachedWorldView bestWorld, SimpleCachedWorldView clientWorld)
+	{
+		this.bestWorldView = bestWorld;
+		this.clientWorldView = clientWorld;
+	}
 
-    public Level getClientWorld() {
-        return this.clientWorldView.getLevel();
-    }
+	public Level getBestWorld()
+	{
+		return this.bestWorldView.getWorld();
+	}
 
-    public boolean isBestWorldServerWorld() {
-        return this.getBestWorld() instanceof ServerLevel;
-    }
+	public Level getClientWorld()
+	{
+		return this.clientWorldView.getWorld();
+	}
 
-    public void syncBlockEntity(BlockPos pos) {
-        if (this.syncBlockEntityPositions.add(pos.asLong())) {
-            this.doSyncBlockEntity(pos);
-        }
-    }
+	public boolean isBestWorldServerWorld()
+	{
+		return this.getBestWorld() instanceof ServerLevel;
+	}
 
-    private void doSyncBlockEntity(BlockPos pos) {
-        // serverDataSyncer do your job here
-    }
+	public void syncBlockEntity(BlockPos pos)
+	{
+		if (this.syncBlockEntityPositions.add(pos.asLong()))
+		{
+			this.doSyncBlockEntity(pos);
+		}
+	}
 
-    // ======================== Vanilla BlockView Interface ========================
+	private void doSyncBlockEntity(BlockPos pos)
+	{
+		// serverDataSyncer do your job here
+	}
 
-    @Override
-    public @NotNull BlockState getBlockState(@NotNull BlockPos pos) {
-        return this.clientWorldView.getBlockState(pos);
-    }
+	// ======================== Vanilla BlockView Interface ========================
 
-    @Override
-    public @NotNull FluidState getFluidState(@NotNull BlockPos pos) {
-        return this.clientWorldView.getFluidState(pos);
-    }
+	@Override
+	public BlockState getBlockState(BlockPos pos)
+	{
+		return this.clientWorldView.getBlockState(pos);
+	}
 
-    @Nullable
-    @Override
-    public BlockEntity getBlockEntity(@NotNull BlockPos pos) {
-        return this.bestWorldView.getBlockEntity(pos);
-    }
+	@Override
+	public FluidState getFluidState(BlockPos pos)
+	{
+		return this.clientWorldView.getFluidState(pos);
+	}
 
-    @Override
-    public int getHeight() {
-        return this.clientWorldView.getHeight();
-    }
+	@Nullable
+	@Override
+	public BlockEntity getBlockEntity(BlockPos pos)
+	{
+		return this.bestWorldView.getBlockEntity(pos);
+	}
 
-    //#if MC >= 11700
-    @Override
-    public int getMinY() {
-        return this.clientWorldView.getMinY();
-    }
-    //#endif
+	//#if MC >= 11700
+	@Override
+	public int getHeight()
+	{
+		return this.clientWorldView.getHeight();
+	}
 
-    // ======================== SimpleWorldView Light Getters ========================
+	@Override
+	public int getMinY()
+	{
+		return this.clientWorldView.getMinY();
+	}
+	//#endif
 
-    @Override
-    public int getLightLevel(BlockPos pos) {
-        return this.clientWorldView.getLightLevel(pos);
-    }
+	// ======================== SimpleWorldView Light Getters ========================
 
-    @Override
-    public int getLightLevel(LightLayer type, BlockPos pos) {
-        return this.clientWorldView.getLightLevel(type, pos);
-    }
+	@Override
+	public int getLightLevel(BlockPos pos)
+	{
+		return this.clientWorldView.getLightLevel(pos);
+	}
 
-    @Override
-    public int getBaseLightLevel(BlockPos pos, int ambientDarkness) {
-        return this.clientWorldView.getBaseLightLevel(pos, ambientDarkness);
-    }
+	@Override
+	public int getLightLevel(LightLayer type, BlockPos pos)
+	{
+		return this.clientWorldView.getLightLevel(type, pos);
+	}
+
+	@Override
+	public int getBaseLightLevel(BlockPos pos, int ambientDarkness)
+	{
+		return this.clientWorldView.getBaseLightLevel(pos, ambientDarkness);
+	}
 }

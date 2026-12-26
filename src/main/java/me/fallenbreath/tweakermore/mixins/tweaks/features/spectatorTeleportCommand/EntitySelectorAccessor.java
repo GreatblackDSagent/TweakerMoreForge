@@ -20,11 +20,9 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.features.spectatorTeleportCommand;
 
-import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -37,59 +35,70 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+
+//#if MC >= 12100
+import net.minecraft.world.flag.FeatureFlagSet;
+//#endif
+
+//#if MC >= 11700
+import net.minecraft.world.level.entity.EntityTypeTest;
+//#else
+//$$ import net.minecraft.world.entity.EntityType;
 //#endif
 
 @Mixin(EntitySelector.class)
-public interface EntitySelectorAccessor {
-    @Accessor("contextFreePredicates")
-        //#if MC >= 12100
-    List<Predicate<Entity>> getPredicates();
-    //#else
-    //$$ Predicate<Entity> getBasePredicate();
-    //#endif
+public interface EntitySelectorAccessor
+{
+	//#if MC >= 12100
+	@Accessor("contextFreePredicates")
+	List<Predicate<Entity>> getPredicates();
+	//#else
+	//$$ @Accessor("predicate")
+	//$$ Predicate<Entity> getBasePredicate();
+	//#endif
 
-    @Accessor("range")
-    MinMaxBounds.Doubles getDistance();
+	@Accessor("range")
+	MinMaxBounds.Doubles getDistance();
 
-    @Accessor("position")
-    Function<Vec3, Vec3> getPositionOffset();
+	@Accessor("position")
+	Function<Vec3, Vec3> getPositionOffset();
 
-    @Accessor("order")
-    BiConsumer<Vec3, List<? extends Entity>> getSorter();
+	@Accessor("order")
+	BiConsumer<Vec3, List<? extends Entity>> getSorter();
 
-    @Nullable
-    @Accessor("aabb")
-    AABB getBox();
+	@Nullable
+	@Accessor("aabb")
+	AABB getBox();
 
-    @Accessor("currentEntity")
-    boolean getSenderOnly();
+	@Accessor("currentEntity")
+	boolean getSenderOnly();
 
-    @Nullable
-    @Accessor
-    String getPlayerName();
+	@Nullable
+	@Accessor("playerName")
+	String getPlayerName();
 
-    @Nullable
-    @Accessor("entityUUID")
-    UUID getUuid();
+	@Nullable
+	@Accessor("entityUUID")
+	UUID getUuid();
 
-    @Nullable
-    @Accessor("type")
-        //#if MC >= 11700
-    EntityTypeTest<Entity, ?> getEntityFilter();
-    //#else
-    //$$ EntityTypeTest<?> getType();
-    //#endif
+	@Nullable
+	@Accessor("type")
+	//#if MC >= 11700
+	EntityTypeTest<Entity, ?> getEntityFilter();
+	//#else
+	//$$ EntityType<?> getType();
+	//#endif
 
-    @Invoker("getPredicate")
-    Predicate<Entity> invokeGetPositionPredicate(
-            Vec3 pos
-            //#if MC >= 12100
-            , @Nullable AABB box, @Nullable FeatureFlagSet enabledFeatures
-            //#endif
-    );
+	@Invoker("getPredicate")
+	Predicate<Entity> invokeGetPositionPredicate(
+			Vec3 pos
+			//#if MC >= 12100
+			, @Nullable AABB box, @Nullable FeatureFlagSet enabledFeatures
+			//#endif
+	);
 
-    //#if MC >= 12100
-    @Invoker("getAbsoluteAabb")
-    AABB invokeGetOffsetBox(Vec3 offset);
-    //#endif
+	//#if MC >= 12100
+	@Invoker("getAbsoluteAabb")
+	AABB invokeGetOffsetBox(Vec3 offset);
+	//#endif
 }

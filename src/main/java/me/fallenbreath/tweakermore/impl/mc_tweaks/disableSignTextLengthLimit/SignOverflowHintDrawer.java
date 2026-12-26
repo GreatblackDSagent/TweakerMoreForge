@@ -20,36 +20,7 @@
 
 package me.fallenbreath.tweakermore.impl.mc_tweaks.disableSignTextLengthLimit;
 
-
-import net.minecraft.client.gui.Font;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
-
-public class SignOverflowHintDrawer {
-    /**
-     * Only used in mc1.14.4
-     */
-    public static void drawLineOverflowHint(SignBlockEntity signBlockEntity, Font textRenderer, int lineIdx, String lineContent) {
-        //#if MC < 11500
-        //$$ if (TweakerMoreConfigs.DISABLE_SIGN_TEXT_LENGTH_LIMIT.getBooleanValue())
-        //$$ {
-        //$$ 	// make sure it's rendered during SignEditScreen rendering
-        //$$ 	if (signBlockEntity.getCurrentRow() == -1)
-        //$$ 	{
-        //$$ 		return;
-        //$$ 	}
-        //$$
-        //$$ 	Text[] texts = signBlockEntity.text;
-        //$$ 	if (0 <= lineIdx && lineIdx < texts.length)
-        //$$ 	{
-        //$$ 		boolean overflowed = Texts.wrapLines(texts[lineIdx], 90, textRenderer, false, true).size() > 1;
-        //$$ 		if (overflowed)
-        //$$ 		{
-        //$$ 			assert Formatting.RED.getColor() != null;
-        //$$ 			float xStart = (float)(-textRenderer.getStringWidth(lineContent) / 2);
-        //$$ 			textRenderer.draw("!", xStart - 10, lineIdx * 10 - texts.length * 5, Formatting.RED.getColor());
-        //$$ 	}
-        //$$ 	}
-        //$$ }
-        //#endif
-    }
+public class SignOverflowHintDrawer
+{
+	// Only used in mc1.14.4
 }

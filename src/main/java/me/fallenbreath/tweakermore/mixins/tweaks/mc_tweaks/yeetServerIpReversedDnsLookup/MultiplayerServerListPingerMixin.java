@@ -20,24 +20,11 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.yeetServerIpReversedDnsLookup;
 
-import net.minecraft.client.multiplayer.ServerStatusPinger;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
 
-// used in mc < 1.17
-@Mixin(ServerStatusPinger.class)
-public abstract class MultiplayerServerListPingerMixin {
-/*	@Shadow @Final private Minecraft minecraft;
-
-	@WrapOperation(
-			method = "add",
-			at = @At(
-					value = "INVOKE",
-					target = "Ljava/net/InetAddress;getByName(Ljava/lang/String;)Ljava/net/InetAddress;"
-			)
-	)
-	private InetAddress setHostnameToIpAddressToAvoidReversedDnsLookupOnGetHostname_ping(String hostName, Operation<InetAddress> original) throws UnknownHostException
-	{
-		minecraft.getConnection()
-		return InetAddressPatcher.patch(hostName, original.call(hostName));
-	}*/
+@Mixin(DummyClass.class)
+public abstract class MultiplayerServerListPingerMixin
+{
+	// used in mc < 1.17
 }

@@ -20,34 +20,35 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.features.infoView.beacon;
 
-import net.minecraft.core.Holder;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.effect.MobEffect;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 //#if MC >= 12006
-//$$ import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
 //#endif
 
 @Mixin(BeaconBlockEntity.class)
-public interface BeaconBlockEntityAccessor {
-    @Accessor("levels")
-    int getLevel();
+public interface BeaconBlockEntityAccessor
+{
+	@Accessor("levels")
+	int getLevel();
 
-    //#if MC >= 12006
-    @Accessor("primaryPower")
-    Holder<MobEffect> getPrimary();
-    //#else
-    //$$ MobEffect getPrimary();
-    //#endif
+	@Nullable
+	@Accessor("primaryPower")
+	//#if MC >= 12006
+	Holder<MobEffect> getPrimary();
+	//#else
+	//$$ MobEffect getPrimary();
+	//#endif
 
-    @Nullable
-    //#if MC >= 12006
-    @Accessor("secondaryPower")
-    Holder<MobEffect> getSecondary();
-    //#else
-    //MobEffect getSecondary();
-    //#endif
+	@Nullable
+	@Accessor("secondaryPower")
+	//#if MC >= 12006
+	Holder<MobEffect> getSecondary();
+	//#else
+	//$$ MobEffect getSecondary();
+	//#endif
 }

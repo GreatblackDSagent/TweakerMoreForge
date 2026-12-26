@@ -24,7 +24,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.clientEntityTargetingSelectAll.MinecraftClientWithExtendedTargetEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Final;
@@ -32,28 +31,44 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(ClientSuggestionProvider.class)
-public abstract class ClientCommandSourceMixin {
+//#if MC >= 26.4
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
+//#else
+//$$ import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+//#endif
 
+@Mixin(
+		//#if MC >= 26.4
+		ClientSuggestionContext.class
+		//#else
+		//$$ ClientSuggestionProvider.class
+		//#endif
+)
+public abstract class ClientCommandSourceMixin
+{
+	@Shadow @Final private Minecraft minecraft;
 
-    @Shadow
-    @Final
-    private Minecraft minecraft;
-
-    @ModifyExpressionValue(
-            method = "getSelectedEntities",
-            at = @At(
-                    value = "FIELD",
-                    target = "Lnet/minecraft/client/Minecraft;hitResult:Lnet/minecraft/world/phys/HitResult;"
-            )
-    )
-    private HitResult clientEntityTargetingSelectAll_hackUuidSuggestion(HitResult crosshairTarget) {
-        if (TweakerMoreConfigs.CLIENT_ENTITY_TARGETING_SUPPORT_ALL.getBooleanValue()) {
-            EntityHitResult entityHitResult = ((MinecraftClientWithExtendedTargetEntity) this.minecraft).getExtendedEntityHitResult$TKM();
-            if (entityHitResult != null) {
-                crosshairTarget = entityHitResult;
-            }
-        }
-        return crosshairTarget;
-    }
+	@ModifyExpressionValue(
+			//#if MC >= 26.4
+			method = "selectedEntities",
+			//#else
+			//$$ method = "getSelectedEntities",
+			//#endif
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/client/Minecraft;hitResult:Lnet/minecraft/world/phys/HitResult;"
+			)
+	)
+	private HitResult clientEntityTargetingSelectAll_hackUuidSuggestion(HitResult crosshairTarget)
+	{
+		if (TweakerMoreConfigs.CLIENT_ENTITY_TARGETING_SUPPORT_ALL.getBooleanValue())
+		{
+			EntityHitResult entityHitResult = ((MinecraftClientWithExtendedTargetEntity)this.minecraft).getExtendedEntityHitResult$TKM();
+			if (entityHitResult != null)
+			{
+				crosshairTarget = entityHitResult;
+			}
+		}
+		return crosshairTarget;
+	}
 }

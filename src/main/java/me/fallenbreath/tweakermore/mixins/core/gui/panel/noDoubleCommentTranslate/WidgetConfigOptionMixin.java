@@ -35,27 +35,34 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(WidgetConfigOption.class)
-public abstract class WidgetConfigOptionMixin extends WidgetConfigOptionBase<GuiConfigsBase.ConfigOptionWrapper> {
-    public WidgetConfigOptionMixin(int x, int y, int width, int height, WidgetListConfigOptionsBase<?, ?> parent, GuiConfigsBase.ConfigOptionWrapper entry, int listIndex) {
-        super(x, y, width, height, parent, entry, listIndex);
-    }
+public abstract class WidgetConfigOptionMixin extends WidgetConfigOptionBase<GuiConfigsBase.ConfigOptionWrapper>
+{
+	public WidgetConfigOptionMixin(int x, int y, int width, int height, WidgetListConfigOptionsBase<?, ?> parent, GuiConfigsBase.ConfigOptionWrapper entry, int listIndex)
+	{
+		super(x, y, width, height, parent, entry, listIndex);
+	}
 
-    @Unique
-    private boolean isTweakerMoreConfigGui() {
-        return this.parent instanceof WidgetListConfigOptions && ((WidgetListConfigOptionsAccessor) this.parent).getParent() instanceof TweakerMoreConfigGui;
-    }
+	@Unique
+	private boolean isTweakerMoreConfigGui()
+	{
+		return this.parent instanceof WidgetListConfigOptions && ((WidgetListConfigOptionsAccessor)this.parent).getParent() instanceof TweakerMoreConfigGui;
+	}
 
-    @Inject(method = "addConfigComment", at = @At("HEAD"), remap = false)
-    private void doNotTranslateTheCommentAgainPlease_set(CallbackInfo ci) {
-        if (isTweakerMoreConfigGui()) {
-            WidgetHoverInfoNoTranslateHelper.dontTranslate.set(true);
-        }
-    }
+	@Inject(method = "addConfigComment", at = @At("HEAD"), remap = false)
+	private void doNotTranslateTheCommentAgainPlease_set(CallbackInfo ci)
+	{
+		if (isTweakerMoreConfigGui())
+		{
+			WidgetHoverInfoNoTranslateHelper.dontTranslate.set(true);
+		}
+	}
 
-    @Inject(method = "addConfigComment", at = @At("TAIL"), remap = false)
-    private void doNotTranslateTheCommentAgainPlease_unset(CallbackInfo ci) {
-        if (isTweakerMoreConfigGui()) {
-            WidgetHoverInfoNoTranslateHelper.dontTranslate.remove();
-        }
-    }
+	@Inject(method = "addConfigComment", at = @At("TAIL"), remap = false)
+	private void doNotTranslateTheCommentAgainPlease_unset(CallbackInfo ci)
+	{
+		if (isTweakerMoreConfigGui())
+		{
+			WidgetHoverInfoNoTranslateHelper.dontTranslate.remove();
+		}
+	}
 }

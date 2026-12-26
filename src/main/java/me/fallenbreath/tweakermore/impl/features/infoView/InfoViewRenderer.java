@@ -33,57 +33,64 @@ import me.fallenbreath.tweakermore.impl.features.infoView.hopper.HopperCooldownR
 import me.fallenbreath.tweakermore.impl.features.infoView.redstoneDust.RedstoneDustUpdateOrderRenderer;
 import me.fallenbreath.tweakermore.impl.features.infoView.respawnBlock.RespawnBlockExplosionViewer;
 import me.fallenbreath.tweakermore.impl.features.infoView.structureBlock.StructureBlockContentRenderer;
-import me.fallenbreath.tweakermore.util.render.TweakerMoreIRenderer;
-import me.fallenbreath.tweakermore.util.render.context.WorldRenderContextImpl;
+import me.fallenbreath.tweakermore.event.TweakerMoreIRenderer;
+import me.fallenbreath.tweakermore.util.render.context.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class InfoViewRenderer implements TweakerMoreIRenderer, IClientTickHandler {
-    private static final InfoViewRenderer INSTANCE = new InfoViewRenderer();
-    private static final List<InfoViewer> CONTENT_PREVIEWERS = Lists.newArrayList(
-            new BeaconEffectRenderer(),
-            new CommandBlockContentRenderer(),
-            new ComparatorLevelRenderer(),
-            new HopperCooldownRenderer(),
-            new GrowthSpeedRenderer(),
-            new RedstoneDustUpdateOrderRenderer(),
-            new RespawnBlockExplosionViewer(),
-            new StructureBlockContentRenderer()
-    );
+public class InfoViewRenderer implements TweakerMoreIRenderer, IClientTickHandler
+{
+	private static final InfoViewRenderer INSTANCE = new InfoViewRenderer();
+	private static final List<InfoViewer> CONTENT_PREVIEWERS = Lists.newArrayList(
+			new BeaconEffectRenderer(),
+			new CommandBlockContentRenderer(),
+			new ComparatorLevelRenderer(),
+			new HopperCooldownRenderer(),
+			new GrowthSpeedRenderer(),
+			new RedstoneDustUpdateOrderRenderer(),
+			new RespawnBlockExplosionViewer(),
+			new StructureBlockContentRenderer()
+	);
 
-    private final InfoViewCachedRenderer cachedRenderer = new InfoViewCachedRenderer();
+	private final InfoViewCachedRenderer cachedRenderer = new InfoViewCachedRenderer();
 
-    private InfoViewRenderer() {
-        TickHandler.getInstance().registerClientTickHandler(this);
-    }
+	private InfoViewRenderer()
+	{
+		TickHandler.getInstance().registerClientTickHandler(this);
+	}
 
-    public static InfoViewRenderer getInstance() {
-        return INSTANCE;
-    }
+	public static InfoViewRenderer getInstance()
+	{
+		return INSTANCE;
+	}
 
-    @Override
-    public void onRenderWorldLast(WorldRenderContextImpl context) {
-        if (!TweakerMoreConfigs.INFO_VIEW.getBooleanValue()) {
-            return;
-        }
+	@Override
+	public void onRenderWorldLast(WorldRenderContext context)
+	{
+		if (!TweakerMoreConfigs.INFO_VIEW.getBooleanValue())
+		{
+			return;
+		}
 
-        List<InfoViewer> viewers = CONTENT_PREVIEWERS.stream().
-                filter(InfoViewer::isRenderEnabled).
-                collect(Collectors.toList());
-        if (viewers.isEmpty()) {
-            return;
-        }
+		List<InfoViewer> viewers = CONTENT_PREVIEWERS.stream().
+				filter(InfoViewer::isRenderEnabled).
+				collect(Collectors.toList());
+		if (viewers.isEmpty())
+		{
+			return;
+		}
 
-        viewers.forEach(InfoViewer::onInfoViewStart);
-        this.cachedRenderer.render(context, viewers);
-        viewers.forEach(InfoViewer::onInfoViewEnd);
-    }
+		viewers.forEach(InfoViewer::onInfoViewStart);
+		this.cachedRenderer.render(context, viewers);
+		viewers.forEach(InfoViewer::onInfoViewEnd);
+	}
 
-    @Override
-    public void onClientTick(Minecraft client) {
-        this.cachedRenderer.onClientTick();
-        CONTENT_PREVIEWERS.forEach(InfoViewer::onClientTick);
-    }
+	@Override
+	public void onClientTick(Minecraft client)
+	{
+		this.cachedRenderer.onClientTick();
+		CONTENT_PREVIEWERS.forEach(InfoViewer::onClientTick);
+	}
 }

@@ -22,47 +22,57 @@ package me.fallenbreath.tweakermore.impl.mc_tweaks.shulkerBoxTooltipHints.builde
 
 import com.google.common.collect.Lists;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+
+//#if MC >= 12006
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item;
+//#else
+//$$ import net.minecraft.world.item.EnchantedBookItem;
 //#endif
 
-public class EnchantmentHintBuilder extends AbstractHintBuilder {
-    @Override
-    @Nullable
-    public Component build(
-            //#if MC >= 12006
-            Item.TooltipContext context,
-            //#endif
-            ItemStack itemStack
-    ) {
-        if (TweakerMoreConfigs.SHULKER_BOX_TOOLTIP_ENCHANTMENT_HINT.getBooleanValue()) {
-            List<Component> enchantmentTexts = Lists.newArrayList();
+public class EnchantmentHintBuilder extends AbstractHintBuilder
+{
+	@Override
+	@Nullable
+	public MutableComponent build(
+			//#if MC >= 12006
+			Item.TooltipContext context,
+			//#endif
+			ItemStack itemStack
+	)
+	{
+		if (TweakerMoreConfigs.SHULKER_BOX_TOOLTIP_ENCHANTMENT_HINT.getBooleanValue())
+		{
+			List<Component> enchantmentTexts = Lists.newArrayList();
 
-            //#if MC >= 12006
-            var enchantmentTag = itemStack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-            if (enchantmentTag == ItemEnchantments.EMPTY) {
-                enchantmentTag = itemStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-            }
-            enchantmentTag.addToTooltip(
-                    context, enchantmentTexts::add, TooltipFlag.ADVANCED
-                    //#if MC >= 12105
-                    //$$ , itemStack
-                    //#endif
-            );
-            //#else
-            //$$ ListTag enchantmentTag = itemStack.getItem() instanceof EnchantedBookItem ? EnchantedBookItem.getEnchantmentTag(itemStack) : itemStack.getEnchantments();
-            //$$ ItemStack.appendEnchantments(enchantmentTexts, enchantmentTag);
-            //#endif
+			//#if MC >= 12006
+			var enchantmentTag = itemStack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+			if (enchantmentTag == ItemEnchantments.EMPTY)
+			{
+				enchantmentTag = itemStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+			}
+			enchantmentTag.addToTooltip(
+					context, enchantmentTexts::add, TooltipFlag.ADVANCED
+					//#if MC >= 12105
+					, itemStack
+					//#endif
+			);
+			//#else
+			//$$ ListTag enchantmentTag = itemStack.getItem() instanceof EnchantedBookItem ? EnchantedBookItem.getEnchantments(itemStack) : itemStack.getEnchantmentTags();
+			//$$ ItemStack.appendEnchantmentNames(enchantmentTexts, enchantmentTag);
+			//#endif
 
-            return buildSegments(enchantmentTexts);
-        }
-        return null;
-    }
+			return buildSegments(enchantmentTexts);
+		}
+		return null;
+	}
 }

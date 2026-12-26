@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2023  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -22,24 +22,27 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.disableDarknessEffec
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(LightTexture.class)
-public abstract class LightmapTextureManagerMixin {
-    @ModifyExpressionValue(
-            method = "getDarknessGamma",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/player/LocalPlayer;getEffect(Lnet/minecraft/core/Holder;)Lnet/minecraft/world/effect/MobEffectInstance;"
-            )
-    )
-    private MobEffectInstance disableDarknessEffect_doesNotHaveStatusEffect(MobEffectInstance hasStatusEffect) {
-        if (TweakerMoreConfigs.DISABLE_DARKNESS_EFFECT.getBooleanValue()) {
-            hasStatusEffect = null;
-        }
-        return hasStatusEffect;
-    }
+@Mixin(LightmapRenderStateExtractor.class)
+public abstract class LightmapTextureManagerMixin
+{
+	@ModifyExpressionValue(
+			method = "extract",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/client/player/LocalPlayer;getEffectBlendFactor(Lnet/minecraft/core/Holder;F)F"
+			)
+	)
+	private float disableDarknessEffect_doesNotHaveStatusEffect(float factor)
+	{
+		if (TweakerMoreConfigs.DISABLE_DARKNESS_EFFECT.getBooleanValue())
+		{
+			// value ref: net.minecraft.entity.LivingEntity#getEffectFadeFactor
+			factor = 0;
+		}
+		return factor;
+	}
 }

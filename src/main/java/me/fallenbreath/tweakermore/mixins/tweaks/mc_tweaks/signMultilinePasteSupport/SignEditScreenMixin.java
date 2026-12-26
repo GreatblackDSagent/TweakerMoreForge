@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2023  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,45 +20,68 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.signMultilinePasteSupport;
 
-import me.fallenbreath.tweakermore.impl.mc_tweaks.signMultilinePasteSupport.SelectionManagerInSignEditScreen;
-import me.fallenbreath.tweakermore.impl.mc_tweaks.signMultilinePasteSupport.SignEditScreenRowIndexController;
-import net.minecraft.client.gui.font.TextFieldHelper;
+import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//#endif
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(
-        //#if MC >= 11903
-        AbstractSignEditScreen.class
-        //#else
-        //$$ SignEditScreen.class
-        //#endif
-)
-public abstract class SignEditScreenMixin implements SignEditScreenRowIndexController {
-    @Shadow
-    private TextFieldHelper signField;
-    @Shadow
-    private int line;
+import java.util.Arrays;
 
-    @Inject(method = "init", at = @At("TAIL"))
-    private void signMultilinePasteSupport_storeSelfInSelectionManager(CallbackInfo ci) {
-        ((SelectionManagerInSignEditScreen) this.signField).setSignEditScreen$TKM(this);
-    }
+/**
+ * mc >= 26.4: subproject 26.4                       <--------
+ * mc <  26.4: subproject 1.15.2 (main project)
+ */
+@Mixin(AbstractSignEditScreen.class)
+public abstract class SignEditScreenMixin extends Screen
+{
+	@Shadow @Final private AbstractSignEditScreen.SignLineEditBox[] signLines;
 
-    @Override
-    public boolean canAddCurrentRowIndex$TKM(int delta) {
-        int newIndex = this.line + delta;
-        return 0 <= newIndex && newIndex <= 3;
-    }
+	protected SignEditScreenMixin(Component title)
+	{
+		super(title);
+	}
 
-    @Override
-    public void addCurrentRowIndex$TKM(int delta) {
-        if (this.canAddCurrentRowIndex$TKM(delta)) {
-            this.line += delta;
-        }
-    }
+	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	private void signMultilinePasteSupport(KeyEvent event, CallbackInfoReturnable<Boolean> cir)
+	{
+		if (!TweakerMoreConfigs.SIGN_MULTILINE_PASTE_SUPPORT.getBooleanValue() || !event.isPaste())
+		{
+			return;
+		}
+
+		int row = Arrays.asList(this.signLines).indexOf(this.getFocused());
+		if (row < 0 || !this.signLines[row].capturesInput())
+		{
+			return;
+		}
+
+		String clipboard = this.minecraft.keyboardHandler.getClipboard();
+		if (clipboard.indexOf('\n') < 0)
+		{
+			return;
+		}
+
+		String[] lines = clipboard.replace("\r", "").split("\n");
+		for (int i = 0; i < lines.length; i++)
+		{
+			if (row == this.signLines.length - 1)
+			{
+				this.signLines[row].insertText(String.join("", Arrays.asList(lines).subList(i, lines.length)));
+				break;
+			}
+
+			this.signLines[row].insertText(lines[i]);
+			row++;
+			this.setFocused(this.signLines[row]);
+			this.signLines[row].moveCursorToEnd(false);
+		}
+		cir.setReturnValue(true);
+	}
 }

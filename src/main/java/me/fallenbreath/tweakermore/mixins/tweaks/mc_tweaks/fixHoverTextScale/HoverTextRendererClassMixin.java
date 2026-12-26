@@ -21,9 +21,7 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.fixHoverTextScale;
 
 import me.fallenbreath.tweakermore.impl.mc_tweaks.fixHoverTextScale.ScaleableHoverTextRenderer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2i;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,6 +31,23 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+//#if MC >= 26.4
+import static java.lang.Math.clamp;
+//#else
+//$$ import static net.minecraft.util.Mth.clamp;
+//#endif
+
+//#if MC >= 26.1
+import org.joml.Matrix3x2fStack;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
+//#endif
+
+//#if MC >= 12000
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#else
+//$$ import net.minecraft.client.gui.screens.Screen;
 //#endif
 
 /**
@@ -40,100 +55,146 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * See subproject 1.15.2 for implementation for other version range
  * <p>
  * Targeted class:
- * mc < 1.20: { net.minecraft.client.gui.screen.Screen}
- * mc >= 1.20: { net.minecraft.client.gui.DrawContext}
+ *   mc < 1.20: {@link net.minecraft.client.gui.screen.Screen}
+ *   mc >= 1.20: {@link net.minecraft.client.gui.GuiGraphicsExtractor}
  */
 @Mixin(
-        //#if MC >= 12000
-        //$$ DrawContext.class
-        //#else
-        GuiGraphicsExtractor.class
-        //#endif
+		//#if MC >= 12000
+		GuiGraphicsExtractor.class
+		//#else
+		//$$ Screen.class
+		//#endif
 )
-public abstract class HoverTextRendererClassMixin implements ScaleableHoverTextRenderer {
-    @Unique
-    private Double hoverTextScale = null;
+public abstract class HoverTextRendererClassMixin implements ScaleableHoverTextRenderer
+{
+	//#if MC >= 26.1
+	@Shadow @Final private Matrix3x2fStack pose;
+	@Shadow @Final private int mouseX;
+	@Shadow @Final private int mouseY;
+	//#endif
 
-    @Override
-    public void setHoverTextScale$TKM(@Nullable Double scale) {
-        if (scale != null) {
-            this.hoverTextScale = Mth.clamp(scale, 0.01, 1);
-        } else {
-            this.hoverTextScale = null;
-        }
-    }
+	@Unique
+	private Double hoverTextScale = null;
 
-    @Inject(
-            //#if MC >= 12000
-            method = "renderComponentHoverEffect",
-            //#else
-            //$$ method = "renderTextHoverEffect",
-            //#endif
-            at = @At("TAIL")
-    )
-    private void fixHoverTextScale_cleanup(CallbackInfo ci) {
-        this.hoverTextScale = null;
-    }
+	@Override
+	public void setHoverTextScale$TKM(@Nullable Double scale)
+	{
+		if (scale != null)
+		{
+			this.hoverTextScale = clamp(scale, 0.01, 1);
+		}
+		else
+		{
+			this.hoverTextScale = null;
+		}
+	}
 
-    @ModifyArg(
-            //#if MC >= 12000
-            method = "renderComponentHoverEffect",
-            //#else
-            //$$ method = "renderTextHoverEffect",
-            //#endif
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/lang/Math;max(II)I"
-            ),
-            index = 0
-    )
-    private int fixHoverTextScale_modifyEquivalentMaxScreenWidth(int width) {
-        if (this.hoverTextScale != null) {
-            width /= this.hoverTextScale;
-        }
-        return width;
-    }
+	//#if MC >= 26.1
+	@Inject(
+			method = "tooltip",
+			at = @At(
+					value = "INVOKE",
+					target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;",
+					shift = At.Shift.AFTER
+			)
+	)
+	private void fixHoverTextScale_applyPoseScale(CallbackInfo ci)
+	{
+		if (this.hoverTextScale != null)
+		{
+			// no need to push-pop matrix since vanilla code already has that
+			float s = this.hoverTextScale.floatValue();
+			this.pose.translate(this.mouseX, this.mouseY);
+			this.pose.scale(s, s);
+			this.pose.translate(-this.mouseX, -this.mouseY);
+		}
+	}
+	//#endif
 
-    @ModifyVariable(
-            //#if MC >= 12103
-            method = "renderTooltipInternal",
-            //#elseif MC >= 12000
-            //$$ method = "drawTooltip(Lnet/minecraft/client/font/TextRenderer;Ljava/util/List;IILnet/minecraft/client/gui/tooltip/TooltipPositioner;)V",
-            //#else
-            //$$ method = "renderTooltipFromComponents",
-            //#endif
-            at = @At("HEAD"),
-            argsOnly = true
-    )
-    private ClientTooltipPositioner fixHoverTextScale_modifyPositioner(ClientTooltipPositioner positioner) {
-        if (this.hoverTextScale != null) {
-            double scale = this.hoverTextScale;
-            positioner = (
-                    //#if MC >= 12000
-                    screenWidth, screenHeight,
-                    //#else
-                    //$$ screen,
-                    //#endif
-                    x, y, width, height
-            ) -> {
-                //#if MC < 12000
-                //$$ int screenWidth = screen.width;
-                //$$ int screenHeight = screen.height;
-                //#endif
+	@Inject(
+			//#if MC >= 26.1
+			method = "tooltip",
+			//#else
+			//#disable-remap
+			//$$ method = "renderComponentHoverEffect",
+			//#enable-remap
+			//#endif
+			at = @At("TAIL")
+	)
+	private void fixHoverTextScale_cleanup(CallbackInfo ci)
+	{
+		this.hoverTextScale = null;
+	}
 
-                // see vanilla: net.minecraft.client.gui.tooltip.HoveredTooltipPositioner#getPosition
-                x += 12;
-                y -= 12;
+	@ModifyArg(
+			//#if MC >= 26.1
+			method = "componentHoverEffect",
+			//#else
+			//#disable-remap
+			//$$ method = "renderComponentHoverEffect",
+			//#enable-remap
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/lang/Math;max(II)I"
+			),
+			index = 0
+	)
+	private int fixHoverTextScale_modifyEquivalentMaxScreenWidth(int width)
+	{
+		if (this.hoverTextScale != null)
+		{
+			width /= this.hoverTextScale;
+		}
+		return width;
+	}
 
-                if (x + width * scale > screenWidth) {
-                    x = Math.max(x - 24 - width, 4);
-                }
-                if (y + height * scale + 6 > screenHeight) {
-                    y += (int) ((screenHeight - y - 12 - 1) / scale - height + 6);
-                }
-                return new Vector2i(x, y);
-            };
-        }
-        return positioner;
-    }
+	@ModifyVariable(
+			//#if MC >= 26.1
+			method = "tooltip",
+			//#elseif MC >= 12103
+			//$$ method = "renderTooltip",
+			//#elseif MC >= 12000
+			//$$ method = "renderTooltipInternal",
+			//#else
+			//$$ method = "renderTooltipInternal",
+			//#endif
+			at = @At("HEAD"),
+			argsOnly = true
+	)
+	private ClientTooltipPositioner fixHoverTextScale_modifyPositioner(ClientTooltipPositioner positioner)
+	{
+		if (this.hoverTextScale != null)
+		{
+			double scale = this.hoverTextScale;
+			positioner = (
+					//#if MC >= 12000
+					screenWidth, screenHeight,
+					//#else
+					//$$ screen,
+					//#endif
+					x, y, width, height
+			) -> {
+				//#if MC < 12000
+				//$$ int screenWidth = screen.width;
+				//$$ int screenHeight = screen.height;
+				//#endif
+
+				// see vanilla: net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner#positionTooltip
+				x += 12;
+				y -= 12;
+
+				if (x + width * scale > screenWidth)
+				{
+					x = Math.max(x - 24 - width, 4);
+				}
+				if (y + height * scale + 6 > screenHeight)
+				{
+					y += (int)((screenHeight - y - 12 - 1) / scale - height + 6);
+				}
+				return new Vector2i(x, y);
+			};
+		}
+		return positioner;
+	}
 }

@@ -20,7 +20,6 @@
 
 package me.fallenbreath.tweakermore.impl.features.infoView.commandBlock;
 
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.features.infoView.CommonScannerInfoViewer;
@@ -28,107 +27,124 @@ import me.fallenbreath.tweakermore.impl.features.infoView.cache.RenderVisitorWor
 import me.fallenbreath.tweakermore.mixins.tweaks.features.infoView.commandBlock.CommandSuggestorAccessor;
 import me.fallenbreath.tweakermore.util.render.TextRenderer;
 import me.fallenbreath.tweakermore.util.render.TextRenderingUtil;
-import me.fallenbreath.tweakermore.util.render.context.RenderContext;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.level.BaseCommandBlock;
+import me.fallenbreath.tweakermore.util.render.context.WorldRenderContext;
 import net.minecraft.world.level.block.CommandBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BaseCommandBlock;
 
-//#if MC >= 11600
-//$$ import me.fallenbreath.tweakermore.util.render.TextRenderingUtil;
-//$$ import net.minecraft.text.OrderedText;
+//#if MC < 1.21.6
+//$$ import com.mojang.brigadier.ParseResults;
+//$$ import net.minecraft.commands.SharedSuggestionProvider;
 //#endif
 
-public class CommandBlockContentRenderer extends CommonScannerInfoViewer {
-    public CommandBlockContentRenderer() {
-        super(
-                TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK,
-                TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK_RENDER_STRATEGY,
-                TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK_TARGET_STRATEGY
-        );
-    }
+//#if MC >= 11600
+import me.fallenbreath.tweakermore.util.render.TextRenderingUtil;
+import net.minecraft.util.FormattedCharSequence;
+//#endif
 
-    @Override
-    public boolean shouldRenderFor(RenderVisitorWorldView world, BlockPos pos) {
-        return world.getBlockState(pos).getBlock() instanceof CommandBlock && world.getBlockEntity(pos) instanceof CommandBlockEntity;
-    }
+public class CommandBlockContentRenderer extends CommonScannerInfoViewer
+{
+	public CommandBlockContentRenderer()
+	{
+		super(
+				TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK,
+				TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK_RENDER_STRATEGY,
+				TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK_TARGET_STRATEGY
+		);
+	}
 
-    @Override
-    public boolean requireBlockEntitySyncing(RenderVisitorWorldView world, BlockPos pos) {
-        return true;
-    }
+	@Override
+	public boolean shouldRenderFor(RenderVisitorWorldView world, BlockPos pos)
+	{
+		return world.getBlockState(pos).getBlock() instanceof CommandBlock && world.getBlockEntity(pos) instanceof CommandBlockEntity;
+	}
 
-    @Override
-    protected void render(RenderContext context, RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (!(blockEntity instanceof CommandBlockEntity)) {
-            return;
-        }
+	@Override
+	public boolean requireBlockEntitySyncing(RenderVisitorWorldView world, BlockPos pos)
+	{
+		return true;
+	}
 
-        BaseCommandBlock executor = ((CommandBlockEntity) blockEntity).getCommandBlock();
-        String command = executor.getCommand();
-        Component lastOutput = executor.getLastOutput();
-        final int MAX_WIDTH = TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK_MAX_WIDTH.getIntegerValue();
+	@Override
+	protected void render(WorldRenderContext context, RenderVisitorWorldView world, BlockPos pos, boolean isCrossHairPos)
+	{
+		BlockEntity blockEntity = world.getBlockEntity(pos);
+		if (!(blockEntity instanceof CommandBlockEntity))
+		{
+			return;
+		}
 
-        // parse command for highlight logic
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
-            return;
-        }
-        StringReader stringReader = new StringReader(command);
-        if (stringReader.canRead() && stringReader.peek() == '/') {
-            stringReader.read();
-        }
+		BaseCommandBlock executor = ((CommandBlockEntity)blockEntity).getCommandBlock();
+		String command = executor.getCommand();
+		Component lastOutput = executor.getLastOutput();
+		final int MAX_WIDTH = TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK_MAX_WIDTH.getIntegerValue();
 
-        ParseResults<SharedSuggestionProvider> parse = player.connection.getCommands().parse(stringReader, player.connection.getSuggestionsProvider());
-        // trim command
-        String trimmedCommand = TextRenderingUtil.trim(command, MAX_WIDTH);
-        //#if MC >= 11600
+		// parse command for highlight logic
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null)
+		{
+			return;
+		}
+		StringReader stringReader = new StringReader(command);
+		if (stringReader.canRead() && stringReader.peek() == '/')
+		{
+			stringReader.read();
+		}
+		//#if MC >= 26.4
+		var parse = player.connection.commandSuggestions().parse(stringReader, player.connection.getSuggestionsProvider()).parseResults();
+		//#elseif MC >= 1.21.6
+		//$$ var parse = player.connection.getCommands().parse(stringReader, player.connection.getSuggestionsProvider());
+		//#else
+		//$$ ParseResults<SharedSuggestionProvider> parse = player.connection.getCommands().parse(stringReader, player.connection.getSuggestionsProvider());
+		//#endif
 
-        FormattedCharSequence
-                //#else
-                //$$ String
-                //#endif
+		// trim command
+		String trimmedCommand = TextRenderingUtil.trim(command, MAX_WIDTH);
+		//#if MC >= 11600
+		FormattedCharSequence
+		//#else
+		//$$ String
+		//#endif
+				displayText = CommandSuggestorAccessor.invokeHighlight(parse, trimmedCommand, 0);
+		if (trimmedCommand.length() < command.length())
+		{
+			//#if MC >= 11600
+			displayText = FormattedCharSequence.composite(displayText, TextRenderingUtil.string2orderedText(ChatFormatting.DARK_GRAY + "..."));
+			//#else
+			//$$ displayText += ChatFormatting.DARK_GRAY + "...";
+			//#endif
+		}
 
-                displayText = CommandSuggestorAccessor.invokeHighlight(parse, trimmedCommand, 0);
-        if (trimmedCommand.length() < command.length()) {
-            //#if MC >= 11600
-            displayText = FormattedCharSequence.fromPair(displayText, TextRenderingUtil.string2orderedText(ChatFormatting.DARK_GRAY + "..."));
-            //#else
-            //$$ displayText += Formatting.DARK_GRAY + "...";
-            //#endif
-        }
+		// render
+		TextRenderer textRenderer = TextRenderer.create().
+				text(displayText).atCenter(pos).
+				fontScale(TextRenderer.DEFAULT_FONT_SCALE * TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK_TEXT_SCALE.getDoubleValue()).
+				bgColor(0x3F000000).
+				shadow().seeThrough();
+		if (!lastOutput.getString().isEmpty())
+		{
+			//#if MC >= 11600
+			FormattedCharSequence trimmedLastOutput = TextRenderingUtil.trim(
+					lastOutput.getVisualOrderText(),
+					MAX_WIDTH,
+					trimmedText -> FormattedCharSequence.composite(trimmedText, TextRenderingUtil.string2orderedText(ChatFormatting.DARK_GRAY + "..."))
+			);
+			//#else
+			//$$ String trimmedLastOutput = TextRenderingUtil.trim(
+			//$$ 		lastOutput.getColoredString(),
+			//$$ 		MAX_WIDTH,
+			//$$ 		trimmedText -> trimmedText + ChatFormatting.DARK_GRAY + "..."
+			//$$ );
+			//#endif
+			textRenderer.addLine(trimmedLastOutput);
+		}
 
-        // render
-        TextRenderer textRenderer = TextRenderer.create().
-                text(displayText).atCenter(pos).
-                fontScale(TextRenderer.DEFAULT_FONT_SCALE * TweakerMoreConfigs.INFO_VIEW_COMMAND_BLOCK_TEXT_SCALE.getDoubleValue()).
-                bgColor(0x3F000000).
-                shadow().seeThrough();
-        if (!lastOutput.getString().isEmpty()) {
-            //#if MC >= 11600
-            FormattedCharSequence trimmedLastOutput = TextRenderingUtil.trim(
-                    lastOutput.getVisualOrderText(),
-                    MAX_WIDTH,
-                    trimmedText -> FormattedCharSequence.fromPair(trimmedText, TextRenderingUtil.string2orderedText(ChatFormatting.DARK_GRAY + "..."))
-            );
-            //#else
-            //$$ String trimmedLastOutput = TextRenderingUtil.trim(
-            //$$        lastOutput.asFormattedString(),
-            //$$        MAX_WIDTH,
-            //$$        trimmedText -> trimmedText + Formatting.DARK_GRAY + "..."
-            //$$ );
-            //#endif
-            textRenderer.addLine(trimmedLastOutput);
-        }
-
-        textRenderer.render();
-    }
+		textRenderer.render();
+	}
 }

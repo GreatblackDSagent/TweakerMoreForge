@@ -28,11 +28,11 @@ import me.fallenbreath.tweakermore.impl.mod_tweaks.serverDataSyncer.ServerDataSy
 import me.fallenbreath.tweakermore.mixins.tweaks.mod_tweaks.mlShulkerBoxPreviewSupportEnderChest.BasicInventoryAccessor;
 import me.fallenbreath.tweakermore.util.collection.ExpiringMap;
 import me.fallenbreath.tweakermore.util.event.TweakerMoreEvents;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.NonNullList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,57 +43,84 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Optional;
 import java.util.UUID;
 
+//#if MC >= 12106
+import me.fallenbreath.tweakermore.TweakerMoreMod;
+import me.fallenbreath.tweakermore.util.EntityUtils;
+import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
+//#endif
+
 @Mixin(EnderChestItemFetcher.class)
-public abstract class EnderChestItemFetcherMixin {
-    @Unique
-    private static final ExpiringMap<UUID, PlayerEnderChestContainer> CACHE = new ExpiringMap<>(Maps.newHashMap(), 5_000);
-    @Unique
-    private static final long COOLDOWN_MS = 250;  // 0.25s (5gt)
-    @Unique
-    private static long prevMilli = 0;
+public abstract class EnderChestItemFetcherMixin
+{
+	@Unique
+	private static final ExpiringMap<UUID, PlayerEnderChestContainer> CACHE = new ExpiringMap<>(Maps.newHashMap(), 5_000);
+	@Unique
+	private static final long COOLDOWN_MS = 250;  // 0.25s (5gt)
+	@Unique
+	private static long prevMilli = 0;
 
-    static {
-        TweakerMoreEvents.registerDimensionChangedCallback(() -> {
-            CACHE.clear();
-            prevMilli = 0;
-        });
-    }
+	static
+	{
+		TweakerMoreEvents.registerDimensionChangedCallback(() -> {
+			CACHE.clear();
+			prevMilli = 0;
+		});
+	}
 
-    @SuppressWarnings("UnresolvedMixinReference")
-    @Inject(method = "getEntityData", at = @At("HEAD"), remap = false, cancellable = true)
-    private static void serverDataSyncer4mlShulkerBoxPreviewSupportEnderChest(@Coerce Entity entity, CallbackInfoReturnable<Optional<NonNullList<ItemStack>>> cir) {
-        if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue() && ServerDataSyncer.hasEnoughPermission() && entity instanceof Player) {
-            Player player = (Player) entity;
-            UUID uuid = player.getUUID();
+	@SuppressWarnings("UnresolvedMixinReference")
+	@Inject(method = "getEntityData", at = @At("HEAD"), remap = false, cancellable = true)
+	private static void serverDataSyncer4mlShulkerBoxPreviewSupportEnderChest(@Coerce Entity entity, CallbackInfoReturnable<Optional<NonNullList<ItemStack>>> cir)
+	{
+		if (TweakerMoreConfigs.SERVER_DATA_SYNCER.getBooleanValue() && ServerDataSyncer.hasEnoughPermission() && entity instanceof Player)
+		{
+			Player player = (Player)entity;
+			UUID uuid = player.getUUID();
 
-            // syncing the complete data of a player is a bit costly,
-            // so we slow it down and only do it every 5 gt
-            long now = System.currentTimeMillis();
-            if (now - prevMilli >= COOLDOWN_MS) {
-                prevMilli = now;
+			// syncing the complete data of a player is a bit costly,
+			// so we slow it down and only do it every 5 gt
+			long now = System.currentTimeMillis();
+			if (now - prevMilli >= COOLDOWN_MS)
+			{
+				prevMilli = now;
 
-                ServerDataSyncer.getInstance().fetchEntity(player).
-                        ifPresent(future -> {
-                            PlayerEnderChestContainer enderChestInventory = CACHE.computeIfAbsent(uuid, k -> new PlayerEnderChestContainer());
-                            CACHE.keepAlive(uuid);
-                            future.thenAccept(nbt -> {
-                                // ref: net.minecraft.entity.player.PlayerEntity#readCustomDataFromTag
-                                if (nbt != null && EnderItemNbtUtils.containsList(nbt, "EnderItems")) {
-                                    enderChestInventory.fromTag(
-                                            EnderItemNbtUtils.getNbtListOrEmpty(nbt, "EnderItems")
-                                            //#if MC >= 12006
-                                            , player.registryAccess()
-                                            //#endif
-                                    );
-                                }
-                            });
-                        });
-            }
+				ServerDataSyncer.getInstance().fetchEntity(player).
+						ifPresent(future -> {
+							PlayerEnderChestContainer enderChestInventory = CACHE.computeIfAbsent(uuid, k -> new PlayerEnderChestContainer());
+							CACHE.keepAlive(uuid);
+							future.thenAccept(nbt -> {
+								// ref: net.minecraft.world.entity.player.Player#readAdditionalSaveData
 
-            PlayerEnderChestContainer inventory = CACHE.get(uuid);
-            if (inventory != null) {
-                cir.setReturnValue(Optional.ofNullable(((BasicInventoryAccessor) inventory).getItemList()));
-            }
-        }
-    }
+								//#if MC >= 12106
+								try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(player.problemPath(), TweakerMoreMod.LOGGER))
+								{
+									if (nbt != null && EnderItemNbtUtils.containsList(nbt, "EnderItems"))
+									{
+										var nbtView = TagValueInput.create(logging, EntityUtils.getEntityWorld(player).registryAccess(), nbt);
+										enderChestInventory.fromSlots(nbtView.listOrEmpty("EnderItems", ItemStackWithSlot.CODEC));
+									}
+								}
+								//#else
+								//$$ if (nbt != null && EnderItemNbtUtils.containsList(nbt, "EnderItems"))
+								//$$ {
+								//$$ 	enderChestInventory.fromTag(
+								//$$ 			EnderItemNbtUtils.getNbtListOrEmpty(nbt, "EnderItems")
+											//#if MC >= 12006
+											//$$ , player.registryAccess()
+											//#endif
+								//$$ 	);
+								//$$ }
+								//#endif
+							});
+						});
+			}
+
+			PlayerEnderChestContainer inventory = CACHE.get(uuid);
+			if (inventory != null)
+			{
+				cir.setReturnValue(Optional.ofNullable(((BasicInventoryAccessor)inventory).getStackList()));
+			}
+		}
+	}
 }

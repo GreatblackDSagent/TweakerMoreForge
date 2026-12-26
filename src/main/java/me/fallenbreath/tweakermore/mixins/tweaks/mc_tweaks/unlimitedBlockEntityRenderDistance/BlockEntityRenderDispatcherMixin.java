@@ -27,35 +27,42 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(BlockEntityRenderDispatcher.class)
-public abstract class BlockEntityRenderDispatcherMixin {
-    @ModifyExpressionValue(
-            //#if MC >= 11500
-            method = "render",
-            //#else
-            //$$ method = "render(Lnet/minecraft/block/entity/BlockEntity;FI)V",
-            //#endif
-            at = @At(
-                    value = "INVOKE",
-                    //#if MC >= 11700
-                    target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;shouldRender(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/phys/Vec3;)Z"
-                    //#else
-                    //$$ target = "Lnet/minecraft/block/entity/BlockEntity;getSquaredRenderDistance()D"
-                    //#endif
-            )
-    )
-    //#if MC>= 11700
-    private boolean unlimitedBlockEntityRenderDistance(boolean inRenderDistance) {
-        if (TweakerMoreConfigs.UNLIMITED_BLOCK_ENTITY_RENDER_DISTANCE.getBooleanValue()) {
-            inRenderDistance = true;
-        }
-        return inRenderDistance;
-    }
-    //#else
-    //$$ private double unlimitedBlockEntityRenderDistance(double renderDistance) {
-    //$$   if (TweakerMoreConfigs.UNLIMITED_BLOCK_ENTITY_RENDER_DISTANCE.getBooleanValue()) {
-    //$$       renderDistance = Double.POSITIVE_INFINITY;
-    //$$    }
-    //$$     return renderDistance;
-    //$$ }
-    //#endif
+public abstract class BlockEntityRenderDispatcherMixin
+{
+	@ModifyExpressionValue(
+			//#if MC >= 12109
+			method = "tryExtractRenderState",
+			//#elseif MC >= 11500
+			//$$ method = "render",
+			//#else
+			//$$ method = "render(Lnet/minecraft/world/level/block/entity/BlockEntity;FI)V",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 11700
+					target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;shouldRender(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/phys/Vec3;)Z"
+					//#else
+					//$$ target = "Lnet/minecraft/world/level/block/entity/BlockEntity;getViewDistance()D"
+					//#endif
+			)
+	)
+	//#if MC>= 11700
+	private boolean unlimitedBlockEntityRenderDistance_impl(boolean inRenderDistance)
+	{
+		if (TweakerMoreConfigs.UNLIMITED_BLOCK_ENTITY_RENDER_DISTANCE.getBooleanValue())
+		{
+			inRenderDistance = true;
+		}
+		return inRenderDistance;
+	}
+	//#else
+	//$$ private double unlimitedBlockEntityRenderDistance_impl(double renderDistance)
+	//$$ {
+	//$$ 	if (TweakerMoreConfigs.UNLIMITED_BLOCK_ENTITY_RENDER_DISTANCE.getBooleanValue())
+	//$$ 	{
+	//$$ 		renderDistance = Double.POSITIVE_INFINITY;
+	//$$ 	}
+	//$$ 	return renderDistance;
+	//$$ }
+	//#endif
 }

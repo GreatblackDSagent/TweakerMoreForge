@@ -2,7 +2,7 @@
  * This file is part of the TweakerMore project, licensed under the
  * GNU Lesser General Public License v3.0
  *
- * Copyright (C) 2023  Fallen_Breath and contributors
+ * Copyright (C) 2026  Fallen_Breath and contributors
  *
  * TweakerMore is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -20,17 +20,18 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.features.villagerOfferUsesDisplay;
 
-import net.minecraft.client.gui.screens.inventory.MerchantScreen;
+import me.fallenbreath.conditionalmixin.api.annotation.Condition;
+import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
+import me.fallenbreath.tweakermore.util.ModIds;
+import me.fallenbreath.tweakermore.util.mixin.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(MerchantScreen.class)
-public interface MerchantScreenAccessor {
-    @Accessor(
-            //#if MC < 11500
-            //$$ "field_19163"
-            //#endif
-            "scrollOff"
-    )
-    int getIndexStartOffset();
+/**
+ * mc >= 26.4: subproject 26.4                    <--------
+ * mc <  26.4: subproject 1.15.2 (main project)
+ */
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "<26.4"))
+@Mixin(DummyClass.class)
+public interface MerchantScreenAccessor
+{
 }

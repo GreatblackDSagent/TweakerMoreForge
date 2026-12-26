@@ -22,19 +22,20 @@ package me.fallenbreath.tweakermore.impl.features.autoContainerProcess.processor
 
 import me.fallenbreath.tweakermore.config.options.TweakerMoreConfigBooleanHotkeyed;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
 
-public interface IContainerProcessor {
-    default boolean isEnabled() {
-        TweakerMoreConfigBooleanHotkeyed config = this.getConfig();
-        return config.getBooleanValue() && config.getTweakerMoreOption().isEnabled();
-    }
+public interface IContainerProcessor
+{
+	default boolean isEnabled()
+	{
+		TweakerMoreConfigBooleanHotkeyed config = this.getConfig();
+		return config.getBooleanValue() && config.getTweakerMoreOption().isEnabled();
+	}
 
-    TweakerMoreConfigBooleanHotkeyed getConfig();
+	TweakerMoreConfigBooleanHotkeyed getConfig();
 
-    ProcessResult process(LocalPlayer player, AbstractContainerScreen<?> containerScreen, List<Slot> allSlots, List<Slot> playerInvSlots, List<Slot> containerInvSlots);
+	ProcessResult process(LocalPlayer player, AbstractContainerScreen<?> containerScreen, List<Slot> allSlots, List<Slot> playerInvSlots, List<Slot> containerInvSlots);
 }

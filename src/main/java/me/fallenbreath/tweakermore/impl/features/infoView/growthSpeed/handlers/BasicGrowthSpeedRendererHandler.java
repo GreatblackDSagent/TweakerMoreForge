@@ -22,9 +22,8 @@ package me.fallenbreath.tweakermore.impl.features.infoView.growthSpeed.handlers;
 
 import com.google.common.collect.Lists;
 import me.fallenbreath.tweakermore.util.Messenger;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.ChatFormatting;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,83 +33,102 @@ import static me.fallenbreath.tweakermore.util.Messenger.*;
 /**
  * Utility base class
  */
-abstract class BasicGrowthSpeedRendererHandler implements GrowthSpeedRendererHandler {
-    protected static Component tr(String key, Object... args) {
-        return Messenger.tr("tweakermore.impl.infoViewGrowthSpeed." + key, args);
-    }
+abstract class BasicGrowthSpeedRendererHandler implements GrowthSpeedRendererHandler
+{
+	protected static MutableComponent tr(String key, Object... args)
+	{
+		return Messenger.tr("tweakermore.impl.infoViewGrowthSpeed." + key,args);
+	}
 
-    protected static String round(double value, int maxDigit) {
-        if (maxDigit == 0) {
-            return String.valueOf(Math.round(value));
-        }
-        double base = Math.pow(10, maxDigit);
-        return String.valueOf(Math.round(value * base) / base);
-    }
+	protected static String round(double value, int maxDigit)
+	{
+		if (maxDigit == 0)
+		{
+			return String.valueOf(Math.round(value));
+		}
+		double base = Math.pow(10, maxDigit);
+		return String.valueOf(Math.round(value * base) / base);
+	}
 
-    protected static MutableComponent bool(boolean value) {
-        return bool(value, value ? ChatFormatting.GREEN : ChatFormatting.RED);
-    }
+	protected static MutableComponent bool(boolean value)
+	{
+		return bool(value, value ? ChatFormatting.GREEN : ChatFormatting.RED);
+	}
 
-    protected static MutableComponent bool(boolean value, ChatFormatting colorOverride) {
-        return s(value ? "√" : "x", colorOverride);
-    }
+	protected static MutableComponent bool(boolean value, ChatFormatting colorOverride)
+	{
+		return s(value ? "√" : "x", colorOverride);
+	}
 
-    protected static ChatFormatting heatColor(double value) {
-        if (value >= 0.8) return ChatFormatting.GREEN;
-        if (value >= 0.5) return ChatFormatting.YELLOW;
-        if (value >= 0.2) return ChatFormatting.GOLD;
-        return ChatFormatting.RED;
-    }
+	protected static ChatFormatting heatColor(double value)
+	{
+		if (value >= 0.8) return ChatFormatting.GREEN;
+		if (value >= 0.5) return ChatFormatting.YELLOW;
+		if (value >= 0.2) return ChatFormatting.GOLD;
+		return ChatFormatting.RED;
+	}
 
-    protected static MutableComponent pair(Component key, Component value) {
-        return c(key, s(": ", ChatFormatting.GRAY), value);
-    }
+	protected static MutableComponent pair(MutableComponent key, MutableComponent value)
+	{
+		return c(key, s(": ", ChatFormatting.GRAY), value);
+	}
 
-    protected static class Attributes {
-        private final List<Attribute> attributes = Lists.newArrayList();
+	protected static class Attributes
+	{
+		private final List<Attribute> attributes = Lists.newArrayList();
 
-        public void add(Object name, Object value, boolean hideIfSingleLine) {
-            this.attributes.add(new Attribute(tf(name), tf(value), hideIfSingleLine));
-        }
+		public void add(Object name, Object value, boolean hideIfSingleLine)
+		{
+			this.attributes.add(new Attribute(tf(name), tf(value), hideIfSingleLine));
+		}
 
-        public void add(Object name, Object value) {
-            this.add(name, value, false);
-        }
+		public void add(Object name, Object value)
+		{
+			this.add(name, value, false);
+		}
 
-        public MutableComponent toSingleLine() {
-            return join(
-                    s(" "),
-                    this.attributes.stream().
-                            filter(a -> !a.hideIfSingleLine).
-                            map(a -> a.value).
-                            toArray(Component[]::new)
-            );
-        }
+		public MutableComponent toSingleLine()
+		{
+			return join(
+					s(" "),
+					this.attributes.stream().
+							filter(a -> !a.hideIfSingleLine).
+							map(a -> a.value).
+							toArray(MutableComponent[]::new)
+			);
+		}
 
-        public List<MutableComponent> toMultiLines() {
-            return this.attributes.stream().
-                    map(a -> pair(a.name, a.value)).
-                    collect(Collectors.toList());
-        }
+		public List<MutableComponent> toMultiLines()
+		{
+			return this.attributes.stream().
+					map(a -> pair(a.name, a.value)).
+					collect(Collectors.toList());
+		}
 
-        public void export(List<MutableComponent> lines, boolean isCrossHairPos) {
-            if (isCrossHairPos) {
-                lines.addAll(this.toMultiLines());
-            } else {
-                lines.add(this.toSingleLine());
-            }
-        }
-    }
+		public void export(List<MutableComponent> lines, boolean isCrossHairPos)
+		{
+			if (isCrossHairPos)
+			{
+				lines.addAll(this.toMultiLines());
+			}
+			else
+			{
+				lines.add(this.toSingleLine());
+			}
+		}
+	}
 
-    protected static class Attribute {
-        public final Component name;
-        public final Component value;
-        public final boolean hideIfSingleLine;
+	protected static class Attribute
+	{
+		public final MutableComponent name;
+		public final MutableComponent value;
+		public final boolean hideIfSingleLine;
 
-        private Attribute(Component name, Component value, boolean hideIfSingleLine) {
-            this.name = name;
-            this.value = value;
-            this.hideIfSingleLine = hideIfSingleLine;
-        }
-    }
+		private Attribute(MutableComponent name, MutableComponent value, boolean hideIfSingleLine)
+		{
+			this.name = name;
+			this.value = value;
+			this.hideIfSingleLine = hideIfSingleLine;
+		}
+	}
 }

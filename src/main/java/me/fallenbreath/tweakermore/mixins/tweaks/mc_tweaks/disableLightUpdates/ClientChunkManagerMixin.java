@@ -32,21 +32,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientChunkCache.class)
-public abstract class ClientChunkManagerMixin {
-    @Shadow
-    @Final
-    private LevelLightEngine lightEngine;
+public abstract class ClientChunkManagerMixin
+{
+	@Shadow @Final private LevelLightEngine lightEngine;
 
-    @Shadow
-    @Final
-    //#if MC >= 11700
-    ClientLevel level;
-    //#else
-    //$$  private ClientLevel world;
-    //#endif
+	@Shadow @Final
+	//#if MC >= 11700
+	ClientLevel level;
+	//#else
+	//$$ private ClientLevel level;
+	//#endif
 
-    @Inject(method = "<init>", at = @At("TAIL"))
-    private void setWorldForLightingProvider(CallbackInfo ci) {
-        ((ILightingProvider) this.lightEngine).setWorld$tweakermore(this.level);
-    }
+	@Inject(method = "<init>", at = @At("TAIL"))
+	private void setWorldForLightingProvider(CallbackInfo ci)
+	{
+		((ILightingProvider)this.lightEngine).setWorld$tweakermore(this.level);
+	}
 }

@@ -24,19 +24,23 @@ import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-public class EprHideOnDebugHudImpl {
-    public static void applyHide(CallbackInfo ci) {
-        if (TweakerMoreConfigs.EPR_HIDE_ON_DEBUG_HUD.getBooleanValue()) {
-            Minecraft mc = Minecraft.getInstance();
-            if (
-                //#if MC >= 12002
-                    mc.getDebugOverlay().showDebugScreen()
-                //#else
-                //$$ mc.options.debugEnabled
-                //#endif
-            ) {
-                ci.cancel();
-            }
-        }
-    }
+public class EprHideOnDebugHudImpl
+{
+	public static void applyHide(CallbackInfo ci)
+	{
+		if (TweakerMoreConfigs.EPR_HIDE_ON_DEBUG_HUD.getBooleanValue())
+		{
+			Minecraft mc = Minecraft.getInstance();
+			if (
+					//#if MC >= 12002
+					mc.getDebugOverlay().showDebugScreen()
+					//#else
+					//$$ mc.options.renderDebug
+					//#endif
+			)
+			{
+				ci.cancel();
+			}
+		}
+	}
 }

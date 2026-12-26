@@ -23,9 +23,9 @@ package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.spectatorTeleportMen
 import com.google.common.collect.Lists;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.spectatorTeleportMenuIncludeSpectator.CommandEntryWithSpectatorMark;
-import net.minecraft.client.gui.spectator.PlayerMenuItem;
 import net.minecraft.client.gui.spectator.SpectatorMenuItem;
 import net.minecraft.client.gui.spectator.categories.TeleportToPlayerMenuCategory;
+import net.minecraft.client.gui.spectator.PlayerMenuItem;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.level.GameType;
 import org.spongepowered.asm.mixin.Final;
@@ -37,39 +37,47 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 //#if MC >= 11903
-//$$ import java.util.Collections;
+import java.util.Collections;
 //#endif
 
 @Mixin(TeleportToPlayerMenuCategory.class)
-public abstract class TeleportSpectatorMenuMixin {
-    @Shadow
-    @Final
-    @Mutable
-    private List<SpectatorMenuItem> items;
+public abstract class TeleportSpectatorMenuMixin
+{
+	@Shadow @Final @Mutable
+	private List<SpectatorMenuItem> items;
 
-    @Inject(method = "<init>(Ljava/util/Collection;)V", at = @At("TAIL"), require = 0)
-    private void spectatorTeleportMenuIncludeSpectator_alwaysEnterIfStatement(Collection<PlayerInfo> entries, CallbackInfo ci) {
-        if (TweakerMoreConfigs.SPECTATOR_TELEPORT_MENU_INCLUDE_SPECTATOR.getBooleanValue()) {
-            // mc1.19.3 make the elements list immutable, so we need to reassign the field
-            List<SpectatorMenuItem> extendedElements = Lists.newArrayList(this.items);
+	@Inject(method = "<init>(Ljava/util/Collection;)V", at = @At("TAIL"), require = 0)
+	private void spectatorTeleportMenuIncludeSpectator_alwaysEnterIfStatement(Collection<PlayerInfo> entries, CallbackInfo ci)
+	{
+		if (TweakerMoreConfigs.SPECTATOR_TELEPORT_MENU_INCLUDE_SPECTATOR.getBooleanValue())
+		{
+			// mc1.19.3 make the elements list immutable, so we need to reassign the field
+			List<SpectatorMenuItem> extendedElements = Lists.newArrayList(this.items);
 
-            for (PlayerInfo entry : entries) {
-                if (entry.getGameMode() == GameType.SPECTATOR) {
-                    PlayerMenuItem command = new PlayerMenuItem(entry.getProfile());
-                    ((CommandEntryWithSpectatorMark) command).setIsSpectator$TKM(true);
-                    extendedElements.add(command);
-                }
-            }
+			for (PlayerInfo entry : entries)
+			{
+				if (entry.getGameMode() == GameType.SPECTATOR)
+				{
+					PlayerMenuItem command = new PlayerMenuItem(
+							//#if MC >= 1.21.9
+							entry
+							//#else
+							//$$ entry.getProfile()
+							//#endif
+					);
+					((CommandEntryWithSpectatorMark)command).setIsSpectator$TKM(true);
+					extendedElements.add(command);
+				}
+			}
 
-            this.items = extendedElements;
+			this.items = extendedElements;
 
-            //#if MC >= 11903
-            this.items = Collections.unmodifiableList(this.items);
-            //#endif
-        }
-    }
+			//#if MC >= 11903
+			this.items = Collections.unmodifiableList(this.items);
+			//#endif
+		}
+	}
 }

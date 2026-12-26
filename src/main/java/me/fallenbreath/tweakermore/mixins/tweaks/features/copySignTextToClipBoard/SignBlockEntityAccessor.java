@@ -24,15 +24,16 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 
 //#if 11600 <= MC && MC < 12000
-//$$ import net.minecraft.network.chat.Component
+//$$ import net.minecraft.network.chat.Component;
 //$$ import org.spongepowered.asm.mixin.gen.Accessor;
 //#endif
 
 // used in [1.16, 1.20)
 @Mixin(SignBlockEntity.class)
-public interface SignBlockEntityAccessor {
-    //#if 11600 <= MC && MC < 12000
-    //$$ @Accessor
-    //$$ Text[] getTexts();
-    //#endif
+public interface SignBlockEntityAccessor
+{
+	//#if 11600 <= MC && MC < 12000
+	//$$ @Accessor("messages")
+	//$$ Component[] getTexts();
+	//#endif
 }

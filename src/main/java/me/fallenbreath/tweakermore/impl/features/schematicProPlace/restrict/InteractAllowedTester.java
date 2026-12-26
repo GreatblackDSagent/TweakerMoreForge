@@ -20,15 +20,16 @@
 
 package me.fallenbreath.tweakermore.impl.features.schematicProPlace.restrict;
 
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.Optional;
 
-public interface InteractAllowedTester {
-    /**
-     * @return null if interaction is allowed,
-     * not-null if interaction is NOT allowed and the string value is the failure message
-     */
-    Optional<String> isInteractionAllowed(Player player, BlockState worldState, BlockState schematicState);
+public interface InteractAllowedTester
+{
+	/**
+	 * @return null if interaction is allowed,
+	 * not-null if interaction is NOT allowed and the string value is the failure message
+	 */
+	Optional<String> isInteractionAllowed(Player player, BlockState worldState, BlockState schematicState);
 }

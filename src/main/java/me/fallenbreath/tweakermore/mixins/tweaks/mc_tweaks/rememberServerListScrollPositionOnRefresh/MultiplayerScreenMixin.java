@@ -21,6 +21,7 @@
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.rememberServerListScrollPositionOnRefresh;
 
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
+import me.fallenbreath.tweakermore.util.GameUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -31,32 +32,37 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(JoinMultiplayerScreen.class)
-public abstract class MultiplayerScreenMixin {
-    @Inject(
-            method = "refreshServerList",
-            at = @At("TAIL")  // at TAIL, the newScreen has performed init(), so its `serverListWidget` field has been initialized
-    )
-    private void rememberServerListScrollPositionOnRefresh_inheritScrollPosition(CallbackInfo ci) {
-        if (!TweakerMoreConfigs.REMEMBER_SERVER_LIST_SCROLL_POSITION_ON_REFRESH.getBooleanValue()) {
-            return;
-        }
+public abstract class MultiplayerScreenMixin
+{
+	@Inject(
+			method = "refreshServerList",
+			at = @At("TAIL")  // at TAIL, the newScreen has performed init(), so its `serverListWidget` field has been initialized
+	)
+	private void rememberServerListScrollPositionOnRefresh_inheritScrollPosition(CallbackInfo ci)
+	{
+		if (!TweakerMoreConfigs.REMEMBER_SERVER_LIST_SCROLL_POSITION_ON_REFRESH.getBooleanValue())
+		{
+			return;
+		}
 
-        Screen oldScreen = (JoinMultiplayerScreen) (Object) this;
-        Screen newScreen = Minecraft.getInstance().screen;
-        if (!(oldScreen instanceof MultiplayerScreenAccessor && newScreen instanceof MultiplayerScreenAccessor)) {
-            return;
-        }
+		Screen oldScreen = (JoinMultiplayerScreen)(Object)this;
+		Screen newScreen = GameUtils.getCurrentMinecraftScreen();
+		if (!(oldScreen instanceof MultiplayerScreenAccessor && newScreen instanceof MultiplayerScreenAccessor))
+		{
+			return;
+		}
 
-        ServerSelectionList oldWidget = ((MultiplayerScreenAccessor) oldScreen).getServerListWidget();
-        ServerSelectionList newWidget = ((MultiplayerScreenAccessor) newScreen).getServerListWidget();
-        if (oldWidget == null || newWidget == null) {
-            return;
-        }
+		ServerSelectionList oldWidget = ((MultiplayerScreenAccessor)oldScreen).getServerListWidget();
+		ServerSelectionList newWidget = ((MultiplayerScreenAccessor)newScreen).getServerListWidget();
+		if (oldWidget == null || newWidget == null)
+		{
+			return;
+		}
 
-        //#if MC >= 12104
-        newWidget.setScrollAmount(oldWidget.scrollAmount());
-        //#else
-        //$$ newWidget.setScrollAmount(oldWidget.getScrollAmount());
-        //#endif
-    }
+		//#if MC >= 12104
+		newWidget.setScrollAmount(oldWidget.scrollAmount());
+		//#else
+		//$$ newWidget.setScrollAmount(oldWidget.getScrollAmount());
+		//#endif
+	}
 }

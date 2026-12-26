@@ -22,38 +22,75 @@ package me.fallenbreath.tweakermore.mixins.util.render;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.tweakermore.util.render.RenderUtils;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 12106
+import me.fallenbreath.tweakermore.util.render.context.InWorldGuiDrawer;
+//#endif
+
+//#if MC >= 26.2
+import me.fallenbreath.tweakermore.util.render.TextRenderer;
+//#endif
+
 //#if MC >= 12100
-//$$ import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.DeltaTracker;
 //#endif
 
 @Mixin(GameRenderer.class)
-public abstract class GameRendererMixin {
-    @Inject(method = "render", at = @At("HEAD"))
-    private void recordTickDelta_renderStart(
-            CallbackInfo ci,
-            //#if MC >= 12100
-            @Local(argsOnly = true) DeltaTracker tickCounter
-            //#else
-            //$$ @Local(argsOnly = true) float tickDelta
-            //#endif
-    ) {
-        RenderUtils.tickDelta =
-                //#if MC >= 12100
-                tickCounter.getGameTimeDeltaPartialTick(false);
-        //#else
-        //$$ tickDelta;
-        //#endif
-    }
+public abstract class GameRendererMixin
+{
+	@Inject(
+			//#if MC >= 26.3
+			method = "extract",
+			//#elseif MC >= 11500
+			//$$ method = "render",
+			//#else
+			//$$ method = "render(FJZ)V",
+			//#endif
+			at = @At("HEAD")
+	)
+	private void recordTickDelta_renderStart(
+			CallbackInfo ci,
+			//#if MC >= 12100
+			@Local(argsOnly = true) DeltaTracker tickCounter
+			//#else
+			//$$ @Local(argsOnly = true) float tickDelta
+			//#endif
+	)
+	{
+		RenderUtils.tickDelta =
+				//#if MC >= 12100
+				tickCounter.getGameTimeDeltaPartialTick(false);
+				//#else
+				//$$ tickDelta;
+				//#endif
+	}
 
-    @Inject(method = "render", at = @At("TAIL"))
-    private void recordTickDelta_renderEnd(CallbackInfo ci) {
-        RenderUtils.tickDelta = 1.0F;
-    }
+	@Inject(
+			//#if MC >= 11500
+			method = "render",
+			//#else
+			//$$ method = "render(FJZ)V",
+			//#endif
+			at = @At("TAIL")
+	)
+	private void recordTickDelta_renderEnd(CallbackInfo ci)
+	{
+		RenderUtils.tickDelta = 1.0F;
+	}
+
+	//#if MC >= 12106
+	@Inject(method = "close", at = @At("TAIL"))
+	private void hookGameRendererClose(CallbackInfo ci)
+	{
+		InWorldGuiDrawer.closeInstance();
+		//#if MC >= 26.2
+			TextRenderer.closeBatch();
+		//#endif
+	}
+	//#endif
 }

@@ -22,39 +22,54 @@ package me.fallenbreath.tweakermore.mixins.tweaks.features.safeAfk;
 
 import me.fallenbreath.tweakermore.impl.features.safeAfk.SafeAfkHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.CommonListenerCookie;
-import net.minecraft.network.Connection;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+//#if MC >= 12002
+import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.client.multiplayer.CommonListenerCookie;
+import net.minecraft.network.Connection;
+//#else
+//$$ import org.spongepowered.asm.mixin.Shadow;
 //#endif
 
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPlayNetworkHandlerMixin
-        //#if MC >= 12002
-        extends ClientCommonPacketListenerImpl
-        //#endif
+		//#if MC >= 12002
+		extends ClientCommonPacketListenerImpl
+		//#endif
 {
-    //#if MC >= 12002
-    protected ClientPlayNetworkHandlerMixin(Minecraft client, Connection connection, CommonListenerCookie connectionState) {
-        super(client, connection, connectionState);
-    }
+	//#if MC >= 12002
+	protected ClientPlayNetworkHandlerMixin(Minecraft client, Connection connection, CommonListenerCookie connectionState)
+	{
+		super(client, connection, connectionState);
+	}
+	//#else
+	//$$ @Shadow private Minecraft minecraft;
+	//#endif
 
-    //#else
-    //$$ @Shadow
-    //$$ private Minecraft minecraft;
-    //#endif
+	@Inject(method = "handleSetHealth", at = @At("TAIL"))
+	private void tweakerMoreSafeAfkHook(CallbackInfo ci)
+	{
+		SafeAfkHelper.onHealthUpdate(this.minecraft);
+	}
 
-    @Inject(method = "handleSetHealth", at = @At("TAIL"))
-    private void tweakerMoreSafeAfkHook(CallbackInfo ci) {
-        SafeAfkHelper.onHealthUpdate(this.minecraft);
-    }
-
-    @Inject(method = {"clearLevel", "handleRespawn"}, at = @At("TAIL"))
-    private void resetLastHurtGameTime(CallbackInfo ci) {
-        SafeAfkHelper.resetHurtTime();
-    }
+	@Inject(
+			method = {
+					//#if MC >= 11900
+					"close",
+					//#else
+					//$$ "cleanup",
+					//#endif
+					"handleRespawn"
+			},
+			at = @At("TAIL")
+	)
+	private void resetLastHurtGameTime(CallbackInfo ci)
+	{
+		SafeAfkHelper.resetHurtTime();
+	}
 }

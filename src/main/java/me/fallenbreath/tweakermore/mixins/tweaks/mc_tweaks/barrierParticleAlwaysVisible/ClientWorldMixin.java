@@ -34,19 +34,22 @@ import org.spongepowered.asm.mixin.injection.At;
  * mc1.17+        : subproject 1.17.1        <--------
  */
 @Mixin(ClientLevel.class)
-public abstract class ClientWorldMixin {
-    @ModifyExpressionValue(
-            method = "getMarkerParticleTarget",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;getItem()Lnet/minecraft/world/item/Item;",
-                    ordinal = 0
-            )
-    )
-    private Item barrierParticleAlwaysVisible_pretendToHoldingABarrierItem(Item item) {
-        if (TweakerMoreConfigs.BARRIER_PARTICLE_ALWAYS_VISIBLE.getBooleanValue()) {
-            return Items.BARRIER;
-        }
-        return item;
-    }
+public abstract class ClientWorldMixin
+{
+	@ModifyExpressionValue(
+			method = "getMarkerParticleTarget",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/item/ItemStack;getItem()Lnet/minecraft/world/item/Item;",
+					ordinal = 0
+			)
+	)
+	private Item barrierParticleAlwaysVisible_pretendToHoldingABarrierItem(Item item)
+	{
+		if (TweakerMoreConfigs.BARRIER_PARTICLE_ALWAYS_VISIBLE.getBooleanValue())
+		{
+			return Items.BARRIER;
+		}
+		return item;
+	}
 }

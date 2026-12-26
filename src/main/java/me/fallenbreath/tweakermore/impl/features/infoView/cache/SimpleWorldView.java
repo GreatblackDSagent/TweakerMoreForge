@@ -21,14 +21,14 @@
 package me.fallenbreath.tweakermore.impl.features.infoView.cache;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LightLayer;
 
-public interface SimpleWorldView extends BlockGetter {
-    int getLightLevel(BlockPos pos);
+public interface SimpleWorldView extends BlockGetter
+{
+	int getLightLevel(BlockPos pos);
 
-    int getLightLevel(LightLayer type, BlockPos pos);
+	int getLightLevel(LightLayer type, BlockPos pos);
 
-    int getBaseLightLevel(BlockPos pos, int ambientDarkness);
+	int getBaseLightLevel(BlockPos pos, int ambientDarkness);
 }

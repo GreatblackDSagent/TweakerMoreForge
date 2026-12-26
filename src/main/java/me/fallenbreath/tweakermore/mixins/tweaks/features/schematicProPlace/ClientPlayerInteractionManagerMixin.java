@@ -25,17 +25,20 @@ import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.impl.features.schematicProPlace.ProPlaceImpl;
 import me.fallenbreath.tweakermore.util.ModIds;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+//#if MC < 11900
+//$$ import net.minecraft.client.multiplayer.ClientLevel;
 //#endif
 
 /**
@@ -43,19 +46,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Restriction(require = @Condition(ModIds.litematica), conflict = @Condition(ModIds.tweakeroo))
 @Mixin(MultiPlayerGameMode.class)
-public abstract class ClientPlayerInteractionManagerMixin {
-    @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
-    private void schematicProPlace(
-            LocalPlayer player,
-            //#if MC < 11900
-            //$$ ClientLevel world,
-            //#endif
-            InteractionHand hand,
-            BlockHitResult hitResult,
-            CallbackInfoReturnable<InteractionResult> cir
-    ) {
-        BlockPlaceContext ctx = new BlockPlaceContext(new UseOnContext(player, hand, hitResult));
+public abstract class ClientPlayerInteractionManagerMixin
+{
+	@Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
+	private void schematicProPlace(
+			LocalPlayer player,
+			//#if MC < 11900
+			//$$ ClientLevel world,
+			//#endif
+			InteractionHand hand,
+			BlockHitResult hitResult,
+			CallbackInfoReturnable<InteractionResult> cir
+	)
+	{
+		BlockPlaceContext ctx = new BlockPlaceContext(new UseOnContext(player, hand, hitResult));
 
-        ProPlaceImpl.handleRightClick(() -> Pair.of(hitResult, ctx), cir);
-    }
+		ProPlaceImpl.handleRightClick(() -> Pair.of(hitResult, ctx), cir);
+	}
 }

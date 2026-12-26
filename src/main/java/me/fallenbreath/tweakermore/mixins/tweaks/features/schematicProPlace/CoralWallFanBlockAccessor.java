@@ -26,7 +26,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(CoralWallFanBlock.class)
-public interface CoralWallFanBlockAccessor {
-    @Accessor("deadBlock")
-    Block getDeadBlock();
+public interface CoralWallFanBlockAccessor
+{
+	@Accessor("deadBlock")
+	Block getDeadCoralBlock();
 }

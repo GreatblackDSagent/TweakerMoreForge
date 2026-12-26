@@ -20,32 +20,34 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.disableHoneyBlockEffect;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.config.TweakerMoreConfigs;
 import me.fallenbreath.tweakermore.util.ModIds;
+import net.minecraft.world.level.block.HoneyBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.HoneyBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = "[1.15,)"))
+@Restriction(require = @Condition(value = ModIds.minecraft, versionPredicates = ">=1.15"))
 @Mixin(HoneyBlock.class)
-public abstract class HoneyBlockMixin {
-    @ModifyExpressionValue(
-            method = "entityInside",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/HoneyBlock;isSlidingDown(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)Z")
-    )
-    private boolean isSliding(boolean original, @Local(argsOnly = true) Entity entity) {
-        if (original
-                && TweakerMoreConfigs.DISABLE_HONEY_BLOCK_EFFECT.getBooleanValue()
-                && entity == Minecraft.getInstance().player) {
-            return false;
-        } else {
-            return original;
-        }
-    }
+public abstract class HoneyBlockMixin
+{
+	/**
+	 * The signature of net.minecraft.block.HoneyBlock#onEntityCollision was changed in mc1.21.10.
+	 * If we choose to not`@ModifyExpressionValue` at `isSliding` inside `onEntityCollision`,
+	 * we can have a seamless compatibility between mc1.21.9 and mc1.21.10
+	 */
+	@Inject(method = "isSlidingDown", at = @At("HEAD"), cancellable = true)
+	private void disableHoneyBlockEffect_isSlidingHack(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) Entity entity)
+	{
+		if (TweakerMoreConfigs.DISABLE_HONEY_BLOCK_EFFECT.getBooleanValue() && entity == Minecraft.getInstance().player)
+		{
+			cir.setReturnValue(false);
+		}
+	}
 }

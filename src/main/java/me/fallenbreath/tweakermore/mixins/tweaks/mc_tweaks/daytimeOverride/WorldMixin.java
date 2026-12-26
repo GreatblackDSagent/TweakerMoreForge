@@ -29,14 +29,26 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Level.class)
-public abstract class WorldMixin {
-    @Inject(method = "getGameTime", at = @At("HEAD"), cancellable = true)
-    private void overwriteDayTime(CallbackInfoReturnable<Long> cir) {
-        Level self = (Level) (Object) this;
-        if (self instanceof ClientLevel) {
-            if (TweakerMoreConfigs.DAYTIME_OVERRIDE.getBooleanValue()) {
-                cir.setReturnValue((long) TweakerMoreConfigs.DAYTIME_OVERRIDE_VALUE.getIntegerValue());
-            }
-        }
-    }
+public abstract class WorldMixin
+{
+	@Inject(
+			//#if MC >= 26.1
+			method = "getOverworldClockTime",
+			//#else
+			//$$ method = "getDayTime",
+			//#endif
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private void overwriteDayTime_modifyGetter(CallbackInfoReturnable<Long> cir)
+	{
+		Level self = (Level)(Object)this;
+		if (self instanceof ClientLevel)
+		{
+			if (TweakerMoreConfigs.DAYTIME_OVERRIDE.getBooleanValue())
+			{
+				cir.setReturnValue((long)TweakerMoreConfigs.DAYTIME_OVERRIDE_VALUE.getIntegerValue());
+			}
+		}
+	}
 }

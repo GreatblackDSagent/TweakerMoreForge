@@ -31,19 +31,23 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelLightEngine.class)
-public abstract class LightingProviderMixin implements ILightingProvider {
-    @Unique
-    private Level world;
+public abstract class LightingProviderMixin implements ILightingProvider
+{
+	@Unique
+	private Level world;
 
-    public void setWorld$tweakermore(Level world) {
-        this.world = world;
-    }
+	public void setWorld$tweakermore(Level world)
+	{
+		this.world = world;
+	}
 
-    @Inject(method = "checkBlock", at = @At("HEAD"), cancellable = true)
-    private void noLightUpdate(CallbackInfo ci) {
-        // if it's null, it's ofc a server-side world
-        if (this.world != null && this.world.isClientSide() && TweakerMoreConfigs.DISABLE_LIGHT_UPDATES.getBooleanValue()) {
-            ci.cancel();
-        }
-    }
+	@Inject(method = "checkBlock", at = @At("HEAD"), cancellable = true)
+	private void noLightUpdate(CallbackInfo ci)
+	{
+		// if it's null, it's ofc a server-side world
+		if (this.world != null && this.world.isClientSide() && TweakerMoreConfigs.DISABLE_LIGHT_UPDATES.getBooleanValue())
+		{
+			ci.cancel();
+		}
+	}
 }

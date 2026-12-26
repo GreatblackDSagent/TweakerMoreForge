@@ -28,48 +28,56 @@ import net.minecraft.client.multiplayer.ServerList;
 
 import java.util.List;
 
-public class MoveConnectedServerEntryToTopHelper {
-    // should always on the "Renderer Thread"
-    public static int selectedIndex = -1;
+public class MoveConnectedServerEntryToTopHelper
+{
+	// should always on the "Renderer Thread"
+	public static int selectedIndex = -1;
 
-    public static void onJoinWorld() {
-        if (!TweakerMoreConfigs.MOVE_CONNECTED_SERVER_ENTRY_TO_TOP.getBooleanValue()) {
-            return;
-        }
+	public static void onJoinWorld()
+	{
+		if (!TweakerMoreConfigs.MOVE_CONNECTED_SERVER_ENTRY_TO_TOP.getBooleanValue())
+		{
+			return;
+		}
 
-        Minecraft mc = Minecraft.getInstance();
-        ServerData currentEntry = mc.getCurrentServer();
-        if (currentEntry == null) {
-            return;
-        }
+		Minecraft mc = Minecraft.getInstance();
+		ServerData currentEntry = mc.getCurrentServer();
+		if (currentEntry == null)
+		{
+			return;
+		}
 
-        // ref: net.minecraft.client.options.ServerList#updateServerListEntry
-        ServerList serverList = new ServerList(mc);
-        serverList.load();
+		// ref: net.minecraft.client.options.ServerList#updateServerListEntry
+		ServerList serverList = new ServerList(mc);
+		serverList.load();
 
-        List<ServerData> servers = ((ServerListAccessor) serverList).getServers();
+		List<ServerData> servers = ((ServerListAccessor)serverList).getServers();
 
-        int idx = selectedIndex;
-        boolean ok = false;
-        if (0 <= idx && idx < servers.size()) {
-            // verify the fresh ServerData, in case the file got modified
-            ServerData serverInfo = servers.get(idx);
-            if (serverInfo.name.equals(currentEntry.name) && serverInfo.ip.equals(currentEntry.ip)) {
-                ok = true;
-            }
-        }
+		int idx = selectedIndex;
+		boolean ok = false;
+		if (0 <= idx && idx < servers.size())
+		{
+			// verify the fresh ServerData, in case the file got modified
+			ServerData serverInfo = servers.get(idx);
+			if (serverInfo.name.equals(currentEntry.name) && serverInfo.ip.equals(currentEntry.ip))
+			{
+				ok = true;
+			}
+		}
 
-        if (!ok || idx == -1 || idx == 0) {
-            return;
-        }
+		if (!ok || idx == -1 || idx == 0)
+		{
+			return;
+		}
 
-        // move idx to the first
-        ServerData serverInfo = servers.get(idx);
-        for (int i = idx; i > 0; i--) {
-            serverList.replace(i, servers.get(i - 1));
-        }
-        serverList.replace(0, serverInfo);
+		// move idx to the first
+		ServerData serverInfo = servers.get(idx);
+		for (int i = idx; i > 0; i--)
+		{
+			serverList.replace(i, servers.get(i - 1));
+		}
+		serverList.replace(0, serverInfo);
 
-        serverList.save();
-    }
+		serverList.save();
+	}
 }

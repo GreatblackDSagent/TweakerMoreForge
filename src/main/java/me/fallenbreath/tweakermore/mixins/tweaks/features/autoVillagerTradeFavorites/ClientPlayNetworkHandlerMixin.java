@@ -25,42 +25,46 @@ import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.fallenbreath.tweakermore.impl.features.autoVillagerTradeFavorites.MerchantAutoFavoritesTrader;
 import me.fallenbreath.tweakermore.util.ModIds;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.CommonListenerCookie;
-import net.minecraft.network.Connection;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+//#if MC >= 12002
+import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.client.multiplayer.CommonListenerCookie;
+import net.minecraft.network.Connection;
+//#else
+//$$ import org.spongepowered.asm.mixin.Shadow;
 //#endif
 
 @Restriction(require = @Condition(ModIds.itemscroller))
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPlayNetworkHandlerMixin
-        //#if MC >= 12002
-        extends ClientCommonPacketListenerImpl
-        //#endif
+		//#if MC >= 12002
+		extends ClientCommonPacketListenerImpl
+		//#endif
 {
-    //#if MC >= 12002
-    protected ClientPlayNetworkHandlerMixin(Minecraft client, Connection connection, CommonListenerCookie connectionState) {
-        super(client, connection, connectionState);
-    }
+	//#if MC >= 12002
+	protected ClientPlayNetworkHandlerMixin(Minecraft client, Connection connection, CommonListenerCookie connectionState)
+	{
+		super(client, connection, connectionState);
+	}
+	//#else
+	//$$ @Shadow private Minecraft minecraft;
+	//#endif
 
-    //#else
-    //$$ @Shadow
-    //$$ private Minecraft minecraft;
-    //#endif
-
-    @Inject(
-            method = "handleMerchantOffers",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/inventory/MerchantMenu;setOffers(Lnet/minecraft/world/item/trading/MerchantOffers;)V",
-                    shift = At.Shift.AFTER
-            )
-    )
-    private void autoVillagerTradeFavorites(CallbackInfo ci) {
-        MerchantAutoFavoritesTrader.doAutoTrade(this.minecraft);
-    }
+	@Inject(
+			method = "handleMerchantOffers",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/inventory/MerchantMenu;setCanRestock(Z)V",
+					shift = At.Shift.AFTER
+			)
+	)
+	private void autoVillagerTradeFavorites(CallbackInfo ci)
+	{
+		MerchantAutoFavoritesTrader.doAutoTrade(this.minecraft);
+	}
 }

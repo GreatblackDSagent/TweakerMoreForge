@@ -20,28 +20,49 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.mc_tweaks.shulkerItemContentHint;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.tweakermore.impl.mc_tweaks.shulkerBoxItemContentHint.ShulkerBoxItemContentHintRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiGraphicsExtractor.class)
-public abstract class ItemRendererMixin {
-    @Inject(
-            method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;IIII)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V",
-                    shift = At.Shift.AFTER
-            )
-    )
-    private void shulkerItemContentHint_impl(LivingEntity entity, Level level, ItemStack stack, int x, int y, int seed, int guiOffset, CallbackInfo ci) {
-        GuiGraphicsExtractor self = (GuiGraphicsExtractor) (Object) this;
-        ShulkerBoxItemContentHintRenderer.render(self.pose(), self, stack, x, y);
-    }
+public abstract class ItemRendererMixin
+{
+	@Inject(
+			//#if MC >= 12106
+			method = "item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V",
+			//#else
+			//$$ method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;IIII)V",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 26.1
+					target = "Lnet/minecraft/client/renderer/state/gui/GuiRenderState;addItem(Lnet/minecraft/client/renderer/state/gui/GuiItemRenderState;)V",
+					//#elseif MC >= 12106
+					//$$ target = "Lnet/minecraft/client/gui/render/state/GuiRenderState;submitItem(Lnet/minecraft/client/gui/render/state/GuiItemRenderState;)V",
+					//#else
+					//$$ target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V",
+					//#endif
+					shift = At.Shift.AFTER
+			)
+	)
+	private void shulkerItemContentHint_impl(
+			CallbackInfo ci,
+			@Local(argsOnly = true) ItemStack itemStack,
+			@Local(argsOnly = true, ordinal = 0) int x,
+			@Local(argsOnly = true, ordinal = 1) int y
+	)
+	{
+		GuiGraphicsExtractor self = (GuiGraphicsExtractor)(Object)this;
+		ShulkerBoxItemContentHintRenderer.render(
+				//#if MC < 12106
+				//$$ self.pose(),
+				//#endif
+				self, itemStack, x, y
+		);
+	}
 }
