@@ -91,7 +91,7 @@ public abstract class HoverTextRendererClassMixin implements ScaleableHoverTextR
 
 	//#if MC >= 26.1
 	@Inject(
-			method = "tooltip",
+			method = "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ILnet/minecraft/world/item/ItemStack;)V",
 			at = @At(
 					value = "INVOKE",
 					target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;",
@@ -113,7 +113,7 @@ public abstract class HoverTextRendererClassMixin implements ScaleableHoverTextR
 
 	@Inject(
 			//#if MC >= 26.1
-			method = "tooltip",
+			method = "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ILnet/minecraft/world/item/ItemStack;)V",
 			//#else
 			//#disable-remap
 			//$$ method = "renderComponentHoverEffect",
@@ -151,7 +151,7 @@ public abstract class HoverTextRendererClassMixin implements ScaleableHoverTextR
 
 	@ModifyVariable(
 			//#if MC >= 26.1
-			method = "tooltip",
+			method = "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ILnet/minecraft/world/item/ItemStack;)V",
 			//#elseif MC >= 12103
 			//$$ method = "renderTooltip",
 			//#elseif MC >= 12000

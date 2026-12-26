@@ -31,7 +31,7 @@ public abstract class BlockEntityRenderDispatcherMixin
 {
 	@ModifyExpressionValue(
 			//#if MC >= 12109
-			method = "tryExtractRenderState",
+			method = "tryExtractRenderState(Lnet/minecraft/world/level/block/entity/BlockEntity;FLnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;ZLnet/minecraft/client/renderer/culling/Frustum;)Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;",
 			//#elseif MC >= 11500
 			//$$ method = "render",
 			//#else
