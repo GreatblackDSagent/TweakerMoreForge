@@ -20,7 +20,7 @@
 
 package me.fallenbreath.tweakermore.mixins.tweaks.features.infoView.growthSpeed;
 
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface CropBlockAccessor
 {
 	@Invoker("getGrowthSpeed")
-	static float invokeGetAvailableMoisture(Block block, BlockGetter world, BlockPos pos)
+	static float invokeGetAvailableMoisture(BlockState blockState, BlockGetter world, BlockPos pos)
 	{
 		return 0;
 	}

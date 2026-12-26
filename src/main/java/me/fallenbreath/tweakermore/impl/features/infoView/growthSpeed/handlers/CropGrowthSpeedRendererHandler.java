@@ -84,7 +84,7 @@ public class CropGrowthSpeedRendererHandler extends BasicGrowthSpeedRendererHand
 			//$$ cropBlock = ((AttachedStemBlockAccessor)block).getGourdBlock().getStem();
 			//#endif
 		}
-		float baseSpeed = CropBlockAccessor.invokeGetAvailableMoisture(cropBlock, world, pos);
+		float baseSpeed = CropBlockAccessor.invokeGetAvailableMoisture(cropBlock.defaultBlockState(), world, pos);
 
 		Attributes attributes = new Attributes();
 		ChatFormatting color = heatColor(baseSpeed / 10.0);
