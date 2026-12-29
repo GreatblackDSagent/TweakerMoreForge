@@ -36,7 +36,7 @@ public abstract class GuiSchematicLoadButtonListenerMixin
 {
 	@ModifyArg(
 			//#if MC >= 26.4
-			method = "handleAction",
+			method = "schematicLoadPostAction",
 			//#else
 			//$$ method = "actionPerformedWithButton",
 			//#endif
