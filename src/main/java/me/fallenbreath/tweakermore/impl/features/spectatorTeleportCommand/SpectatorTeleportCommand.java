@@ -38,6 +38,7 @@ import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.server.permission.handler.NeoPermissionProviderCheck;
 
 import java.util.UUID;
 
@@ -49,7 +50,8 @@ public class SpectatorTeleportCommand {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         TweakerMoreMod.LOGGER.debug("(spectatorTeleportCommand) Registered client-side command with prefix '{}'", prefix);
         LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal(prefix)
-                .requires(s -> TweakerMoreConfigs.SPECTATOR_TELEPORT_COMMAND.getBooleanValue())
+                .requires(new NeoPermissionProviderCheck<CommandSourceStack>(
+                        s -> TweakerMoreConfigs.SPECTATOR_TELEPORT_COMMAND.getBooleanValue()))
                 .then(Commands.argument("target", EntityArgument.entity())
                         .executes(context -> doSpectatorTeleport(context.getSource(), getEntity(context, "target"))));
         dispatcher.register(builder);
